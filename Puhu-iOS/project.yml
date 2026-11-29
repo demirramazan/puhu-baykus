@@ -1,0 +1,28 @@
+# Yedek: Puhu.xcodeproj açılmazsa Mac'te XcodeGen ile proje yeniden üretilebilir:
+#   brew install xcodegen && xcodegen generate
+name: Puhu
+options:
+  bundleIdPrefix: com.puhu
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  Puhu:
+    type: application
+    platform: iOS
+    sources:
+      - path: Puhu
+        excludes:
+          - www
+          - Info.plist
+      - path: Puhu/www
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.puhu.egitim
+        INFOPLIST_FILE: Puhu/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
