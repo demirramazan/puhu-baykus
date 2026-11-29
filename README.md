@@ -4,6 +4,8 @@
 Proje ortaokulları (imam hatip proje okulları dahil) ve özel okul bursluluk sınavlarına hazırlık amacıyla hazırlanmıştır.
 Android ve iPhone/iPad sürümleri aynı içeriği kullanır.
 
+Hazırlayan: **Ramazan Demir**
+
 ## Özellikler
 - **7 ders:** Türkçe, Matematik, Fen Bilimleri, Sosyal Bilgiler, İngilizce, Din Kültürü, Mantık-Muhakeme
 - **528 özgün soru** (MEB 4. sınıf programına uygun) + sınırsız matematik işlem sorusu, her soruda açıklama
