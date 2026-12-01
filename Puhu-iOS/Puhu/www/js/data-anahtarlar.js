@@ -249,29 +249,152 @@ window.PAST_KEYS = {
    ]
   ]
  },
- "ilkokulevim_hb2": {
-  "_k": 3,
-  "_by": "puhu",
+ "tevfik_20202021": {
   "A": [
    [
     "Türkçe",
-    "BABBACCABC"
+    "BCBADDCDCADDDACDDBAB"
    ],
    [
     "Matematik",
-    "BCBAAXCBCC"
+    "BBCDABACDCABCDBABCAB"
+   ],
+   [
+    "Din Kültürü",
+    "CDBCADBDBDABCBDBADCD"
    ],
    [
     "Fen Bilimleri",
-    "CCCAACAABA"
+    "CACDBBBDCBACBDBCXBCC"
    ],
    [
-    "Hayat Bilgisi",
-    "BAABABCCCB"
+    "Sosyal Bilgiler",
+    "BDDBCDBABDDBACADDACD"
+   ]
+  ]
+ },
+ "tevfik_20192020": {
+  "A": [
+   [
+    "Türkçe",
+    "BDCCDDACABDABDDCAADB"
+   ],
+   [
+    "Matematik",
+    "ADCBDBCBCABDDCACDACB"
+   ],
+   [
+    "Din Kültürü",
+    "DBCADCACDCBDBBCCADBC"
+   ],
+   [
+    "Fen Bilimleri",
+    "BDCCDCABBCABCBDBACCX"
+   ],
+   [
+    "Sosyal Bilgiler",
+    "CDABADCCABCCDACDCBDB"
+   ]
+  ]
+ },
+ "tevfik_20182019": {
+  "A": [
+   [
+    "Türkçe",
+    "DBCCBBDCCAACBBBACBBD"
+   ],
+   [
+    "Matematik",
+    "ABCCDCCCBDCBBXDCBCBX"
+   ],
+   [
+    "Din Kültürü",
+    "CBADCXBDACDBBCDABDBA"
+   ],
+   [
+    "Fen Bilimleri",
+    "CDACCBCBDAACCBXDCBBD"
+   ],
+   [
+    "Sosyal Bilgiler",
+    "CDDBBACCADAACABBDDAB"
+   ]
+  ]
+ },
+ "tevfik_20172018": {
+  "A": [
+   [
+    "Türkçe",
+    "BDBDABBACAABADDBDCBB"
+   ],
+   [
+    "Matematik",
+    "BBXCDDBAXABABBAACBDD"
+   ],
+   [
+    "Din Kültürü",
+    "DDDAABACDDBDADDCADCA"
+   ],
+   [
+    "Fen Bilimleri",
+    "DACBXCBBDBCCAADCCABC"
+   ],
+   [
+    "Sosyal Bilgiler",
+    "ABXDDABBBDBCABCBBCCA"
+   ]
+  ]
+ },
+ "tevfik_20162017": {
+  "A": [
+   [
+    "Türkçe",
+    "DBADBCDCACDACADBBABC"
+   ],
+   [
+    "Matematik",
+    "BDCBCBCCDABADCDADDAB"
+   ],
+   [
+    "Fen Bilimleri",
+    "DBACDCBAABDCDACBBCCB"
+   ],
+   [
+    "Sosyal Bilgiler",
+    "DACADBCCBDBABACABBAD"
+   ],
+   [
+    "Din Kültürü",
+    "ABDDCCABADDCBADBCDCA"
+   ]
+  ]
+ },
+ "golbasi_2023Austos": {
+  "_note": "Okulun anahtarı düşük çözünürlüklü bir resim; büyütülerek okundu. Şüpheli bir soru görürsen okulun anahtarına bak.",
+  "A": [
+   [
+    "Türkçe",
+    "ABBCCBACACBACAD"
+   ],
+   [
+    "Matematik",
+    "BCCBCAADBDBADAD"
+   ],
+   [
+    "Din Kültürü",
+    "CBCCA"
+   ],
+   [
+    "Fen Bilimleri",
+    "BCDACCADDA"
+   ],
+   [
+    "Sosyal Bilgiler",
+    "BABCABACCB"
    ],
    [
     "İngilizce",
-    "AABCC"
+    "DBCAABAABA"
    ]
   ]
  }

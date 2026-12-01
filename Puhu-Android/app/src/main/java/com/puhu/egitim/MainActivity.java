@@ -81,10 +81,16 @@ public class MainActivity extends Activity {
                 if (path.contains("..")) return notFound();
                 if (path.startsWith("/pdfcache/")) {
                     // Okul kitapçığının telefonda oluşturulmuş sayfa görüntüleri
+                    // Sayfa daha önce çizilmediyse şimdi çiz (uzun kitaplar için gerektiğinde çizim)
                     try {
-                        File f = new File(new File(getCacheDir(), "pdf"), path.substring("/pdfcache/".length()));
+                        String rel = path.substring("/pdfcache/".length());
+                        File f = new File(new File(getCacheDir(), "pdf"), rel);
+                        if (!f.exists()) {
+                            String[] parts = rel.split("/");
+                            if (parts.length == 2 && parts[1].endsWith(".jpg")) renderPage(parts[0], Integer.parseInt(parts[1].replace(".jpg", "")), f);
+                        }
                         return new WebResourceResponse("image/jpeg", null, new FileInputStream(f));
-                    } catch (IOException e) {
+                    } catch (Exception e) {
                         return notFound();
                     }
                 }
@@ -250,6 +256,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (tts != null) { tts.stop(); tts.shutdown(); tts = null; }
+        synchronized (renderLock) { closeRenderer(); }
         if (web != null) { web.destroy(); web = null; }
         super.onDestroy();
     }
@@ -258,18 +265,62 @@ public class MainActivity extends Activity {
         runOnUiThread(() -> { if (web != null) web.evaluateJavascript(js, null); });
     }
 
-    // Okulun resmî PDF kitapçığını indirir ve sayfalarını uygulama içinde gösterilecek görüntülere çevirir.
+    // --- Gerektiğinde sayfa çizimi: açık PdfRenderer'ı tek tek kullan (thread güvenliği için kilitli)
+    private final Object renderLock = new Object();
+    private String openId = null;
+    private ParcelFileDescriptor openFd = null;
+    private PdfRenderer openRenderer = null;
+
+    private void renderPage(String id, int pageNo, File outFile) throws IOException {
+        if (!id.matches("[a-zA-Z0-9_-]{1,80}")) throw new IOException("id");
+        synchronized (renderLock) {
+            if (outFile.exists()) return;
+            File pdf = new File(new File(new File(getCacheDir(), "pdf"), id), "doc.pdf");
+            if (!pdf.exists()) throw new IOException("pdf yok");
+            if (!id.equals(openId)) {
+                closeRenderer();
+                openFd = ParcelFileDescriptor.open(pdf, ParcelFileDescriptor.MODE_READ_ONLY);
+                openRenderer = new PdfRenderer(openFd);
+                openId = id;
+            }
+            int i = pageNo - 1;
+            if (i < 0 || i >= openRenderer.getPageCount()) throw new IOException("sayfa");
+            try (PdfRenderer.Page p = openRenderer.openPage(i)) {
+                int w = 1240;
+                int h = Math.max(1, Math.round((float) p.getHeight() / p.getWidth() * w));
+                Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+                b.eraseColor(Color.WHITE);
+                p.render(b, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
+                File tmp = new File(outFile.getPath() + ".tmp");
+                try (FileOutputStream o = new FileOutputStream(tmp)) {
+                    b.compress(Bitmap.CompressFormat.JPEG, 82, o);
+                }
+                b.recycle();
+                //noinspection ResultOfMethodCallIgnored
+                tmp.renameTo(outFile);
+            }
+        }
+    }
+
+    private void closeRenderer() {
+        try { if (openRenderer != null) openRenderer.close(); } catch (Exception ignored) { }
+        try { if (openFd != null) openFd.close(); } catch (Exception ignored) { }
+        openRenderer = null; openFd = null; openId = null;
+    }
+
+    // PDF'i indirir, sayfa sayısını ve sayfa oranını bildirir. Sayfalar açıldıkça çizilir.
     private void renderPdf(final String id, final String url) {
         File dir = new File(new File(getCacheDir(), "pdf"), id);
         File countFile = new File(dir, "count.txt");
+        File pdf = new File(dir, "doc.pdf");
         try {
-            if (countFile.exists()) {
-                int n = Integer.parseInt(new String(Files.readAllBytes(countFile.toPath()), StandardCharsets.UTF_8).trim());
-                callJs("window.onPdfReady&&onPdfReady('" + id + "'," + n + ")");
+            if (countFile.exists() && (pdf.exists() || new File(dir, "1.jpg").exists())) {
+                String[] v = new String(Files.readAllBytes(countFile.toPath()), StandardCharsets.UTF_8).trim().split(",");
+                callJs("window.onPdfReady&&onPdfReady('" + id + "'," + v[0] + "," + (v.length > 1 ? v[1] : "1414") + ")");
                 return;
             }
             if (!dir.exists() && !dir.mkdirs()) throw new IOException("klasör");
-            File pdf = new File(dir, "doc.pdf");
+            File part = new File(dir, "doc.pdf.part");
 
             HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
             c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) Puhu/1.0");
@@ -280,7 +331,7 @@ public class MainActivity extends Activity {
             if (code != 200) throw new IOException("HTTP " + code);
             long total = c.getContentLengthLong(), got = 0;
             int lastPct = -1;
-            try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(pdf)) {
+            try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(part)) {
                 byte[] buf = new byte[64 * 1024];
                 int r;
                 while ((r = in.read(buf)) > 0) {
@@ -296,28 +347,22 @@ public class MainActivity extends Activity {
                 c.disconnect();
             }
 
-            try (ParcelFileDescriptor fd = ParcelFileDescriptor.open(pdf, ParcelFileDescriptor.MODE_READ_ONLY);
-                 PdfRenderer renderer = new PdfRenderer(fd)) {
-                int n = renderer.getPageCount();
-                for (int i = 0; i < n; i++) {
-                    try (PdfRenderer.Page p = renderer.openPage(i)) {
-                        int w = 1240;
-                        int h = Math.max(1, Math.round((float) p.getHeight() / p.getWidth() * w));
-                        Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-                        b.eraseColor(Color.WHITE);
-                        p.render(b, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
-                        try (FileOutputStream o = new FileOutputStream(new File(dir, (i + 1) + ".jpg"))) {
-                            b.compress(Bitmap.CompressFormat.JPEG, 82, o);
-                        }
-                        b.recycle();
+            //noinspection ResultOfMethodCallIgnored
+            pdf.delete();
+            if (!part.renameTo(pdf)) throw new IOException("taşıma");
+            int n, ratio;
+            synchronized (renderLock) {
+                if (id.equals(openId)) closeRenderer();
+                try (ParcelFileDescriptor fd = ParcelFileDescriptor.open(pdf, ParcelFileDescriptor.MODE_READ_ONLY);
+                     PdfRenderer renderer = new PdfRenderer(fd)) {
+                    n = renderer.getPageCount();
+                    try (PdfRenderer.Page p = renderer.openPage(0)) {
+                        ratio = Math.round((float) p.getHeight() / p.getWidth() * 1000);
                     }
-                    callJs("window.onPdfProgress&&onPdfProgress('" + id + "','sayfa'," + ((i + 1) * 100 / n) + ")");
                 }
-                Files.write(countFile.toPath(), String.valueOf(n).getBytes(StandardCharsets.UTF_8));
-                //noinspection ResultOfMethodCallIgnored
-                pdf.delete();
-                callJs("window.onPdfReady&&onPdfReady('" + id + "'," + n + ")");
             }
+            Files.write(countFile.toPath(), (n + "," + ratio).getBytes(StandardCharsets.UTF_8));
+            callJs("window.onPdfReady&&onPdfReady('" + id + "'," + n + "," + ratio + ")");
         } catch (Throwable e) {
             callJs("window.onPdfError&&onPdfError('" + id + "')");
         }

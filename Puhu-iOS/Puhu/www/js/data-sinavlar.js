@@ -2,14 +2,6 @@
 // Uygulama bu dosyaları kopyalamaz; okulun sitesindeki orijinal PDF'i açar (internet gerekir).
 window.PAST_EXAMS = [
   {
-    id: "ilkokulevim", school: "İlkokul Evim · Ücretsiz Denemeler", city: "Türkiye geneli · 3. sınıf konularıyla tekrar",
-    page: "https://www.ilkokulevim.com/",
-    base: "https://www.ilkokulevim.com/wp-content/uploads/",
-    years: [
-      { y: "Hazır Bulunuşluk Sınavı 2 · 45 soru (4. sınıfa başlarken)", id: "hb2", min: 75, q: "4.sinifa-gecenlere-45-soruluk-turkiye-geneli-hazir-bulunusluluk-sinavi-2.pdf" }
-    ]
-  },
-  {
     id: "tevfik", school: "Tevfik İleri Anadolu İmam Hatip Lisesi (Ortaokul)", city: "Ankara",
     page: "https://tevfikileriihl.meb.k12.tr/icerikler/5siniflarsecmeve7siniflarnakilsinavlaridokumanlari_8842699.html",
     base: "https://tevfikileriihl.meb.k12.tr/meb_iys_dosyalar/06/25/123264/dosyalar/",
