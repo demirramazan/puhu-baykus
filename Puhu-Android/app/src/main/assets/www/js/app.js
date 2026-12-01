@@ -523,6 +523,8 @@
     var P = pastById(c.pid), S = pastState(c.pid), going = S.rem != null && S.rem > 0 && S.ans.length;
     return header("📝 " + h(P.y.y), "#2B2D42") + '<main class="wrap">' +
       '<div class="card"><h3 class="ct">🏫 ' + h(P.sc.school) + '</h3><p class="muted">' + h(P.sc.city) + " · " + h(P.y.y) + "</p>" +
+      (S.pending && !going ? '<div class="info">Bu sınavı bitirdin, puanlanmayı bekliyor.</div><button class="wide-btn" style="--c:#2B2D42" data-act="pastEditKey">🔒 Cevap Anahtarını Gir ve Puanla</button>' : "") +
+      (S.last && !S.pending ? '<button class="wide-btn" style="--c:#06A77D" data-act="pastShowResult">📊 Son Sonucunu Gör (' + S.last.pct + " puan)</button>" : "") +
       (going ? '<div class="info">Bu sınavı yarım bıraktın: <b>' + answeredCount(S.ans, S.n) + "/" + S.n + "</b> cevap, kalan süre <b>" + mmss(S.rem) + '</b>.</div><button class="wide-btn" style="--c:#06A77D" data-act="pastResume">▶ Kaldığın Yerden Devam Et</button><p class="muted center">ya da baştan başla:</p>' : "") +
       '<p>Kitapçığın ilk sayfasında <b>soru sayısı</b> ve <b>süre</b> yazar. Aşağıdaki sayfalara bakıp gerekirse değiştir.</p>' +
       '<div class="setup"><label>Soru sayısı<div class="stepper"><button class="mini ghost" data-act="pastStep" data-f="n" data-d="-5">−5</button><b id="ps-n">' + (S.n || 60) + '</b><button class="mini ghost" data-act="pastStep" data-f="n" data-d="5">+5</button><button class="mini ghost" data-act="pastStep" data-f="n" data-d="-1">−1</button><button class="mini ghost" data-act="pastStep" data-f="n" data-d="1">+1</button></div></label>' +
@@ -629,6 +631,8 @@
       '<div class="ring" style="--p:' + R.pct + '"><span><small>PUAN</small><b>' + R.pct + "</b></span></div>" +
       '<div class="counts"><span class="ok">✔ ' + R.c + ' doğru</span><span class="bad">✘ ' + R.w + " yanlış</span>" + (R.e ? '<span class="emp">○ ' + R.e + " boş</span>" : "") + "</div>" +
       (R.m ? '<div class="muted">' + R.m + " soru anahtarsız olduğu için puana katılmadı</div>" : "") + "</div>" +
+      (function () { var wl = [], el = []; for (var j = 0; j < S.n; j++) { if (S.key[j] == null) continue; if (R.ans[j] == null) el.push(j + 1); else if (R.ans[j] !== S.key[j]) wl.push(j + 1); }
+        return '<div class="card"><h3 class="ct">🔁 Tekrar bakman gereken sorular</h3><p>' + (wl.length ? "✘ <b>Yanlış:</b> " + wl.join(", ") + "<br>" : "") + (el.length ? "○ <b>Boş:</b> " + el.join(", ") : "") + (wl.length || el.length ? "" : "Hepsi doğru! 🎉") + '</p><button class="wide-btn ghost" style="--c:#2B2D42" data-act="pastBooklet">📄 Kitapçığı Aç, Soruları İncele</button></div>'; })() +
       '<div class="card"><h3 class="ct">Soru soru cevapların</h3><div class="rlist">' + rows + "</div></div>" +
       '<button class="wide-btn" style="--c:#EF476F" data-act="pastAgain">🔄 Tekrar Çöz</button>' +
       '<button class="wide-btn ghost" style="--c:#2B2D42" data-act="pastEditKey">🔑 Cevap anahtarını düzenle</button>' +
@@ -824,6 +828,8 @@
       if (fresh && S.last.pct >= 70) { confetti(); sfx.win(); }
     },
     viewKey: function () { var P = pastById(cur().pid); requireAdmin(function () { go({ name: "pdfView", vid: P.id + "_key", url: P.a, title: "Cevap Anahtarı" }); }); },
+    pastShowResult: function () { go({ name: "pastResult", pid: cur().pid }); },
+    pastBooklet: function () { var P = pastById(cur().pid); go({ name: "pdfView", vid: P.id, url: P.q, title: P.y.y + " Kitapçığı" }); },
     pastAgain: function () { go({ name: "pastSetup", pid: cur().pid }, true); },
     pastEditKey: function () {
       var id = cur().pid;
