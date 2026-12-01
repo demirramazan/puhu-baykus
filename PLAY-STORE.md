@@ -1,0 +1,147 @@
+# Puhu'yu Google Play'e (ve App Store'a) yükleme rehberi
+
+## 1. Güvenlik incelemesi (1 Aralık 2026)
+
+| # | Bulgu | Durum |
+|---|---|---|
+| 1 | Android köprüsü (`window.Android`) YouTube çerçevesinden de çağrılabiliyordu; herhangi bir https adresinden sınırsız boyutta dosya indirilebiliyordu | ✅ Yalnızca MEB / EBA / okul (`*.meb.k12.tr`) adreslerinden, en fazla 160 MB indirme; yönlendirme sonrası adres de kontrol ediliyor |
+| 2 | Dış bağlantılar herhangi bir adrese / şemaya gidebiliyordu | ✅ Yalnızca izin listesindeki https siteleri; açmadan önce ebeveyn onayı (veli şifresi varsa şifre) |
+| 3 | WebView ayarları | ✅ Dosya/içerik erişimi kapalı, karışık içerik yasak, Safe Browsing açık, konum kapalı |
+| 4 | WebView süreci çökerse uygulama kapanıyordu | ✅ Uygulama kendini yeniden başlatıyor |
+| 5 | Sürüm (release) paketi hata ayıklama anahtarıyla imzalanıyordu | ✅ Yükleme anahtarı `keystore.properties` dosyasından okunuyor (git'e girmez) |
+| 6 | Sayfada içerik güvenlik politikası (CSP) yoktu | ✅ Yalnızca uygulamanın kendi betikleri çalışır; çerçeve olarak yalnızca YouTube |
+| 7 | iOS: YouTube çerçevesi köprüye mesaj gönderebiliyordu | ✅ Yalnızca uygulamanın kendi ana sayfasından gelen mesajlar kabul ediliyor |
+| 8 | iOS: Web inceleyici (Safari Develop) mağaza sürümünde de açıktı | ✅ Yalnızca DEBUG sürümünde |
+| 9 | iOS: Apple'ın zorunlu gizlilik bildirimi (PrivacyInfo.xcprivacy) yoktu | ✅ Eklendi: veri toplanmıyor, izleme yok |
+| 10 | iOS: MEB kitaplarının tüm sayfaları baştan çiziliyordu (yavaş, bellek sorunu) | ✅ Android gibi sayfa açıldıkça çiziliyor; aynı indirme kuralları |
+
+Zaten iyi olanlar: uygulama yalnızca `INTERNET` iznini istiyor (mikrofon izni yok; sesli soru sistemin kendi
+ekranıyla yapılıyor), reklam / analiz / üçüncü taraf SDK yok, şifre düz metin saklanmıyor, kullanıcı girdileri
+ekrana yazılırken kaçış işlemi uygulanıyor, şifresiz (http) bağlantı yok.
+
+---
+
+## 2. Başlamadan önce bilinmesi gerekenler
+
+1. **Google Play Geliştirici hesabı:** <https://play.google.com/console> → tek seferlik **25 $**, kimlik doğrulaması istenir.
+2. **Kişisel hesaplarda zorunlu kapalı test:** Kişisel geliştirici hesaplarında, üretime (herkese açık) çıkmadan önce
+   **en az 12 test kullanıcısının 14 gün boyunca** uygulamayı kapalı testte kullanması gerekir. Aile, arkadaş,
+   öğretmen veli grubundan 12+ Gmail adresi toplayın.
+3. **Çocuklara yönelik uygulama = "Aileler Politikası":** Hedef kitlede 13 yaş altını seçtiğiniz için Google'ın
+   Aileler (Families) politikası geçerli olur: gizlilik politikası zorunlu, reklam kuralları sıkı, kişisel veri
+   toplanmamalı. Puhu bu kurallara uygun tasarlandı.
+
+---
+
+## 3. Yükleme anahtarı oluşturma (bir kez yapılır)
+
+PowerShell'de proje klasöründe (`Puhu-Android`):
+
+```powershell
+& "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -genkeypair -v -keystore puhu-upload.jks -alias puhu -keyalg RSA -keysize 2048 -validity 10000
+```
+
+Komut şifre ve ad-soyad gibi bilgileri sorar; şifreyi **siz** belirleyin. Sonra
+`keystore.properties.example` dosyasını `keystore.properties` adıyla kopyalayıp şifreleri yazın.
+
+> ⚠️ `puhu-upload.jks` dosyasını ve şifreyi güvenli bir yere (ör. şifre yöneticisi + harici disk) yedekleyin.
+> Bu iki dosya git'e gönderilmez. Google Play "Uygulama imzalama" kullandığı için anahtar kaybolursa
+> Play Console'dan yeni yükleme anahtarı istenebilir, ama bu zahmetlidir.
+
+## 4. Play'e yüklenecek paketi (AAB) üretme
+
+```powershell
+$env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"; .\gradlew.bat bundleRelease
+```
+
+Çıktı: `Puhu-Android\app\build\outputs\bundle\release\app-release.aab`
+Her yeni yüklemede `app/build.gradle` içindeki `versionCode` bir artırılmalıdır (şu an **2**, sürüm **1.1.0**).
+
+---
+
+## 5. Gizlilik politikası adresi (GitHub Pages)
+
+Gizlilik politikası hazır: `docs/gizlilik.html`. Yayınlamak için:
+
+1. Sayfadaki **[İLETİŞİM E-POSTASI]** yerine herkese açık olmasında sakınca görmediğiniz bir e-posta yazın.
+2. GitHub'da depo → **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main`, klasör `/docs` → Save**.
+3. Birkaç dakika sonra adres: **https://demirramazan.github.io/puhu-baykus/gizlilik.html**
+
+---
+
+## 6. Play Console'da doldurulacaklar
+
+### Uygulama oluştur
+- Uygulama adı: **Puhu: 5. Sınıfa Hazırlık** · Varsayılan dil: **Türkçe** · Uygulama · **Ücretsiz**
+
+### Uygulama içeriği (App content)
+| Bölüm | Cevap |
+|---|---|
+| Gizlilik politikası | https://demirramazan.github.io/puhu-baykus/gizlilik.html |
+| Reklamlar | **Hayır, uygulamada reklam yok** |
+| Uygulama erişimi | **Tüm işlevler özel erişim gerekmeden kullanılabilir** (veli şifresini kullanıcı kendisi oluşturur) |
+| İçerik derecelendirmesi | Kategori: **Eğitim / Referans**. Şiddet, korku, kumar, kullanıcılar arası iletişim, konum paylaşımı, dijital satın alma: **Hayır**. (Beklenen sonuç: 3+ / PEGI 3) |
+| Hedef kitle ve içerik | Yaş grupları: **6-8** ve **9-12** · "Çocuklara ilgi çekici mi?" **Evet** · Aileler politikasını kabul edin |
+| Veri güvenliği | **Uygulama kullanıcı verisi toplamıyor veya paylaşmıyor.** Veriler şifreli aktarılıyor mu: Evet (yalnızca https). Silme talebi: veri toplanmadığı için gerekmez |
+| Kamu / haber / sağlık / finans uygulaması | **Hayır** |
+
+### Mağaza girişi
+- **Kategori:** Eğitim
+- **Kısa açıklama (80 karakter):**
+  `4. sınıftan 5. sınıfa hazırlık: konu anlatımı, deneme, oyun ve sesli soru-cevap`
+- **Tam açıklama:**
+
+```
+Puhu, 4. sınıf öğrencilerinin 5. sınıfa ve proje okulu / bursluluk sınavlarına hazırlanması için hazırlanmış,
+reklamsız ve internetsiz de çalışan bir eğitim uygulamasıdır. Bilge baykuş Puhu, çocuğunuza her adımda eşlik eder!
+
+📖 Konu Anlatımları – Türkçe, Matematik, Fen Bilimleri, Sosyal Bilgiler, İngilizce ve Din Kültürü konuları,
+çocuğun anlayacağı dille, örnekler ve sesli okuma ile.
+📒 Kavram Sözlüğü – 239 kavram: medeni hâl, kafiye, açınım, iletken-yalıtkan… tanım ve örnekleriyle.
+🏆 Deneme Sınavları – Süre tutulan, optik formlu denemeler; bitirince otomatik puan ve yanlış analizi.
+📂 Geçmiş Sınavlar – Okulların resmî sitelerinde yayımladığı sınav kitapçıkları ve MEB çalışma kitapları
+uygulamanın içinde açılır, cevap anahtarıyla otomatik puanlanır.
+🎮 11 Eğitici Oyun – Kesir Pizzacısı, Saat Ustası, Sayı Doğrusu, Market Kasası, Kelime Avı, Hafıza Kartları,
+Kare Bulmaca, Bilgi Macerası ve daha fazlası.
+💬 Puhu'ya Sor – Çocuğunuz konularla ilgili sorusunu yazar ya da sesli sorar; Puhu ders bilgilerinden cevap verir,
+işlemleri adım adım çözer.
+🎬 Video Dersler – Konu konu seçilmiş eğitim videoları uygulamanın içinde.
+🔁 Yanlışlarım – Yanlış yapılan sorular derse ve sınava göre ayrılır, tekrar çözülür.
+🔒 Veli şifresi – Cevap anahtarları ve ayarlar veliye özel.
+
+✔ Reklam yok ✔ Üyelik yok ✔ Kişisel veri toplanmaz ✔ Telefon ve tablette çalışır
+
+Not: Puhu bağımsız bir eğitim uygulamasıdır; Millî Eğitim Bakanlığı veya adı geçen okullarla resmî bir bağlantısı
+yoktur. Sınav kitapçıkları ve MEB kitapları ilgili kurumların resmî sitelerinden açılır.
+```
+
+- **Görseller** (`Puhu-Android/store/` klasöründe):
+  - Uygulama simgesi 512×512: `icon-512.png` ✅
+  - Öne çıkan görsel 1024×500: `feature-1024x500.png` ✅
+  - Telefon ekran görüntüleri: en az **2**, önerilen 4–8 (ana sayfa, konu anlatımı, deneme, oyun, Puhu'ya Sor).
+    Telefonda güç + ses kısma tuşuyla alınabilir. 7" ve 10" tablet görüntüleri de önerilir.
+
+### Yayın sırası
+1. **Test → Kapalı test** kanalı oluştur → `app-release.aab` yükle → 12+ test kullanıcısının e-postasını ekle → yayınla.
+2. Test kullanıcıları katılım bağlantısıyla uygulamayı yükler ve **14 gün** kullanır.
+3. Play Console → **Üretime erişim başvurusu** → onaylanınca **Üretim** kanalına yükle → incelemeye gönder
+   (inceleme birkaç gün sürebilir).
+
+---
+
+## 7. Dikkat edilmesi gereken politika noktaları
+
+- **YouTube videoları:** Videolar YouTube'un gömülü oynatıcısıyla açılıyor. Çocuklara yönelik uygulamalarda
+  reklam kuralları sıkıdır; bazı videolarda YouTube'un kendi reklamları çıkabilir. İnceleme sırasında sorun
+  çıkarsa video bölümü veli şifresinin arkasına alınabilir ya da yalnızca "çocuklara uygun" işaretli videolar bırakılabilir.
+- **Telif hakkı:** Okul kitapçıkları ve MEB kitapları uygulamaya kopyalanmıyor, resmî adreslerinden açılıyor. Yine de
+  mağaza açıklamasında ve görsellerde MEB veya okul logoları **kullanılmamalı**, resmî uygulama izlenimi verilmemeli.
+- **İsim:** "Puhu" adıyla aynı kategoride başka bir uygulama olup olmadığını yüklemeden önce Play'de aratın.
+
+## 8. iPhone / iPad (App Store) için
+
+- **Apple Developer Program:** yıllık **99 $**, Mac ve Xcode gerekir (`Puhu-iOS/KURULUM.md`).
+- Kategori: **Eğitim**, yaş sınırı **4+**. "Kids" (Çocuklar) kategorisi seçilirse Apple, dış bağlantılar için
+  çocuğun geçemeyeceği bir ebeveyn kapısı ister; bu durumda veli şifresinin kurulmasını zorunlu tutmak gerekir.
+- App Privacy (gizlilik etiketleri): **Data Not Collected**. Gizlilik bildirimi (`PrivacyInfo.xcprivacy`) projeye eklendi.
+- Mikrofon ve konuşma tanıma izin açıklamaları `Info.plist` içinde hazır.

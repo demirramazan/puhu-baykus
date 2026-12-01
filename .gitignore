@@ -17,3 +17,9 @@ DerivedData/
 # Yerel araç ayarları ve paketler
 .claude/
 *.zip
+
+# Play Store imza anahtarı (asla paylaşmayın)
+keystore.properties
+*.jks
+*.keystore
+*.aab

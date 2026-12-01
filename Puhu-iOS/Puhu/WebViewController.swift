@@ -8,6 +8,10 @@ import Speech
 final class AssetSchemeHandler: NSObject, WKURLSchemeHandler {
     private let wwwURL: URL
     private let cacheURL: URL
+    /// Kitap sayfasını (id, sayfa no) gerektiğinde çizen fonksiyon; WebViewController ayarlar.
+    var renderPage: ((String, Int) -> Data?)?
+    private var pending = Set<ObjectIdentifier>() // çizilmekte olan sayfa istekleri (ana iş parçacığı)
+    private var stopped = Set<ObjectIdentifier>()
 
     init(www: URL, cache: URL) {
         wwwURL = www
@@ -22,19 +26,43 @@ final class AssetSchemeHandler: NSObject, WKURLSchemeHandler {
 
         let fileURL: URL
         if path.hasPrefix("/pdfcache/") {
-            fileURL = cacheURL.appendingPathComponent(String(path.dropFirst("/pdfcache/".count)))
+            let rel = String(path.dropFirst("/pdfcache/".count))
+            fileURL = cacheURL.appendingPathComponent(rel)
+            let parts = rel.split(separator: "/")
+            if !FileManager.default.fileExists(atPath: fileURL.path), parts.count == 2, parts[1].hasSuffix(".jpg"),
+               let n = Int(parts[1].dropLast(4)), let render = renderPage {
+                let id = String(parts[0]), key = ObjectIdentifier(task)
+                pending.insert(key)
+                DispatchQueue.global(qos: .userInitiated).async {
+                    let data = render(id, n)
+                    DispatchQueue.main.async {
+                        self.pending.remove(key)
+                        if self.stopped.remove(key) != nil { return }
+                        guard let data = data else { self.notFound(task, url); return }
+                        self.respond(task, url, data, "image/jpeg")
+                    }
+                }
+                return
+            }
         } else {
             fileURL = wwwURL.appendingPathComponent(String(path.dropFirst()))
         }
         guard let data = try? Data(contentsOf: fileURL) else { notFound(task, url); return }
-        let headers = ["Content-Type": Self.mime(fileURL.pathExtension), "Cache-Control": "no-cache"]
+        respond(task, url, data, Self.mime(fileURL.pathExtension))
+    }
+
+    private func respond(_ task: WKURLSchemeTask, _ url: URL, _ data: Data, _ type: String) {
+        let headers = ["Content-Type": type, "Cache-Control": "no-cache"]
         let resp = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: headers)!
         task.didReceive(resp)
         task.didReceive(data)
         task.didFinish()
     }
 
-    func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {}
+    func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {
+        let key = ObjectIdentifier(task)
+        if pending.contains(key) { stopped.insert(key) }
+    }
 
     private func notFound(_ task: WKURLSchemeTask, _ url: URL) {
         let resp = HTTPURLResponse(url: url, statusCode: 404, httpVersion: "HTTP/1.1", headerFields: ["Content-Type": "text/plain"])!
@@ -129,7 +157,10 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     override func loadView() {
         let cfg = WKWebViewConfiguration()
         let www = Bundle.main.resourceURL!.appendingPathComponent("www", isDirectory: true)
-        cfg.setURLSchemeHandler(AssetSchemeHandler(www: www, cache: Self.pdfCacheDir), forURLScheme: "app")
+        let assets = AssetSchemeHandler(www: www, cache: Self.pdfCacheDir)
+        let renderer = pdf // tembel değişkeni ana iş parçacığında oluştur
+        assets.renderPage = { id, n in renderer.pageJPEG(id: id, page: n) }
+        cfg.setURLSchemeHandler(assets, forURLScheme: "app")
         cfg.allowsInlineMediaPlayback = true
         cfg.mediaTypesRequiringUserActionForPlayback = []
         cfg.websiteDataStore = .default()
@@ -148,7 +179,9 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         web.scrollView.bounces = false
         web.isOpaque = false
         web.backgroundColor = UIColor(red: 0.96, green: 0.95, blue: 1.0, alpha: 1)
+        #if DEBUG
         if #available(iOS 16.4, *) { web.isInspectable = true }
+        #endif
         view = web
     }
 
@@ -164,6 +197,13 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         pushInsets()
     }
 
+    /// Tarayıcıda açılabilecek adresler (yalnızca https): MEB/EBA/okul siteleri ve birkaç eğitim sitesi.
+    static func isExternalAllowed(_ url: URL) -> Bool {
+        if PdfRenderer.isAllowed(url) { return true }
+        guard url.scheme == "https", let h = url.host?.lowercased() else { return false }
+        return ["www.ozlemcankurt.com.tr", "ozlemcankurt.com.tr", "www.tudem.com", "tudem.com"].contains(h)
+    }
+
     private func pushInsets() {
         let i = view.safeAreaInsets
         run("document.documentElement.style.setProperty('--sat','\(Int(i.top))px');" +
@@ -177,7 +217,8 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     // MARK: - Web sayfasından gelen istekler
 
     func userContentController(_ ucc: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard let m = message.body as? [String: Any], let fn = m["fn"] as? String else { return }
+        guard message.frameInfo.isMainFrame, message.frameInfo.securityOrigin.protocol == "app",
+              let m = message.body as? [String: Any], let fn = m["fn"] as? String else { return }
         switch fn {
         case "speak":
             speak(m["t"] as? String ?? "")
@@ -190,7 +231,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         case "listen":
             startListening()
         case "open":
-            if let s = m["u"] as? String, s.hasPrefix("https://"), let u = URL(string: s) {
+            if let s = m["u"] as? String, let u = URL(string: s), Self.isExternalAllowed(u) {
                 UIApplication.shared.open(u)
             }
         case "pdf":
@@ -306,13 +347,13 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
             decisionHandler(.cancel) // YouTube uygulamasına/sitesine gitme
             return
         }
-        UIApplication.shared.open(url) // okul PDF'leri vb. Safari'de açılır
+        if Self.isExternalAllowed(url) { UIApplication.shared.open(url) } // okul PDF'leri vb. Safari'de açılır
         decisionHandler(.cancel)
     }
 
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
                  for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
-        if let url = navigationAction.request.url, url.scheme == "https", !(url.host ?? "").contains("youtube") {
+        if let url = navigationAction.request.url, Self.isExternalAllowed(url) {
             UIApplication.shared.open(url)
         }
         return nil

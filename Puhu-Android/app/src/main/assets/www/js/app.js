@@ -1118,7 +1118,11 @@
     },
     settings: function () { go({ name: "settings" }); },
     about: function () { go({ name: "about" }); },
-    open: function (d) { openUrl(d.u); },
+    // Ebeveyn kapısı: uygulamadan çıkıp tarayıcı açan bağlantılar için önce bir büyüğün onayı
+    open: function (d) {
+      if (st.pin) { requireAdmin(function () { openUrl(d.u); }); return; }
+      confirmModal("🌐 Bu bağlantı uygulamadan çıkıp internet tarayıcısını açacak. Bir büyüğünle birlikte açmalısın. Devam edilsin mi?", "Aç", function () { openUrl(d.u); }, "Vazgeç");
+    },
     speakLesson: function (d) {
       var c = cur(), L = topic(c.s, c.t).lesson[+d.i];
       speak(L.h + ". " + L.x + (L.ex ? ". Örnek: " + L.ex : "") + (L.tip ? ". " + L.tip : ""));

@@ -65,6 +65,11 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        s.setGeolocationEnabled(false);
+        s.setSafeBrowsingEnabled(true);
+        s.setSupportMultipleWindows(false);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setTextZoom(100);
         s.setMediaPlaybackRequiresUserGesture(false);
 
@@ -116,7 +121,15 @@ public class MainActivity extends Activity {
                     Toast.makeText(MainActivity.this, "Videolar uygulamanın içinde oynatılır 🦉", Toast.LENGTH_SHORT).show();
                     return true; // YouTube uygulamasına/sitesine gitme
                 }
-                openExternal(u.toString()); // okul PDF'leri vb.
+                openExternal(u.toString()); // okul PDF'leri vb. (yalnızca izinli https adresleri)
+                return true;
+            }
+
+            @Override
+            public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
+                // WebView'in çizim süreci çökerse uygulamayı kapatmadan yeniden başlat
+                if (web == view) { ((ViewGroup) view.getParent()).removeView(view); view.destroy(); web = null; }
+                recreate();
                 return true;
             }
         });
@@ -331,7 +344,32 @@ public class MainActivity extends Activity {
         handleBack();
     }
 
+    // ---------- Güvenlik: yalnızca bilinen eğitim sitelerine izin ver ----------
+    private static final long MAX_PDF_BYTES = 160L * 1024 * 1024;
+
+    /** Kitapçık/kitap indirilebilecek adresler: MEB, EBA ve okul siteleri (yalnızca https). */
+    static boolean isPdfHostAllowed(String url) {
+        try {
+            Uri u = Uri.parse(url);
+            if (!"https".equals(u.getScheme()) || u.getHost() == null) return false;
+            String h = u.getHost().toLowerCase(Locale.ROOT);
+            return h.equals("meb.gov.tr") || h.endsWith(".meb.gov.tr") || h.endsWith(".meb.k12.tr") || h.equals("eba.gov.tr") || h.endsWith(".eba.gov.tr");
+        } catch (Exception e) { return false; }
+    }
+
+    /** Uygulama dışında (tarayıcıda) açılabilecek adresler. */
+    static boolean isExternalAllowed(String url) {
+        if (isPdfHostAllowed(url)) return true;
+        try {
+            Uri u = Uri.parse(url);
+            if (!"https".equals(u.getScheme()) || u.getHost() == null) return false;
+            String h = u.getHost().toLowerCase(Locale.ROOT);
+            return h.equals("www.ozlemcankurt.com.tr") || h.equals("ozlemcankurt.com.tr") || h.equals("www.tudem.com") || h.equals("tudem.com");
+        } catch (Exception e) { return false; }
+    }
+
     private void openExternal(String url) {
+        if (!isExternalAllowed(url)) return;
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
         } catch (Exception e) {
@@ -428,7 +466,10 @@ public class MainActivity extends Activity {
             c.setInstanceFollowRedirects(true);
             int code = c.getResponseCode();
             if (code != 200) throw new IOException("HTTP " + code);
+            // Yönlendirme sonrası adres de izinli olmalı
+            if (!isPdfHostAllowed(c.getURL().toString())) throw new IOException("izinsiz adres");
             long total = c.getContentLengthLong(), got = 0;
+            if (total > MAX_PDF_BYTES) throw new IOException("dosya çok büyük");
             int lastPct = -1;
             try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(part)) {
                 byte[] buf = new byte[64 * 1024];
@@ -436,6 +477,7 @@ public class MainActivity extends Activity {
                 while ((r = in.read(buf)) > 0) {
                     out.write(buf, 0, r);
                     got += r;
+                    if (got > MAX_PDF_BYTES) throw new IOException("dosya çok büyük");
                     int pct = total > 0 ? (int) (got * 100 / total) : -1;
                     if (pct != lastPct && pct % 5 == 0) {
                         lastPct = pct;
@@ -470,7 +512,7 @@ public class MainActivity extends Activity {
     public class Bridge {
         @JavascriptInterface
         public void preparePdf(String id, String url) {
-            if (id == null || !id.matches("[a-zA-Z0-9_-]{1,80}") || url == null || !url.startsWith("https://")) {
+            if (id == null || !id.matches("[a-zA-Z0-9_-]{1,80}") || url == null || !isPdfHostAllowed(url)) {
                 callJs("window.onPdfError&&onPdfError('" + (id == null ? "" : id.replaceAll("[^a-zA-Z0-9_-]", "")) + "')");
                 return;
             }
@@ -530,7 +572,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void openUrl(String url) {
-            if (url != null && url.startsWith("https://")) runOnUiThread(() -> openExternal(url));
+            if (url != null && isExternalAllowed(url)) runOnUiThread(() -> openExternal(url));
         }
     }
 }
