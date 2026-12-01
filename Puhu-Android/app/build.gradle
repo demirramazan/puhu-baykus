@@ -44,4 +44,34 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+
+    // Sürüm paketinde web kodunun küçültülmüş (okunması zor) hâli kullanılır; aynı adlı dosyalar main'dekileri ezer.
+    sourceSets {
+        release {
+            assets.srcDirs += [layout.buildDirectory.dir('minified-assets').get().asFile]
+        }
+    }
 }
+
+// ---------- Yayın araçları (tools/ klasörü; bir kez "cd tools; npm install" gerekir) ----------
+def toolsDir = rootProject.file('../tools')
+def wwwSrc = file('src/main/assets/www')
+def minWww = layout.buildDirectory.dir('minified-assets/www').get().asFile
+
+// 1) Yayın öncesi kişisel bilgi / gizli anahtar taraması: sorun bulursa derleme durur
+tasks.register('releaseCheck', Exec) {
+    workingDir toolsDir
+    commandLine 'node', 'release-check.js'
+}
+
+// 2) Web kodunu küçült
+tasks.register('minifyWww', Exec) {
+    dependsOn 'releaseCheck'
+    inputs.dir wwwSrc
+    outputs.dir minWww
+    workingDir toolsDir
+    commandLine 'node', 'minify-www.js', wwwSrc.absolutePath, minWww.absolutePath
+}
+
+// Sürüm derlemesinin en başında çalışsın (varlık birleştirme ve lint bu çıktıyı okur)
+tasks.matching { it.name in ['preReleaseBuild', 'mergeReleaseAssets', 'generateReleaseLintVitalReportModel', 'lintVitalAnalyzeRelease'] }.configureEach { dependsOn 'minifyWww' }

@@ -1,0 +1,12 @@
+{
+  "name": "puhu-tools",
+  "private": true,
+  "description": "Puhu yayın araçları: web kodunu küçültme (minify) ve yayın öncesi kişisel bilgi taraması",
+  "scripts": {
+    "check": "node release-check.js",
+    "ios": "node minify-www.js ../Puhu-Android/app/src/main/assets/www ../Puhu-iOS/Puhu/www"
+  },
+  "devDependencies": {
+    "terser": "^5.36.0"
+  }
+}

@@ -50,9 +50,25 @@ Komut şifre ve ad-soyad gibi bilgileri sorar; şifreyi **siz** belirleyin. Sonr
 
 ## 4. Play'e yüklenecek paketi (AAB) üretme
 
+İlk seferde bir kez (yayın araçlarını kurar):
+
+```powershell
+cd tools; npm install; cd ..
+```
+
+Sonra her yayında `Puhu-Android` klasöründe:
+
 ```powershell
 $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"; .\gradlew.bat bundleRelease
 ```
+
+Bu komut otomatik olarak:
+1. **Kişisel bilgi taraması** yapar (`tools/release-check.js`): e-posta, Windows kullanıcı yolu, iş alan adı,
+   şifre ve anahtar dosyası bulursa **derlemeyi durdurur**.
+2. Web kodunu **küçültür / okunmaz hâle getirir** ve her dosyaya telif uyarısı ekler (`tools/minify-www.js`).
+3. İmzalı `.aab` paketini üretir.
+
+iPhone sürümü için web dosyalarını güncellerken: `cd tools; npm run ios`
 
 Çıktı: `Puhu-Android\app\build\outputs\bundle\release\app-release.aab`
 Her yeni yüklemede `app/build.gradle` içindeki `versionCode` bir artırılmalıdır (şu an **2**, sürüm **1.1.0**).
@@ -145,3 +161,33 @@ yoktur. Sınav kitapçıkları ve MEB kitapları ilgili kurumların resmî sitel
   çocuğun geçemeyeceği bir ebeveyn kapısı ister; bu durumda veli şifresinin kurulmasını zorunlu tutmak gerekir.
 - App Privacy (gizlilik etiketleri): **Data Not Collected**. Gizlilik bildirimi (`PrivacyInfo.xcprivacy`) projeye eklendi.
 - Mikrofon ve konuşma tanıma izin açıklamaları `Info.plist` içinde hazır.
+
+## 9. Kopya koruması ve kişisel bilgilerin korunması
+
+Uygulamada yapılanlar:
+- `LICENSE`: "Tüm hakları saklıdır" — izinsiz kopyalama, değiştirme, dağıtma ve mağazada yayımlama yasak.
+- Hakkında ekranında telif uyarısı ve "MEB ile resmî bağlantısı yoktur" notu; gizlilik politikasında KVKK aydınlatma bölümü.
+- Mağaza sürümünde web kodu küçültülüp okunması zorlaştırılıyor; her dosyanın başında telif uyarısı var.
+- Bu depoda bundan sonraki commit'ler gerçek e-posta yerine GitHub'ın gizli adresiyle yapılıyor
+  (`25030594+demirramazan@users.noreply.github.com`). Genel (global) git ayarına dokunulmadı.
+- Her sürüm derlemesinde kişisel bilgi taraması çalışıyor.
+
+**Sizin GitHub'da yapmanız gerekenler:**
+1. **Depoyu gizli yapın:** depo → Settings → General → en altta *Danger Zone* → **Change visibility → Make private**.
+   Bu, kaynak kodu ve eski commit'lerdeki e-posta adresinizi herkesin görmesini engeller.
+2. **Gizlilik politikası için ayrı, açık bir depo:** Gizli depoda ücretsiz GitHub Pages çalışmaz. GitHub'da
+   `puhu-gizlilik` adında **Public** yeni bir depo açın, içine yalnızca `docs/gizlilik.html` dosyasını
+   `index.html` adıyla yükleyin, Settings → Pages → Branch: `main` / `(root)` → Save.
+   Adres: `https://demirramazan.github.io/puhu-gizlilik/` (Play Console'a bu adresi yazın).
+3. **E-postanızı gizleyin:** GitHub → Settings → Emails → **Keep my email addresses private** ve
+   **Block command line pushes that expose my email** kutularını işaretleyin.
+
+**Ek koruma (isteğe bağlı):**
+- **Marka tescili:** "Puhu" adını TÜRKPATENT'e (turkpatent.gov.tr) 9. sınıf (yazılım) ve 41. sınıf (eğitim) için
+  başvurarak tescil ettirin. Kopya bir uygulama aynı adla çıkarsa en güçlü dayanağınız budur.
+- **Eser kaydı:** Telif hakkı yasa gereği zaten sizindir; kanıt için Kültür ve Turizm Bakanlığı'na isteğe bağlı
+  eser kayıt-tescil başvurusu yapılabilir.
+- **Kopya çıkarsa:** Google Play'in fikri mülkiyet şikâyet formuyla kaldırma talebi gönderin.
+- Play Console'da kişisel e-postanız yerine uygulamaya özel bir e-posta (ör. `puhu.destek@…`) kullanın.
+  Para kazanmaya başlarsanız Google sizi "tacir" olarak işaretler ve AB kullanıcılarına adres/telefon gösterir;
+  uygulamayı yalnızca Türkiye'de yayımlamak bu etkiyi azaltır.

@@ -23,3 +23,4 @@ keystore.properties
 *.jks
 *.keystore
 *.aab
+tools/node_modules/

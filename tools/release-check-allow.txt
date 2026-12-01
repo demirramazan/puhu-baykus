@@ -1,0 +1,3 @@
+# Yayın öncesi kontrolde izin verilen ifadeler (her satıra bir tane).
+# Örnek: gizlilik politikasında herkese açık olmasını istediğiniz iletişim e-postası
+# puhu.destek@ornek.com
