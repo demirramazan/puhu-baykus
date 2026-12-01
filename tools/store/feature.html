@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Puhu öne çıkan görsel</title>
+<style>
+  html, body { margin: 0; width: 512px; height: 250px; overflow: hidden; font-family: "Segoe UI", "Nunito", system-ui, sans-serif; }
+  #bg { position: absolute; inset: 0; background: linear-gradient(120deg, #5B3FD9, #9B5DE5 60%, #F15BB5); }
+  #bg i { position: absolute; border-radius: 50%; background: rgba(255,255,255,.10); }
+  #owl { position: absolute; left: 28px; top: 28px; width: 194px; height: 194px; border-radius: 50%; background: #FFD166;
+         display: grid; place-items: center; box-shadow: 0 12px 30px rgba(30,10,80,.35); }
+  #txt { position: absolute; left: 248px; right: 20px; top: 50%; transform: translateY(-50%); color: #fff; }
+  #txt h1 { margin: 0; font-size: 46px; font-weight: 900; letter-spacing: -.5px; }
+  #txt h2 { margin: 2px 0 10px; font-size: 19px; font-weight: 800; opacity: .95; }
+  #txt p { margin: 0; font-size: 12.5px; font-weight: 600; line-height: 1.5; opacity: .92; }
+  .chip { display: inline-block; background: rgba(255,255,255,.2); border-radius: 99px; padding: 2px 9px; margin: 3px 3px 0 0; font-size: 11.5px; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="bg"><i style="width:220px;height:220px;right:-70px;top:-90px"></i><i style="width:140px;height:140px;left:180px;bottom:-80px"></i></div>
+<div id="owl"></div>
+<div id="txt">
+  <h1>Puhu</h1>
+  <h2>5. Sınıfa Hazırlık</h2>
+  <p><span class="chip">📖 Konu anlatımı</span><span class="chip">🏆 Deneme</span><span class="chip">🎮 11 oyun</span><span class="chip">💬 Puhu'ya Sor</span></p>
+</div>
+<iframe id="app" style="display:none"></iframe>
+<script>
+// Baykuşu uygulamanın kendi çiziminden al
+window.ready = new Promise(r => {
+  const f = document.getElementById("app");
+  f.onload = () => setTimeout(() => { document.getElementById("owl").innerHTML = f.contentWindow.AB.owl(160, ""); r("ok"); }, 400);
+  f.src = "/index.html";
+});
+</script>
+</body>
+</html>

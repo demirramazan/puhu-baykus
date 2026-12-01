@@ -215,7 +215,7 @@ window.KAVRAMLAR = [
   ["tr", "t2", "Sözlük ve alfabetik sıra", "sözlük|alfabe|alfabetik sıra", "Sözlükte kelimeler alfabetik sıraya göre dizilir. Türk alfabesinde 29 harf vardır: 8 ünlü, 21 ünsüz.", "Ünlüler: a, e, ı, i, o, ö, u, ü."],
   ["tr", "t2", "Kök ve ek", "kök|ek|ekler|çoğul eki", "Kelimenin parçalanamayan, anlamlı en küçük parçası köktür. Köke eklenen parçalara ek denir.", "göz-lük-çü → kök: göz; ekler: -lük, -çü. Çoğul eki: -lar / -ler (kitaplar)."],
   ["tr", "t2", "Kısaltma", "kısaltmalar|kısaltma", "Uzun kelime ya da kurum adlarının kısa yazılmasıdır. Kısaltmalara gelen ekler kesme işaretiyle ayrılır ve kısaltmanın okunuşuna göre yazılır.", "TBMM'ye, TDK'nin, km, cm, vb., Prof."],
-  ["tr", "t3", "Kesme işareti", "kesme|kesme işareti", "Özel isimlere gelen ekleri ayırmak için kullanılır.", "Ankara'ya, Ahsen'in, Atatürk'ü."],
+  ["tr", "t3", "Kesme işareti", "kesme|kesme işareti", "Özel isimlere gelen ekleri ayırmak için kullanılır.", "Ankara'ya, Elif'in, Atatürk'ü."],
   ["tr", "t3", "Üç nokta", "üç nokta|eksiltili cümle", "Sözün devam ettiğini ya da bitmediğini göstermek için kullanılır.", "Bahçede elma, armut, erik…"],
   ["tr", "t3", "Kısa çizgi", "kısa çizgi|satır sonu", "Satır sonuna sığmayan kelimeleri heceden bölmek için kullanılır.", "kitap-lık"],
   ["tr", "t4", "Hece", "heceler|hece bilgisi", "Ağzımızın bir açılışta çıkardığı ses ya da ses grubudur. Her hecede bir ünlü harf bulunur.", "o-kul (2 hece), ki-tap-lık (3 hece)."],

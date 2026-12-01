@@ -134,8 +134,10 @@ yoktur. Sınav kitapçıkları ve MEB kitapları ilgili kurumların resmî sitel
 - **Görseller** (`Puhu-Android/store/` klasöründe):
   - Uygulama simgesi 512×512: `icon-512.png` ✅
   - Öne çıkan görsel 1024×500: `feature-1024x500.png` ✅
-  - Telefon ekran görüntüleri: en az **2**, önerilen 4–8 (ana sayfa, konu anlatımı, deneme, oyun, Puhu'ya Sor).
-    Telefonda güç + ses kısma tuşuyla alınabilir. 7" ve 10" tablet görüntüleri de önerilir.
+  - Telefon ekran görüntüleri (1080×1920): `screenshots/` klasöründe 7 adet ✅ — sırasıyla yükleyin.
+    Uygulama değişince yeniden üretmek için: `cd tools; node store-shots.js` (öne çıkan görseli de günceller).
+    Görsellerde örnek öğrenci adı "Elif" kullanılır; gerçek bir çocuğun adı görünmez.
+    7" ve 10" tablet görüntüleri isteğe bağlıdır.
 
 ### Yayın sırası
 1. **Test → Kapalı test** kanalı oluştur → `app-release.aab` yükle → 12+ test kullanıcısının e-postasını ekle → yayınla.

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Puhu mağaza görseli</title>
+<style>
+  html, body { margin: 0; width: 540px; height: 960px; overflow: hidden; font-family: "Segoe UI", "Nunito", system-ui, sans-serif; }
+  #bg { position: absolute; inset: 0; background: linear-gradient(160deg, var(--a, #5B3FD9), var(--b, #9B5DE5)); }
+  #bg i { position: absolute; border-radius: 50%; background: rgba(255,255,255,.10); }
+  #cap { position: absolute; top: 40px; left: 28px; right: 28px; text-align: center; color: #fff; }
+  #cap h1 { margin: 0; font-size: 33px; font-weight: 900; line-height: 1.15; letter-spacing: -.3px; text-shadow: 0 2px 10px rgba(0,0,0,.18); }
+  #cap p { margin: 10px 0 0; font-size: 17.5px; font-weight: 600; opacity: .95; }
+  #phone { position: absolute; left: 50%; top: 150px; width: 375px; height: 752px; padding: 11px; border-radius: 48px; background: #16161d;
+           transform: translateX(-50%) scale(.985); transform-origin: top center; box-shadow: 0 28px 60px rgba(20,10,60,.38), inset 0 0 0 2px #2d2d38; }
+  #screen { position: relative; width: 375px; height: 752px; border-radius: 38px; overflow: hidden; background: #F5F2FF; }
+  #screen iframe { width: 375px; height: 752px; border: 0; display: block; }
+  #status svg { vertical-align: middle; margin-left: 4px; }
+  #status { position: absolute; top: 0; left: 0; right: 0; height: 30px; display: flex; align-items: center; justify-content: space-between;
+            padding: 0 26px 0 30px; color: #fff; font-size: 13px; font-weight: 700; pointer-events: none; }
+  #notch { position: absolute; top: 9px; left: 50%; width: 92px; height: 22px; margin-left: -46px; border-radius: 12px; background: #16161d; }
+</style>
+</head>
+<body>
+<div id="bg"><i style="width:340px;height:340px;left:-120px;top:-110px"></i><i style="width:260px;height:260px;right:-90px;top:420px"></i><i style="width:180px;height:180px;left:-60px;bottom:-40px"></i></div>
+<div id="cap"><h1 id="h"></h1><p id="p"></p></div>
+<div id="phone"><div id="screen"><iframe id="app" title="Puhu"></iframe><div id="status"><span>09:41</span><span><svg width="17" height="11" viewBox="0 0 17 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg> <svg width="24" height="11" viewBox="0 0 24 11"><rect x=".5" y=".5" width="20" height="10" rx="3" fill="none" stroke="#fff" opacity=".7"/><rect x="2" y="2" width="17" height="7" rx="1.6" fill="#fff"/><rect x="21.5" y="3.5" width="2" height="4" rx="1" fill="#fff" opacity=".7"/></svg></span></div><div id="notch"></div></div></div>
+<script>
+"use strict";
+const sl = ms => new Promise(r => setTimeout(r, ms));
+const frame = () => document.getElementById("app");
+function today() { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+
+// Mağaza görsellerinde dolu görünen örnek bir öğrenci profili
+function demoState() {
+  const best = { best: 100, plays: 3 }, ok = { best: 80, plays: 2 };
+  return {
+    name: "Elif", onboarded: true, stars: 186, sound: false, big: false,
+    streak: { last: today(), count: 6 }, answered: 312, correct: 271, pin: "", past: {}, exams: [], wrong: [],
+    topics: { "mat.m1": best, "mat.m2": best, "mat.m3": ok, "mat.m5": ok, "tr.t1": best, "tr.t2": ok, "fen.f1": best, "fen.f3": ok, "sos.s1": ok, "ing.e1": best }
+  };
+}
+
+async function load() {
+  localStorage.setItem("puhu4", JSON.stringify(demoState()));
+  const f = frame();
+  await new Promise(r => { f.onload = r; f.src = "/index.html?t=" + Date.now(); });
+  await sl(500);
+  const w = f.contentWindow;
+  w.document.documentElement.style.setProperty("--sat", "30px");
+  w.speechSynthesis && (w.speechSynthesis.speak = () => {});
+  return w;
+}
+function tools(w) {
+  const q = s => w.document.querySelector(s), qa = s => [...w.document.querySelectorAll(s)];
+  const click = s => { const e = q(s); if (!e) throw new Error("bulunamadı: " + s); e.click(); };
+  return { q, qa, click };
+}
+async function ask(w, text) {
+  const { q, click } = tools(w);
+  q("#chatIn").value = text; click("[data-act=chatSend]"); await sl(800);
+}
+// Kesirli şıkları da karşılaştırabilmek için yalnızca harf ve rakamları bırak
+const norm = s => String(s).replace(/\[\[(\d+)\/(\d+)\]\]/g, "$1$2").replace(/<[^>]+>/g, "").replace(/[^0-9a-zçğıöşüA-ZÇĞİÖŞÜ]/g, "");
+
+const SHOTS = [
+  { a: "#5B3FD9", b: "#9B5DE5", h: "Puhu ile 5. sınıfa hazırlan! 🦉", p: "Konu anlatımı · deneme · oyun · sesli soru",
+    run: async w => {} },
+  { a: "#06A77D", b: "#118AB2", h: "Konular çocuk diliyle", p: "Örnekler, ipuçları ve sesli okuma 🔊",
+    run: async w => { const { click } = tools(w); click("[data-act=subject][data-s=fen]"); click("[data-act=topic][data-t=f1]"); await sl(300); } },
+  { a: "#7B2CBF", b: "#EF476F", h: "Sor, Puhu cevaplasın 💬", p: "Yaz ya da 🎤 ile sesli sor",
+    run: async w => {
+      const { click, qa } = tools(w); click("[data-act=chat]"); await sl(300);
+      await ask(w, "Medeni hâl nedir?"); await ask(w, "125 × 4 kaç eder?");
+      const first = qa(".msg.me")[0]; w.scrollTo(0, first.getBoundingClientRect().top + w.scrollY - 40); await sl(300);
+    } },
+  { a: "#F3722C", b: "#EF476F", h: "11 eğitici oyun 🎮", p: "Kesirler, saat, para üstü, kelime avı…",
+    run: async w => { const { click } = tools(w); click("[data-act=games]"); await sl(300); w.scrollTo(0, 150); await sl(200); } },
+  { a: "#118AB2", b: "#5B3FD9", h: "Testler ve denemeler ✏️", p: "Anında açıklama, otomatik puan",
+    run: async w => {
+      const { click, q, qa } = tools(w);
+      click("[data-act=subject][data-s=mat]"); click("[data-act=topic][data-t=m5]"); click("[data-act=tab][data-tab=test]"); click("[data-act=startTopic]"); await sl(300);
+      // doğru şıkkı bul: sorunun metninden veride ilk şık doğrudur
+      const qt = norm(q(".qtext").innerHTML);
+      let right = null;
+      w.SUBJECTS.forEach(s => s.topics.forEach(t => t.qs.forEach(x => { if (norm(x.q) === qt) right = norm(x.o[0]); })));
+      const opt = qa(".opt").find(o => right !== null && norm(o.querySelector(".ot").innerHTML) === right) || qa(".opt")[0];
+      opt.click(); await sl(400); w.scrollTo(0, 0); await sl(200);
+    } },
+  { a: "#9B5DE5", b: "#F15BB5", h: "239 kavramlık sözlük 📒", p: "Medeni hâl, kafiye, açınım… örnekleriyle",
+    run: async w => {
+      const { click, qa } = tools(w); click("[data-act=kavram]"); await sl(300);
+      // rakamla başlayan kavramlar yerine "A" harfinden göster, ilk iki kavramı aç
+      const L = qa(".kv-letter").find(x => x.textContent.trim() === "A");
+      let d = L.nextElementSibling, k = 0;
+      while (d && k < 2) { if (d.matches("details.kv")) { d.open = true; k++; } d = d.nextElementSibling; }
+      w.scrollTo(0, L.getBoundingClientRect().top + w.scrollY - 92); await sl(200);
+    } },
+  { a: "#2B2D42", b: "#5B3FD9", h: "Geçmiş sınavlarla pratik 📂", p: "Gerçek kitapçıklar, otomatik puanlama",
+    run: async w => { const { click } = tools(w); click("[data-act=past]"); await sl(200); click("[data-act=accToggle][data-k=tevfik]"); await sl(300);
+      const m = w.document.querySelector("[data-act=mebBooks]"); w.scrollTo(0, m.getBoundingClientRect().top + w.scrollY - 100); await sl(200); } }
+];
+
+window.shotCount = SHOTS.length;
+window.shot = async function (i) {
+  const S = SHOTS[i];
+  document.documentElement.style.setProperty("--a", S.a);
+  document.documentElement.style.setProperty("--b", S.b);
+  document.getElementById("h").textContent = S.h;
+  document.getElementById("p").textContent = S.p;
+  const w = await load();
+  await S.run(w);
+  await sl(400);
+  // uygulamanın scrollIntoView çağrısı dış sayfayı da kaydırabiliyor: çekimden önce sıfırla
+  window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0;
+  await sl(100);
+  return "ok " + i;
+};
+</script>
+</body>
+</html>
