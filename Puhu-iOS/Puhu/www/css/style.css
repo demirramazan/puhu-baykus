@@ -483,3 +483,37 @@ small{font-size:.8rem}
 @keyframes blink{50%{opacity:.2}}
 .chat-btn{display:flex;align-items:center;gap:12px;width:100%;background:linear-gradient(135deg,#5B3FD9,#9B5DE5);color:#fff;border-radius:22px;padding:14px 16px;margin-top:12px;box-shadow:0 7px 0 rgba(0,0,0,.15);text-align:left}
 .chat-btn .e{font-size:2.2rem}.chat-btn b{display:block;font-size:1.1rem;font-weight:900}.chat-btn small{opacity:.95}
+.chat-bar button.mic{background:#EEE9FF;color:var(--brand)}
+.chat-bar button.mic.on{background:#EF476F;color:#fff;animation:pulse 1s infinite}
+
+/* ===== Akordeon (okul sınavları) ===== */
+.card.acc{padding:0;overflow:hidden}
+.acc-h{display:flex;align-items:center;gap:12px;width:100%;padding:14px 14px;text-align:left}
+.acc-h .e{font-size:1.8rem;flex:none}
+.acc-h .tt{flex:1;display:flex;flex-direction:column;min-width:0}
+.acc-h .tt b{font-size:1.02rem;font-weight:900}
+.acc-h .tt small{color:var(--muted)}
+.acc-h .chev{flex:none;width:34px;height:34px;border-radius:50%;background:#EEE9FF;color:var(--brand);display:grid;place-items:center;font-weight:900;font-size:1.1rem}
+.acc.open .acc-h{border-bottom:2px solid #F0ECFF}
+.acc.open .acc-h .chev{background:var(--brand);color:#fff}
+.acc-body{padding:4px 14px 12px;animation:pop .2s}
+.acc-b{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.acc-b em{font-style:normal;font-size:.74rem;font-weight:800;background:#EEE9FF;color:var(--brand);padding:2px 8px;border-radius:99px}
+.acc-b em.g{background:var(--okbg);color:var(--ok)}
+.acc-b em.s{background:#FFF1D6;color:#B7791F}
+.sec small{font-weight:700;font-size:.78rem}
+/* ===== Konu anlatımları & kavram sözlüğü ===== */
+.searchbox{display:flex;align-items:center;gap:8px;background:#fff;border-radius:16px;padding:4px 12px;margin-bottom:10px;box-shadow:0 3px 12px rgba(40,30,90,.08);border:2px solid #E6E1FA}
+.searchbox .inp{border:0;flex:1;padding:10px 0;background:transparent;outline:0;font-size:1rem}
+.searchbox span{font-size:1.1rem}
+details.kv{background:#fff;border-radius:16px;margin-bottom:8px;box-shadow:0 2px 8px rgba(40,30,90,.06);border-left:5px solid var(--c);overflow:hidden}
+details.kv summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+details.kv summary::-webkit-details-marker{display:none}
+details.kv summary::after{content:"▾";color:var(--c);font-weight:900}
+details.kv[open] summary::after{content:"▴"}
+details.kv summary b{flex:1}
+details.kv summary small{color:var(--muted);font-weight:700}
+details.kv>p{margin:0 14px 8px}
+details.kv .ex{background:#F7F5FF;border-radius:10px;padding:6px 10px;font-size:.93rem}
+details.kv .pb{padding:0 14px 12px}
+.kv-letter{font-weight:900;color:#9B5DE5;font-size:1.2rem;margin:14px 4px 6px}

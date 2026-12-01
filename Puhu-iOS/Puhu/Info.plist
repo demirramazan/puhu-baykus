@@ -39,5 +39,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Puhu'ya sesli soru sorabilmen için konuşman yazıya çevrilir.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Puhu'ya sesli soru sorabilmen için mikrofon kullanılır.</string>
 </dict>
 </plist>

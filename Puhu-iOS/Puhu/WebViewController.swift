@@ -1,6 +1,7 @@
 import UIKit
 import WebKit
 import AVFoundation
+import Speech
 
 /// Uygulamanın web dosyalarını (www klasörü) ve telefonda oluşturulan kitapçık sayfalarını
 /// "app://local/..." adresinden sunar.
@@ -69,6 +70,34 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     private var web: WKWebView!
     private let speech = AVSpeechSynthesizer()
     private lazy var pdf = PdfRenderer(cacheDir: Self.pdfCacheDir) { [weak self] js in self?.run(js) }
+    private let audio = AVAudioEngine()
+    private var recRequest: SFSpeechAudioBufferRecognitionRequest?
+    private var recTask: SFSpeechRecognitionTask?
+    private var silenceTimer: Timer?
+    private var lastText = ""
+    private let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "tr-TR"))
+
+    /// Cihazdaki Türkçe sesler; en kaliteli olan başta.
+    private static var turkishVoices: [AVSpeechSynthesisVoice] {
+        AVSpeechSynthesisVoice.speechVoices().filter { $0.language.hasPrefix("tr") }
+            .sorted { $0.quality.rawValue > $1.quality.rawValue }
+    }
+
+    private static func jsString(_ t: String) -> String {
+        let data = (try? JSONSerialization.data(withJSONObject: [t], options: [])) ?? Data("[\"\"]".utf8)
+        let arr = String(data: data, encoding: .utf8) ?? "[\"\"]"
+        return String(arr.dropFirst().dropLast())
+    }
+
+    private static func voiceListJS() -> String {
+        let saved = UserDefaults.standard.string(forKey: "voice") ?? ""
+        let cur = turkishVoices.first(where: { $0.identifier == saved }) ?? turkishVoices.first
+        let items = turkishVoices.prefix(12).map { v -> String in
+            "{\"n\":" + jsString(v.identifier) + ",\"l\":" + jsString(v.name) + ",\"q\":" + String(v.quality.rawValue * 100) +
+                ",\"on\":" + (v.identifier == cur?.identifier ? "true" : "false") + "}"
+        }
+        return "window.__IOS_VOICES__ = [" + items.joined(separator: ",") + "];"
+    }
 
     static var pdfCacheDir: URL {
         FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
@@ -82,6 +111,11 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
       function post(m) { window.webkit.messageHandlers.app.postMessage(m); }
       window.Android = {
         speak: function (t) { post({ fn: 'speak', t: String(t) }); },
+        setRate: function (r) { post({ fn: 'rate', r: String(r) }); },
+        voices: function () { return JSON.stringify(window.__IOS_VOICES__ || []); },
+        setVoice: function (n) { post({ fn: 'voice', n: String(n) }); },
+        canListen: function () { return !!window.__IOS_CAN_LISTEN__; },
+        listen: function () { post({ fn: 'listen' }); },
         stop: function () { post({ fn: 'stop' }); },
         ttsOk: function () { return true; },
         openUrl: function (u) { post({ fn: 'open', u: String(u) }); },
@@ -102,7 +136,9 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
 
         let ucc = WKUserContentController()
         ucc.add(WeakScriptHandler(self), name: "app")
-        ucc.addUserScript(WKUserScript(source: Self.bridgeJS, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        let canListen = (recognizer?.isAvailable ?? false) ? "true" : "false"
+        ucc.addUserScript(WKUserScript(source: Self.bridgeJS + Self.voiceListJS() + "window.__IOS_CAN_LISTEN__ = " + canListen + ";",
+                                       injectionTime: .atDocumentStart, forMainFrameOnly: true))
         cfg.userContentController = ucc
 
         web = WKWebView(frame: .zero, configuration: cfg)
@@ -147,6 +183,12 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
             speak(m["t"] as? String ?? "")
         case "stop":
             speech.stopSpeaking(at: .immediate)
+        case "rate":
+            if let r = Float(m["r"] as? String ?? "") { UserDefaults.standard.set(max(0.6, min(1.4, r)), forKey: "rate") }
+        case "voice":
+            UserDefaults.standard.set(m["n"] as? String ?? "", forKey: "voice")
+        case "listen":
+            startListening()
         case "open":
             if let s = m["u"] as? String, s.hasPrefix("https://"), let u = URL(string: s) {
                 UIApplication.shared.open(u)
@@ -168,9 +210,84 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         speech.stopSpeaking(at: .immediate)
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
         let u = AVSpeechUtterance(string: text)
-        u.voice = AVSpeechSynthesisVoice(language: "tr-TR")
-        u.rate = AVSpeechUtteranceDefaultSpeechRate * 0.9
+        let saved = UserDefaults.standard.string(forKey: "voice") ?? ""
+        u.voice = Self.turkishVoices.first(where: { $0.identifier == saved }) ?? Self.turkishVoices.first ?? AVSpeechSynthesisVoice(language: "tr-TR")
+        let r = UserDefaults.standard.object(forKey: "rate") as? Float ?? 0.95
+        u.rate = AVSpeechUtteranceDefaultSpeechRate * r
+        u.pitchMultiplier = 1.05
+        u.postUtteranceDelay = 0.1
         speech.speak(u)
+    }
+
+    // MARK: - Sesli soru (konuşmayı yazıya çevirme)
+
+    private func startListening() {
+        speech.stopSpeaking(at: .immediate)
+        if audio.isRunning { finishListening(); return }
+        SFSpeechRecognizer.requestAuthorization { [weak self] status in
+            DispatchQueue.main.async {
+                guard status == .authorized else { self?.run("window.onSpeechError&&onSpeechError('izin')"); return }
+                AVAudioSession.sharedInstance().requestRecordPermission { ok in
+                    DispatchQueue.main.async {
+                        if ok { self?.beginRecognition() } else { self?.run("window.onSpeechError&&onSpeechError('izin')") }
+                    }
+                }
+            }
+        }
+    }
+
+    private func beginRecognition() {
+        guard let recognizer = recognizer, recognizer.isAvailable else { run("window.onSpeechError&&onSpeechError('yok')"); return }
+        do {
+            let session = AVAudioSession.sharedInstance()
+            try session.setCategory(.playAndRecord, mode: .measurement, options: [.duckOthers, .defaultToSpeaker])
+            try session.setActive(true, options: .notifyOthersOnDeactivation)
+            let req = SFSpeechAudioBufferRecognitionRequest()
+            req.shouldReportPartialResults = true
+            recRequest = req
+            lastText = ""
+            let input = audio.inputNode
+            input.removeTap(onBus: 0)
+            input.installTap(onBus: 0, bufferSize: 1024, format: input.outputFormat(forBus: 0)) { buf, _ in req.append(buf) }
+            audio.prepare()
+            try audio.start()
+            run("window.onSpeechState&&onSpeechState('listening')")
+            restartSilenceTimer(after: 6)
+            recTask = recognizer.recognitionTask(with: req) { [weak self] result, error in
+                guard let self = self else { return }
+                if let result = result {
+                    self.lastText = result.bestTranscription.formattedString
+                    self.restartSilenceTimer(after: 1.6)
+                    if result.isFinal { self.finishListening() }
+                } else if error != nil {
+                    self.finishListening()
+                }
+            }
+        } catch {
+            run("window.onSpeechError&&onSpeechError('yok')")
+        }
+    }
+
+    private func restartSilenceTimer(after seconds: TimeInterval) {
+        DispatchQueue.main.async {
+            self.silenceTimer?.invalidate()
+            self.silenceTimer = Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { [weak self] _ in self?.finishListening() }
+        }
+    }
+
+    private func finishListening() {
+        DispatchQueue.main.async {
+            guard self.recRequest != nil || self.audio.isRunning else { return }
+            self.silenceTimer?.invalidate(); self.silenceTimer = nil
+            if self.audio.isRunning { self.audio.stop(); self.audio.inputNode.removeTap(onBus: 0) }
+            self.recRequest?.endAudio(); self.recRequest = nil
+            self.recTask?.cancel(); self.recTask = nil
+            try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+            let t = self.lastText.trimmingCharacters(in: .whitespacesAndNewlines)
+            self.lastText = ""
+            if t.isEmpty { self.run("window.onSpeechError&&onSpeechError('iptal')"); return }
+            self.run("window.onSpeech&&onSpeech(" + Self.jsString(t) + ")")
+        }
     }
 
     // MARK: - Gezinme kuralları

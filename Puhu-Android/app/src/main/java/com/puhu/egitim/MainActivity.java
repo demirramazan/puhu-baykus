@@ -165,15 +165,110 @@ public class MainActivity extends Activity {
                     OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
         }
 
-        tts = new TextToSpeech(this, status -> {
-            if (status == TextToSpeech.SUCCESS && tts != null) {
-                int r = tts.setLanguage(new Locale("tr", "TR"));
-                ttsReady = r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED;
-                tts.setSpeechRate(0.9f);
-            }
-        });
+        prefs = getSharedPreferences("puhu", MODE_PRIVATE);
+        speechRate = prefs.getFloat("rate", 0.95f);
+        // Türkçe sesi en doğal olan Google motorunu tercih et; yoksa cihazın varsayılan motoru
+        initTts(isInstalled(GOOGLE_TTS) ? GOOGLE_TTS : null);
 
         web.loadUrl(START);
+    }
+
+    // ---------- Sesli okuma ----------
+    private static final String GOOGLE_TTS = "com.google.android.tts";
+    private static final int REQ_SPEECH = 77;
+    private android.content.SharedPreferences prefs;
+    private float speechRate = 0.95f;
+
+    private boolean isInstalled(String pkg) {
+        try { getPackageManager().getPackageInfo(pkg, 0); return true; } catch (Exception e) { return false; }
+    }
+
+    private void initTts(final String engine) {
+        TextToSpeech.OnInitListener l = status -> {
+            if (tts == null) return;
+            int r = status == TextToSpeech.SUCCESS ? tts.setLanguage(new Locale("tr", "TR")) : TextToSpeech.LANG_NOT_SUPPORTED;
+            ttsReady = r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED;
+            if (!ttsReady && engine != null) { tts.shutdown(); tts = null; initTts(null); return; }
+            if (ttsReady) { tts.setSpeechRate(speechRate); tts.setPitch(1.05f); pickVoice(prefs.getString("voice", "")); }
+        };
+        tts = engine == null ? new TextToSpeech(this, l) : new TextToSpeech(this, l, engine);
+    }
+
+    /** Kayıtlı ses varsa onu, yoksa cihazdaki en kaliteli (tercihen internetsiz) Türkçe sesi seçer. */
+    private void pickVoice(String wanted) {
+        try {
+            android.speech.tts.Voice best = null; int bestScore = Integer.MIN_VALUE;
+            for (android.speech.tts.Voice v : tts.getVoices()) {
+                if (!"tr".equals(v.getLocale().getLanguage())) continue;
+                if (v.getFeatures() != null && v.getFeatures().contains("notInstalled")) continue;
+                if (v.getName().equals(wanted)) { best = v; break; }
+                int s = v.getQuality() - (v.isNetworkConnectionRequired() ? 150 : 0);
+                if (s > bestScore) { bestScore = s; best = v; }
+            }
+            if (best != null) tts.setVoice(best);
+        } catch (Exception ignored) { }
+    }
+
+    private String voicesJson() {
+        org.json.JSONArray a = new org.json.JSONArray();
+        try {
+            String cur = tts.getVoice() != null ? tts.getVoice().getName() : "";
+            int i = 0;
+            for (android.speech.tts.Voice v : tts.getVoices()) {
+                if (!"tr".equals(v.getLocale().getLanguage())) continue;
+                if (v.getFeatures() != null && v.getFeatures().contains("notInstalled")) continue;
+                org.json.JSONObject o = new org.json.JSONObject();
+                o.put("n", v.getName()); o.put("q", v.getQuality()); o.put("net", v.isNetworkConnectionRequired()); o.put("on", v.getName().equals(cur));
+                a.put(o); if (++i >= 12) break;
+            }
+        } catch (Exception ignored) { }
+        return a.toString();
+    }
+
+    /** Uzun metinleri cümle sınırlarından bölerek sıraya ekler (TTS motorlarının uzunluk sınırı vardır). */
+    private void speakChunks(String text) {
+        if (tts == null || text == null) return;
+        String[] parts = text.split("(?<=[.!?…:;])\\s+");
+        StringBuilder buf = new StringBuilder(); int n = 0;
+        tts.stop();
+        for (String p : parts) {
+            if (buf.length() + p.length() > 350 && buf.length() > 0) {
+                tts.speak(buf.toString(), n++ == 0 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, null, "p" + n);
+                buf.setLength(0);
+            }
+            buf.append(p).append(' ');
+        }
+        if (buf.length() > 0) tts.speak(buf.toString(), n == 0 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, null, "p" + (n + 1));
+    }
+
+    // ---------- Sesli soru (konuşmayı yazıya çevirme) ----------
+    private boolean canListen() {
+        Intent i = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        return i.resolveActivity(getPackageManager()) != null || android.speech.SpeechRecognizer.isRecognitionAvailable(this);
+    }
+
+    private void startListening() {
+        if (tts != null) tts.stop();
+        Intent i = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "tr-TR");
+        i.putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "Puhu'ya sorunu söyle 🦉");
+        i.putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        try {
+            startActivityForResult(i, REQ_SPEECH);
+        } catch (Exception e) {
+            callJs("window.onSpeechError&&onSpeechError('yok')");
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQ_SPEECH) return;
+        java.util.ArrayList<String> r = data == null ? null : data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS);
+        if (resultCode == RESULT_OK && r != null && !r.isEmpty()) callJs("window.onSpeech&&onSpeech(" + org.json.JSONObject.quote(r.get(0)) + ")");
+        else callJs("window.onSpeechError&&onSpeechError('iptal')");
     }
 
     private static WebResourceResponse notFound() {
@@ -389,7 +484,38 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void speak(String text) {
-            if (tts != null) tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "ab4");
+            speakChunks(text);
+        }
+
+        @JavascriptInterface
+        public void setRate(String rate) {
+            try {
+                float r = Math.max(0.6f, Math.min(1.4f, Float.parseFloat(rate)));
+                speechRate = r; prefs.edit().putFloat("rate", r).apply();
+                if (tts != null) tts.setSpeechRate(r);
+            } catch (Exception ignored) { }
+        }
+
+        @JavascriptInterface
+        public String voices() {
+            return tts == null ? "[]" : voicesJson();
+        }
+
+        @JavascriptInterface
+        public void setVoice(String name) {
+            if (name == null) return;
+            prefs.edit().putString("voice", name).apply();
+            if (tts != null) pickVoice(name);
+        }
+
+        @JavascriptInterface
+        public boolean canListen() {
+            return MainActivity.this.canListen();
+        }
+
+        @JavascriptInterface
+        public void listen() {
+            runOnUiThread(MainActivity.this::startListening);
         }
 
         @JavascriptInterface

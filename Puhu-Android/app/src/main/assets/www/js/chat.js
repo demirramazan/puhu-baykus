@@ -87,6 +87,10 @@
   var DOCS = null;
   function index() {
     if (DOCS) return DOCS; DOCS = [];
+    (window.KAVRAMLAR || []).forEach(function (k) {
+      var S = A.subj(k[0]), T = S && A.topic(k[0], k[1]); if (!S || !T) return;
+      DOCS.push({ k: "L", s: S, t: T, i: -1, L: { h: "📒 " + k[2], x: k[4], ex: k[5] }, tw: uniq(words(k[2] + " " + (k[3] || "").replace(/\|/g, " "))), nw: uniq(words(T.name)), bw: uniq(words(k[4] + " " + (k[5] || ""))) });
+    });
     A.SUBJ.forEach(function (S) {
       S.topics.forEach(function (T) {
         (T.lesson || []).forEach(function (L, i) {
@@ -333,11 +337,89 @@
     return null;
   }
 
+  // ---------- kavram sözlüğü ----------
+  function deacc(x) { return low(x).replace(/â/g, "a").replace(/î/g, "i").replace(/û/g, "u"); }
+  function rawToks(x) { return deacc(plain(x)).replace(/['’]/g, " ").replace(/[^a-zçğıöşü0-9]+/g, " ").trim().split(" ").filter(Boolean); }
+  var KAV = null;
+  function kavramlar() {
+    if (KAV) return KAV; KAV = [];
+    (window.KAVRAMLAR || []).forEach(function (k) {
+      var S = A.subj(k[0]), T = S && A.topic(k[0], k[1]); if (!S || !T) return;
+      var names = [k[2]].concat(k[3] ? k[3].split("|") : []).map(function (n) { return rawToks(n); }).filter(function (a) { return a.length && a.join("").length >= 3; });
+      KAV.push({ S: S, T: T, name: k[2], d: k[4], ex: k[5], names: names });
+    });
+    return KAV;
+  }
+  function wordHit(qw, aw) { return qw === aw || (aw.length >= 3 && qw.indexOf(aw) === 0 && qw.length - aw.length <= 5); }
+  function findKavram(q) {
+    var qt = rawToks(q), best = null, bestLen = 0;
+    kavramlar().forEach(function (K) {
+      K.names.forEach(function (aw) {
+        for (var i = 0; i + aw.length <= qt.length; i++) {
+          var ok = true; for (var j = 0; j < aw.length && ok; j++) ok = wordHit(qt[i + j], aw[j]);
+          var len = aw.join(" ").length;
+          if (ok && len > bestLen) { best = K; bestLen = len; }
+        }
+      });
+    });
+    return best;
+  }
+  function kavramMsg(K, q) {
+    var refs = bookRefs(K.name + " " + q, K.S.key);
+    var lesson = search(K.name).res.filter(function (x) { return x.d.k === "L" && x.d.i >= 0 && x.d.t === K.T; })[0];
+    return {
+      html: src(K.S, K.T) + "<h4>📒 " + h(K.name) + "</h4><div>" + fmt(K.d) + "</div>" + (K.ex ? '<div class="ex"><b>Örnek:</b> ' + fmt(K.ex) + "</div>" : ""),
+      say: K.name + ". " + K.d + (K.ex ? " Örnek: " + K.ex : ""),
+      acts: topicActs(K.S, K.T),
+      more: (lesson ? [{ l: "📖 Konu anlatımı: " + plain(lesson.d.L.h), act: "chatDoc", d: { s: lesson.d.s.key, t: lesson.d.t.key, i: lesson.d.i } }] : []).concat(refs)
+    };
+  }
+
+  // ---------- MEB kitaplarında sayfa bulma (dizin yalnızca sayfa numarası içerir) ----------
+  function bstem(w) { return w.length >= 8 ? w.slice(0, 7) : w.slice(0, 6); }
+  function candStems(w) {
+    var c = [bstem(w), w.slice(0, 6)], soft = { "ğ": "k", "b": "p", "c": "ç", "d": "t" }, l = w.length > 4 ? w.charAt(w.length - 2) : "";
+    if (w.length >= 5 && soft[w.charAt(w.length - 1)]) c.push(w.slice(0, -1) + soft[w.charAt(w.length - 1)]);
+    for (var i = 4; i < Math.min(w.length, 7); i++) if (soft[w.charAt(i)]) c.push(w.slice(0, i) + soft[w.charAt(i)]);
+    return uniq(c.filter(function (x) { return x.length >= 4; }));
+  }
+  function bookRefs(q, sk) {
+    var IX = window.MEB_INDEX, BK = window.MEB_WORKBOOKS; if (!IX || !BK) return [];
+    var ws = uniq(words(q)).filter(function (w) { return w.length >= 4; }); if (!ws.length) return [];
+    var out = [];
+    BK.forEach(function (b) {
+      if (sk && b.s !== sk) return;
+      var I = IX[b.id]; if (!I) return;
+      var score = {}, hits = {}, lists = [];
+      ws.forEach(function (w) {
+        var pages = {};
+        candStems(w).forEach(function (st) { if (I[st]) I[st].split(",").forEach(function (p) { pages[p] = 1; }); });
+        var keys = Object.keys(pages); if (!keys.length) return;
+        var wt = 1 / Math.log(2 + keys.length); lists.push(pages);
+        keys.forEach(function (p) { score[p] = (score[p] || 0) + wt; hits[p] = (hits[p] || 0) + 1; });
+      });
+      var need = Math.max(1, Math.ceil(ws.length * 0.6)), bestP = null, bestS = 0, bestRun = 0;
+      Object.keys(score).forEach(function (p) {
+        if (hits[p] < need || +p < (b.units[0] ? b.units[0].start : 1)) return;
+        var run = 1, n = +p; while (lists.every(function (L) { return L[n + run]; })) run++;
+        var back = 0; while (lists.every(function (L) { return L[n - back - 1]; })) back++;
+        var sc = score[p] + 0.05 * (run + back);
+        if (sc > bestS || (sc === bestS && +p < +bestP)) { bestS = sc; bestP = String(n - back); bestRun = run + back; }
+      });
+      if (bestP) out.push({ b: b, p: +bestP, sc: bestS });
+    });
+    return out.sort(function (a, b) { return b.sc - a.sc; }).slice(0, 2).map(function (r) {
+      return { l: "📚 MEB " + r.b.t.split(" (")[0] + " kitabı · s. " + r.p, act: "chatBook", d: { b: r.b.id, p: r.p } };
+    });
+  }
+
   function answer(q) {
     var t = low(q).trim();
     if (!t) return null;
     var r = smallTalk(t) || mathIntent(q) || unitIntent(q) || roundIntent(t) || readIntent(t) || placeIntent(t) || oddIntent(t) || fracOfIntent(q) || dictIntent(q);
     if (r) return r;
+    var K = findKavram(q);
+    if (K) return kavramMsg(K, q);
     var G = gloss(), qw = uniq(words(q)), gl = null;
     qw.forEach(function (w) { if (gl) return; Object.keys(G).forEach(function (k) { if (!gl && (k === w || (k.indexOf(" ") < 0 && sim(k, w) >= 0.9))) gl = G[k]; }); });
     var S = search(q), L = S.res.filter(function (x) { return x.d.k === "L"; }), Q = S.res.filter(function (x) { return x.d.k === "Q"; });
@@ -345,17 +427,19 @@
     var glHtml = gl ? '<span class="tip">📌 <b>' + h(gl.w) + "</b>: " + h(gl.c) + "</span>" : "";
     if (bq && bq.cov >= 0.7 && (!bl || bq.sc > bl.sc * 1.25 || bl.cov < 0.5)) {
       var qq = bq.d.q;
-      return { html: "Bununla ilgili bir soru biliyorum! 🦉" + src(bq.d.s, bq.d.t) + (qq.p ? '<div class="ex">' + fmt(qq.p) + "</div>" : "") + "<p><b>" + fmt(qq.q) + "</b></p><p>✅ Cevap: <b>" + fmt(qq.o[0]) + "</b></p>" + (qq.e ? '<span class="tip">💡 ' + fmt(qq.e) + "</span>" : "") + glHtml, say: plain(qq.q + ". Cevap: " + qq.o[0] + ". " + (qq.e || "")), acts: topicActs(bq.d.s, bq.d.t) };
+      return { more: bookRefs(q, bq.d.s.key), html: "Bununla ilgili bir soru biliyorum! 🦉" + src(bq.d.s, bq.d.t) + (qq.p ? '<div class="ex">' + fmt(qq.p) + "</div>" : "") + "<p><b>" + fmt(qq.q) + "</b></p><p>✅ Cevap: <b>" + fmt(qq.o[0]) + "</b></p>" + (qq.e ? '<span class="tip">💡 ' + fmt(qq.e) + "</span>" : "") + glHtml, say: plain(qq.q + ". Cevap: " + qq.o[0] + ". " + (qq.e || "")), acts: topicActs(bq.d.s, bq.d.t) };
     }
     if (bl && (bl.cov >= 0.5 || (bl.tm && bl.cov >= 0.3))) {
       var msg = lessonMsg(bl.d, gl ? "" : null);
       if (glHtml) msg.html = glHtml + msg.html;
-      var more = L.slice(1).filter(function (x) { return x.sc >= bl.sc * 0.7 && x.cov >= 0.5 && !(x.d.t === bl.d.t && x.d.i === bl.d.i); }).slice(0, 2);
-      if (more.length) msg.more = more.map(function (x) { return { l: "👉 " + plain(x.d.L.h), act: "chatDoc", d: { s: x.d.s.key, t: x.d.t.key, i: x.d.i } }; });
+      var more = L.slice(1).filter(function (x) { return x.d.i >= 0 && x.sc >= bl.sc * 0.7 && x.cov >= 0.5 && !(x.d.t === bl.d.t && x.d.i === bl.d.i); }).slice(0, 2);
+      msg.more = more.map(function (x) { return { l: "👉 " + plain(x.d.L.h), act: "chatDoc", d: { s: x.d.s.key, t: x.d.t.key, i: x.d.i } }; }).concat(bookRefs(q, bl.d.s.key));
       return msg;
     }
     if (gl) return { html: glHtml.replace('class="tip"', 'class="ex"') + "<p>Bu kelime <b>" + h(gl.s) + "</b> dersiyle ilgili.</p>" };
-    var sug = L.slice(0, 3).map(function (x) { return { l: "🤔 " + plain(x.d.L.h), act: "chatDoc", d: { s: x.d.s.key, t: x.d.t.key, i: x.d.i } }; });
+    var refs = bookRefs(q);
+    if (refs.length) return { html: "Bu konuyu uygulamadaki anlatımlarda bulamadım ama <b>MEB çalışma kitabında</b> geçiyor 📚 Aşağıdaki sayfayı açıp birlikte okuyabiliriz:", acts: refs };
+    var sug = L.filter(function (x) { return x.d.i >= 0; }).slice(0, 3).map(function (x) { return { l: "🤔 " + plain(x.d.L.h), act: "chatDoc", d: { s: x.d.s.key, t: x.d.t.key, i: x.d.i } }; });
     return {
       html: "Hmm, bunu tam anlayamadım 🤔 " + (sug.length ? "Şunlardan birini mi soruyorsun?" : "Soruyu biraz farklı yazar mısın? Örneğin bir konu adı (<i>fosil nedir?</i>) ya da bir işlem (<i>125 × 4</i>) yazabilirsin."),
       acts: sug.length ? sug : [{ l: "📚 Dersler", act: "back", d: {} }]
@@ -398,19 +482,42 @@
     var sug = '<div class="sugs">' + A.shuffle(SUGG.slice()).slice(0, LOG.length ? 4 : 8).map(function (s) { return '<button data-act="chatAsk" data-q="' + h(s) + '">' + h(s) + "</button>"; }).join("") + "</div>";
     return A.header("💬 Puhu'ya Sor", COLOR, LOG.length ? '<button class="icon-btn" data-act="chatClear" aria-label="Sohbeti temizle">🧹</button>' : "") +
       '<main class="wrap"><div class="chat" id="chat">' + hello + LOG.map(msgHtml).join("") + sug + "</div></main>" +
-      '<div class="chat-bar"><div><input id="chatIn" maxlength="200" placeholder="Sorunu yaz… (ör. fosil nedir?)" autocomplete="off" enterkeyhint="send"><button data-act="chatSend" aria-label="Gönder">➤</button></div></div>';
+      '<div class="chat-bar"><div>' + (canMic() ? '<button class="mic' + (LISTENING ? " on" : "") + '" data-act="chatMic" aria-label="Sesli sor">🎤</button>' : "") +
+      '<input id="chatIn" maxlength="200" placeholder="' + (canMic() ? "Yaz ya da 🎤 ile sor…" : "Sorunu yaz… (ör. fosil nedir?)") + '" autocomplete="off" enterkeyhint="send"><button data-act="chatSend" aria-label="Gönder">➤</button></div></div>';
   }
   function toBottom() { setTimeout(function () { window.scrollTo(0, document.body.scrollHeight); }, 30); }
   function push(m) { LOG.push(m); if (LOG.length > 60) LOG.splice(0, LOG.length - 60); }
-  function ask(q, keepFocus) {
+  var LISTENING = false, webRec = null;
+  function canMic() {
+    try { if (window.Android && Android.canListen) return !!Android.canListen(); } catch (e) { }
+    return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  }
+  function micState(on) { LISTENING = on; var b = document.querySelector(".chat-bar .mic"); if (b) b.classList.toggle("on", on); }
+  window.onSpeechState = function (s) { micState(s === "listening"); };
+  window.onSpeech = function (t) { micState(false); if (A.cur().name !== "chat") A.go({ name: "chat" }); ask(t, false, true); };
+  window.onSpeechError = function (c) { micState(false); if (c === "izin") A.toast("🎤 Mikrofon izni gerekiyor"); else if (c === "yok") A.toast("Bu cihazda sesli soru desteklenmiyor 😕"); };
+  function startMic() {
+    A.stopSpeak();
+    if (window.Android && Android.listen) { micState(true); Android.listen(); return; }
+    var R = window.SpeechRecognition || window.webkitSpeechRecognition; if (!R) return;
+    if (webRec) { webRec.stop(); return; }
+    webRec = new R(); webRec.lang = "tr-TR"; webRec.interimResults = false; webRec.maxAlternatives = 1;
+    webRec.onresult = function (e) { var t = e.results[0][0].transcript; webRec = null; window.onSpeech(t); };
+    webRec.onerror = function (e) { webRec = null; window.onSpeechError(e.error === "not-allowed" ? "izin" : "iptal"); };
+    webRec.onend = function () { webRec = null; micState(false); };
+    micState(true); webRec.start();
+  }
+  function sayOf(r) { return r.say || (r.quiz ? null : plain(r.html || "")); }
+  function ask(q, keepFocus, voice) {
     q = String(q || "").trim(); if (!q) return;
-    push({ me: q }); var typing = { typing: true }; push(typing);
+    push({ me: (voice ? "🎤 " : "") + q }); var typing = { typing: true }; push(typing);
     A.render(); toBottom();
     setTimeout(function () {
       var r; try { r = answer(q); } catch (e) { r = { html: "Ups, bir şeyler karıştı 🙈 Soruyu başka şekilde yazar mısın?" }; }
       var i = LOG.indexOf(typing); if (i >= 0) LOG[i] = r || { html: "🤔" };
       if (A.cur().name !== "chat") return;
       A.render(); toBottom();
+      if (voice && r) { var sp = r.quiz ? r.say : sayOf(r); if (sp) A.speak(sp); }
       if (keepFocus) { var inp = document.getElementById("chatIn"); if (inp) inp.focus(); }
     }, 420);
   }
@@ -421,6 +528,12 @@
     chatSend: function () { var inp = document.getElementById("chatIn"); if (!inp) return; var v = inp.value; inp.value = ""; ask(v, true); },
     chatAsk: function (d) { ask(d.q); },
     chatClear: function () { LOG = []; A.render(true); },
+    chatMic: function () { startMic(); },
+    chatBook: function (d) {
+      var b = (window.MEB_WORKBOOKS || []).filter(function (x) { return x.id === d.b; })[0]; if (!b) return;
+      var p = +d.p, u = b.units.filter(function (x) { return p >= x.start && p <= x.end; })[0], end = u ? u.end : b.pages;
+      A.go({ name: "pdfView", vid: b.id, url: b.url, range: [p, Math.min(end, p + 1)], title: "MEB " + b.t.split(" (")[0] + " · s. " + p });
+    },
     chatSpeak: function (d) { var m = LOG[+d.m]; if (m && m.say) A.speak(m.say); },
     chatReveal: function (d) { var m = LOG[+d.m]; if (m) { m.shown = true; A.render(); } },
     chatDoc: function (d) { push(lessonMsg(lessonDoc(d.s, d.t, d.i))); A.render(); toBottom(); },

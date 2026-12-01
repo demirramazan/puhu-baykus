@@ -120,13 +120,32 @@
       .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, " ")
       .replace(/\s+/g, " ").trim();
   }
+  // Ekrandaki metni kulağa doğal gelecek şekilde okunuşa çevirir (sembol, birim, kısaltma, kesir).
+  var UNIT_W = { km: "kilometre", cm: "santimetre", mm: "milimetre", m: "metre", kg: "kilogram", g: "gram", mL: "mililitre", ml: "mililitre", L: "litre", sn: "saniye", dk: "dakika", TL: "lira" };
+  function speechText(html) {
+    return plain(html)
+      .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, " ve ").replace(/&quot;/g, "")
+      .replace(/\(s\.a\.v\.?\)/gi, " sallallahu aleyhi ve sellem ").replace(/\bHz\./g, "Hazreti").replace(/T\.C\./g, "Te Ce")
+      .replace(/\bvb\./g, "ve benzeri").replace(/\börn\./gi, "örneğin").replace(/\bs\.\s?(\d)/g, "sayfa $1")
+      .replace(/\bTBMM\b/g, "Te Be Me Me").replace(/\bTSE\b/g, "Te Se E").replace(/\bTDK\b/g, "Te De Ka").replace(/\bKKTC\b/g, "Ka Ka Te Ce").replace(/\bLED\b/g, "led")
+      .replace(/(\d+)\s*\/\s*(\d+)/g, function (m, a, b) { return " " + b + fracSuffix(b) + " " + a + " "; })
+      .replace(/%\s?(\d+)/g, "yüzde $1")
+      .replace(/(\d)\s*°C/g, "$1 derece").replace(/(\d)\s*°/g, "$1 derece").replace(/₺/g, " lira")
+      .replace(/(\d)\s*(km|cm|mm|kg|mL|ml|sn|dk|TL|m|g|L)(?![a-zA-ZçğıöşüÇĞİÖŞÜ])/g, function (m, d, u) { return d + " " + UNIT_W[u]; })
+      .replace(/\s*×\s*/g, " çarpı ").replace(/\s*÷\s*/g, " bölü ").replace(/\s*=\s*/g, " eşittir ").replace(/(\d)\s*\+\s*(?=\d)/g, "$1 artı ")
+      .replace(/(\d)\s*[−–-]\s*(?=\d)/g, "$1 eksi ").replace(/(\d)\s*<\s*(?=\d)/g, "$1 küçüktür ").replace(/(\d)\s*>\s*(?=\d)/g, "$1 büyüktür ")
+      .replace(/[“”"«»]/g, "").replace(/\s*…\s*/g, ", ").replace(/\s*[—–]\s*/g, ", ").replace(/_+/g, " boşluk ")
+      .replace(/\s+([.,!?])/g, "$1").replace(/\s+/g, " ").trim();
+  }
   function speak(text) {
-    var t = plain(text);
+    var t = speechText(text);
+    if (!t) return;
     try { if (window.Android && Android.speak) { if (Android.ttsOk && !Android.ttsOk()) toast("Telefonunda Türkçe ses paketi bulunamadı 😕"); Android.speak(t); return; } } catch (e) { }
     if ("speechSynthesis" in window) {
       speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(t); u.lang = "tr-TR"; u.rate = 0.92;
-      var v = speechSynthesis.getVoices().filter(function (x) { return /^tr/i.test(x.lang); })[0];
+      var u = new SpeechSynthesisUtterance(t); u.lang = "tr-TR"; u.rate = st.rate || 0.95; u.pitch = 1.05;
+      var tv = speechSynthesis.getVoices().filter(function (x) { return /^tr/i.test(x.lang); });
+      var v = tv.filter(function (x) { return x.name === st.voice; })[0] || tv.filter(function (x) { return /natural|online|google|enhanced|premium/i.test(x.name); })[0] || tv[0];
       if (v) u.voice = v;
       speechSynthesis.speak(u);
     } else toast("Sesli okuma bu cihazda desteklenmiyor");
@@ -161,7 +180,7 @@
 
   function render(scrollTop) {
     var c = cur(), html = "";
-    var V = { home: vHome, onboard: vOnboard, subject: vSubject, topic: vTopic, quiz: vQuiz, result: vResult, review: vReview, wrong: vWrong, exams: vExams, past: vPast, videos: vVideos, player: vPlayer, pastSetup: vPastSetup, pastExam: vPastExam, pastKey: vPastKey, pastResult: vPastResult, pdfView: vPdfView, pastWait: vPastWait, mebBooks: vMebBooks, mebBook: vMebBook, settings: vSettings, about: vAbout };
+    var V = { home: vHome, onboard: vOnboard, subject: vSubject, topic: vTopic, quiz: vQuiz, result: vResult, review: vReview, wrong: vWrong, exams: vExams, past: vPast, videos: vVideos, player: vPlayer, pastSetup: vPastSetup, pastExam: vPastExam, pastKey: vPastKey, pastResult: vPastResult, pdfView: vPdfView, pastWait: vPastWait, mebBooks: vMebBooks, mebBook: vMebBook, lessons: vLessons, kavram: vKavram, settings: vSettings, about: vAbout };
     html = (V[c.name] || EXTRA_VIEWS[c.name] || vHome)(c);
     $app.innerHTML = html;
     document.documentElement.classList.toggle("big", !!st.big);
@@ -198,14 +217,18 @@
       "</section>" +
       '<main class="wrap">' +
       '<div class="big-actions">' +
+      '<button class="big-btn" style="--c:#118AB2" data-act="lessons"><span class="e">📖</span><b>Konu Anlatımları</b><small>Tüm dersler · kavram sözlüğü</small></button>' +
       '<button class="big-btn" style="--c:#EF476F" data-act="exams"><span class="e">🏆</span><b>Deneme Sınavı</b><small>Proje okulu & bursluluk</small></button>' +
-      '<button class="big-btn" style="--c:#118AB2" data-act="wrong"><span class="e">🔁</span><b>Yanlışlarım</b><small>' + (wn ? wn + " soru tekrar bekliyor" : "Hiç yanlışın yok 🎉") + "</small></button>" +
       "</div>" +
       '<button class="wide-btn games-btn" data-act="games">🎮 Oyunlarla Öğren<small>11 oyun: Pizza Kesirleri · Saat · Market · Kelime Avı · Hafıza…</small></button>' +
       '<button class="chat-btn" data-act="chat"><span class="e">🦉</span><span><b>💬 Puhu\'ya Sor</b><small>Konularla ilgili sorunu yaz, Puhu hemen cevaplasın!</small></span></button>' +
       '<div class="big-actions mt">' +
       '<button class="big-btn" style="--c:#E63946" data-act="videos"><span class="e">🎬</span><b>Video Dersler</b><small>Konu anlatımı & soru çözümü</small></button>' +
-      '<button class="big-btn" style="--c:#2B2D42" data-act="past"><span class="e">📂</span><b>Geçmiş Sınavlar</b><small>Okulların resmî kitapçıkları</small></button>' +
+      '<button class="big-btn" style="--c:#2B2D42" data-act="past"><span class="e">📂</span><b>Geçmiş Sınavlar</b><small>Okul sınavları · MEB kitapları</small></button>' +
+      "</div>" +
+      '<div class="big-actions mt">' +
+      '<button class="big-btn" style="--c:#F3722C" data-act="wrong"><span class="e">🔁</span><b>Yanlışlarım</b><small>' + (wn ? wn + " soru tekrar bekliyor" : "Hiç yanlışın yok 🎉") + "</small></button>" +
+      '<button class="big-btn" style="--c:#9B5DE5" data-act="kavram"><span class="e">📒</span><b>Kavram Sözlüğü</b><small>Medeni hâl, kafiye, açınım…</small></button>' +
       "</div>" +
       '<h2 class="sec">📚 Dersler</h2><div class="grid">' +
       SUBJ.map(function (s) {
@@ -248,7 +271,8 @@
         return '<article class="card lcard" style="--c:' + s.color + '"><div class="lhead"><h3>' + L.h + '</h3><button class="spk" data-act="speakLesson" data-i="' + i + '" aria-label="Sesli dinle">🔊</button></div>' +
           '<div class="ltext">' + fmt(L.x) + "</div>" + (L.ex ? '<div class="ex"><b>Örnek:</b> ' + fmt(L.ex) + "</div>" : "") +
           (L.tip ? '<div class="tip">' + owl(40) + "<span>" + fmt(L.tip) + "</span></div>" : "") + "</article>";
-      }).join("") + '<button class="wide-btn" style="--c:' + s.color + '" data-act="tab" data-tab="test">Hadi test çözelim! ✏️</button></div>';
+      }).join("") + (function () { var ks = kavList().filter(function (K) { return K.T === t; }); return ks.length ? '<h3 class="ct mt">📒 Bu konunun kavramları</h3>' + ks.map(function (K) { return kavCard(K, false); }).join("") : ""; })() +
+        '<button class="wide-btn" style="--c:' + s.color + '" data-act="tab" data-tab="test">Hadi test çözelim! ✏️</button></div>';
     } else {
       var r = st.topics[s.key + "." + t.key];
       body = '<div class="card test-card" style="--c:' + s.color + '">' + owl(84, "bounce") +
@@ -753,25 +777,97 @@
       (c.range ? '<p class="muted center">Sayfa ' + c.range[0] + "–" + c.range[1] + "</p>" : "") + pagesHtml(c.vid, c.url, c.range) + "</main>";
   }
 
+  // Açılır-kapanır kart başlığı (akordeon)
+  var ACC_OPEN = {};
+  function accHead(key, icon, title, sub, badges, open) {
+    return '<button class="acc-h" data-act="accToggle" data-k="' + h(key) + '" aria-expanded="' + (open ? "true" : "false") + '"><span class="e">' + icon + '</span><span class="tt"><b>' + h(title) + "</b>" + (sub ? "<small>" + h(sub) + "</small>" : "") + (badges || "") + '</span><span class="chev">' + (open ? "▴" : "▾") + "</span></button>";
+  }
+
+  // ----- Konu anlatımları kütüphanesi -----
+  function kavList() {
+    return (window.KAVRAMLAR || []).map(function (k) { var S = subj(k[0]), T = S && topic(k[0], k[1]); return S && T ? { S: S, T: T, n: k[2], a: k[3] || "", d: k[4], ex: k[5] } : null; }).filter(Boolean);
+  }
+  function trLow(x) { return String(x).toLocaleLowerCase("tr").replace(/â/g, "a").replace(/î/g, "i").replace(/û/g, "u"); }
+  function kavCard(K, showSubj) {
+    return '<details class="kv" style="--c:' + K.S.color + '"><summary><b>' + h(K.n) + "</b>" + (showSubj ? "<small>" + K.S.emoji + " " + h(K.S.name) + "</small>" : "") + "</summary>" +
+      "<p>" + fmt(K.d) + "</p>" + (K.ex ? '<p class="ex"><b>Örnek:</b> ' + fmt(K.ex) + "</p>" : "") +
+      '<div class="pb"><button class="mini ghost" data-act="speakText" data-t="' + h(K.n + ". " + K.d + (K.ex ? " Örnek: " + K.ex : "")) + '">🔊 Dinle</button>' +
+      (showSubj ? '<button class="mini" style="background:' + K.S.color + '" data-act="topic" data-s="' + K.S.key + '" data-t="' + K.T.key + '">📖 ' + h(K.T.name) + "</button>" : "") + "</div></details>";
+  }
+  function lessonsBody(c) {
+    var q = trLow((c.q || "").trim()), sk = c.s || "all", out = "";
+    var subs = SUBJ.filter(function (s) { return sk === "all" || s.key === sk; });
+    if (q.length >= 2) {
+      var ks = kavList().filter(function (K) { return (sk === "all" || K.S.key === sk) && (trLow(K.n + " " + K.a).indexOf(q) >= 0); });
+      var ls = [];
+      subs.forEach(function (S) { S.topics.forEach(function (T) { (T.lesson || []).forEach(function (L, i) { var txt = trLow(plain(L.h + " " + L.x + " " + (L.ex || ""))); if (txt.indexOf(q) >= 0 || trLow(T.name).indexOf(q) >= 0) ls.push({ S: S, T: T, L: L, i: i }); }); }); });
+      if (!ks.length && !ls.length) return '<div class="info center">🔎 “' + h(c.q) + '” ile ilgili bir şey bulamadım. Başka bir kelime dene ya da <button class="link" data-act="chat">💬 Puhu\'ya sor</button>.</div>';
+      if (ks.length) out += '<h3 class="ct mt">📒 Kavramlar</h3>' + ks.slice(0, 20).map(function (K) { return kavCard(K, true); }).join("");
+      if (ls.length) out += '<h3 class="ct mt">📖 Konu anlatımları</h3><div class="list">' + ls.slice(0, 30).map(function (x) {
+        return '<button class="topic" style="--c:' + x.S.color + '" data-act="topic" data-s="' + x.S.key + '" data-t="' + x.T.key + '"><span class="num">' + x.S.emoji + '</span><span class="tt"><b>' + x.L.h + "</b><small>" + h(x.T.name) + '</small></span><span class="go">›</span></button>';
+      }).join("") + "</div>";
+      return out;
+    }
+    return subs.map(function (S) {
+      return '<h2 class="sec" style="color:' + S.color + '">' + S.emoji + " " + h(S.name) + '</h2><div class="list">' + S.topics.filter(function (T) { return (T.lesson || []).length; }).map(function (T) {
+        var heads = T.lesson.map(function (L) { return plain(L.h); }).join(" · "), r = st.topics[S.key + "." + T.key];
+        return '<button class="topic" style="--c:' + S.color + '" data-act="topic" data-s="' + S.key + '" data-t="' + T.key + '"><span class="num">' + (T.emoji || "📘") + '</span><span class="tt"><b>' + h(T.name) + "</b><small>" + T.lesson.length + " bölüm · " + h(heads.length > 70 ? heads.slice(0, 70) + "…" : heads) + "</small></span>" + (r ? '<span class="nstars">' + starsHtml(starCount(r.best)) + "</span>" : '<span class="go">›</span>') + "</button>";
+      }).join("") + "</div>";
+    }).join("");
+  }
+  function subjChips(act, sk) {
+    return '<div class="chips filt"><button class="chip big ' + (sk === "all" ? "on" : "") + '" style="--c:#5B3FD9" data-act="' + act + '" data-s="all">🌈 Tümü</button>' + SUBJ.map(function (s) { return '<button class="chip big ' + (s.key === sk ? "on" : "") + '" style="--c:' + s.color + '" data-act="' + act + '" data-s="' + s.key + '">' + s.emoji + " " + h(s.name) + "</button>"; }).join("") + "</div>";
+  }
+  function vLessons(c) {
+    var nL = 0; SUBJ.forEach(function (s) { s.topics.forEach(function (t) { nL += (t.lesson || []).length; }); });
+    return header("📖 Konu Anlatımları", "#118AB2") + '<main class="wrap">' +
+      '<div class="searchbox"><span>🔎</span><input id="lsq" class="inp" placeholder="Konu ya da kavram ara… (ör. kesir, deprem)" value="' + h(c.q || "") + '" autocomplete="off"></div>' +
+      subjChips("lsSubj", c.s || "all") +
+      '<button class="wide-btn" style="--c:#9B5DE5" data-act="kavram">📒 Kavram Sözlüğü<small>' + kavList().length + " kavram · tanım ve örnekleriyle</small></button>" +
+      '<p class="muted center" style="margin:6px 0 0">' + nL + " bölüm konu anlatımı · her konunun sonunda test ve video</p>" +
+      '<div id="lsres">' + lessonsBody(c) + "</div></main>";
+  }
+  function kavBody(c) {
+    var q = trLow((c.q || "").trim()), sk = c.s || "all";
+    var ks = kavList().filter(function (K) { return (sk === "all" || K.S.key === sk) && (!q || trLow(K.n + " " + K.a + " " + K.d).indexOf(q) >= 0); })
+      .sort(function (a, b) { return a.n.localeCompare(b.n, "tr"); });
+    if (!ks.length) return '<div class="info center">🔎 Bulunamadı. Başka bir kelime dene.</div>';
+    var last = "", out = "";
+    ks.forEach(function (K) { var L = K.n.charAt(0).toLocaleUpperCase("tr"); if (L !== last) { out += '<div class="kv-letter">' + h(L) + "</div>"; last = L; } out += kavCard(K, true); });
+    return out;
+  }
+  function vKavram(c) {
+    return header("📒 Kavram Sözlüğü", "#9B5DE5") + '<main class="wrap">' +
+      '<div class="searchbox"><span>🔎</span><input id="kvq" class="inp" placeholder="Kavram ara… (ör. medeni hâl, kafiye)" value="' + h(c.q || "") + '" autocomplete="off"></div>' +
+      subjChips("kvSubj", c.s || "all") + '<div id="kvres">' + kavBody(c) + "</div></main>";
+  }
+
   function vPast() {
     var P = window.PAST_EXAMS || [];
     return header("Geçmiş Sınavlar", "#2B2D42") + '<main class="wrap">' +
       '<div class="info">📂 Okulların <b>kendi resmî sitelerinde</b> yayımladığı gerçek 5. sınıf giriş sınavı kitapçıkları. <b>📝 Deneme Olarak Çöz</b> ile kitapçık uygulamanın içinde açılır; süre tutulur, cevapları optik kâğıda işaretlersin ve sonunda puanın hesaplanır. (İlk açılışta internet gerekir.)</div>' +
       '<button class="wide-btn" style="--c:#06A77D" data-act="mebBooks">📚 MEB Çalışma Kitapları<small>39 ünite · 2.000+ soru otomatik puanlanır</small></button>' +
+      '<h2 class="sec">🏫 Okul Sınavları <small class="muted">(okula dokun, sınavlar açılsın)</small></h2>' +
       P.map(function (sc) {
-        return '<div class="card past"><h3>🏫 ' + h(sc.school) + "</h3><small>" + h(sc.city) + "</small>" +
-          sc.years.map(function (y) {
+        var open = !!ACC_OPEN[sc.id], nSolve = 0, nKey = 0, best = null;
+        sc.years.forEach(function (y) {
+          var id = sc.id + "_" + (y.id || slug(y.y)), S = (st.past || {})[id], last = S && S.hist && S.hist[0];
+          if (y.q) nSolve++; if ((window.PAST_KEYS || {})[id]) nKey++; if (last && (best === null || last.pct > best)) best = last.pct;
+        });
+        var badges = '<span class="acc-b">' + (nSolve ? '<em>📝 ' + nSolve + " deneme</em>" : "") + (nKey ? '<em class="g">✅ ' + nKey + " otomatik puan</em>" : "") + (best !== null ? '<em class="s">🏆 en iyi ' + best + "</em>" : "") + "</span>";
+        return '<div class="card past acc' + (open ? " open" : "") + '">' + accHead(sc.id, "🏫", sc.school, sc.city, badges, open) + (open ?
+          '<div class="acc-body">' + sc.years.map(function (y) {
             var id = sc.id + "_" + (y.id || slug(y.y)), S = (st.past || {})[id], last = S && S.hist && S.hist[0];
             return '<div class="py"><span>' + h(y.y) + (last ? ' <small class="score">' + last.pct + " puan</small>" : "") + ((window.PAST_KEYS || {})[id] ? ' <small class="autokey">✅ otomatik puan</small>' : "") + (y.q ? "" : ' <small class="muted">(okul soru kitapçığını yayımlamamış)</small>') + '</span><span class="pb">' +
               (y.q ? '<button class="mini solve" data-act="pastSetup" data-id="' + id + '">📝 Deneme Olarak Çöz</button>' : "") +
               (y.q ? '<button class="mini ghost" data-act="open" data-u="' + h(sc.base + y.q) + '">📄 PDF</button>' : "") +
               (y.a ? '<button class="mini ghost" data-act="adminOpen" data-u="' + h(sc.base + y.a) + '">🔒 Cevaplar</button>' : "") + "</span></div>";
           }).join("") +
-          '<button class="link" data-act="open" data-u="' + h(sc.page) + '">🌐 Okulun sayfasını aç</button></div>';
+          '<button class="link" data-act="open" data-u="' + h(sc.page) + '">🌐 Okulun sayfasını aç</button></div>' : "") + "</div>";
       }).join("") +
-      '<div class="card past"><h3>🌐 Ücretsiz Çalışma Kaynakları</h3><small>Tarayıcıda açılır, internet gerekir</small>' +
+      '<div class="card past acc' + (ACC_OPEN.res ? " open" : "") + '">' + accHead("res", "🌐", "Ücretsiz Çalışma Kaynakları", "Tarayıcıda açılır, internet gerekir", "", ACC_OPEN.res) + (ACC_OPEN.res ? '<div class="acc-body">' +
       '<div class="py"><span>Özlem Öğretmen · 4. Sınıf materyalleri</span><span class="pb"><button class="mini" data-act="open" data-u="https://www.ozlemcankurt.com.tr/4-sinif">🔗 Siteyi Aç</button></span></div>' +
-      (window.MEB_LINKS || []).map(function (L) { return '<div class="py"><span>' + h(L[0]) + '</span><span class="pb"><button class="mini" data-act="open" data-u="' + h(L[1]) + '">🔗 Aç</button></span></div>'; }).join("") + "</div>" +
+      (window.MEB_LINKS || []).map(function (L) { return '<div class="py"><span>' + h(L[0]) + '</span><span class="pb"><button class="mini" data-act="open" data-u="' + h(L[1]) + '">🔗 Aç</button></span></div>'; }).join("") + "</div>" : "") + "</div>" +
       '<p class="muted center">Sınav belgeleri ilgili okullara aittir. Başka okulların kitapçıklarını da kendi sitelerinin "Duyurular" bölümünde bulabilirsin.</p></main>';
   }
 
@@ -832,12 +928,40 @@
       }).join("") + "</div>" : "") + "</main>";
   }
 
+  // Sesli okuma ayarları: hız ve ses seçimi
+  function ttsVoices() {
+    try { if (window.Android && Android.voices) return JSON.parse(Android.voices()) || []; } catch (e) { }
+    if ("speechSynthesis" in window) return speechSynthesis.getVoices().filter(function (x) { return /^tr/i.test(x.lang); }).map(function (x) { return { n: x.name, l: x.name, on: x.name === st.voice }; });
+    return [];
+  }
+  function voiceCard() {
+    var rate = st.rate || 0.95, all = ttsVoices(), seen = {}, vs = [];
+    // Google motorunda her konuşmacının internetsiz ve internetli iki kopyası var: tek seçenek göster (internetsiz olanı)
+    all.slice().sort(function (a, b) { return (a.net ? 1 : 0) - (b.net ? 1 : 0); }).forEach(function (v) {
+      var m = /-x-([a-z]+)-(local|network)$/.exec(v.n || ""), key = m ? m[1] : v.n;
+      if (/language$/.test(v.n || "") || seen[key]) { if (seen[key] && v.on) seen[key].on = true; return; }
+      seen[key] = { n: v.n, l: m ? "" : v.l, q: v.q, net: v.net, on: v.on || (st.voice && m && st.voice.indexOf("-x-" + m[1] + "-") >= 0) };
+      vs.push(seen[key]);
+    });
+    if (vs.length) vs.unshift({ n: "", l: "Otomatik (en iyi ses)", q: 0, on: !st.voice });
+    var rates = [[0.8, "🐢 Yavaş"], [0.95, "🙂 Normal"], [1.1, "🐇 Hızlı"]].map(function (r) { return '<button class="chip big ' + (Math.abs(rate - r[0]) < 0.01 ? "on" : "") + '" style="--c:#5B3FD9" data-act="ttsRate" data-r="' + r[0] + '">' + r[1] + "</button>"; }).join("");
+    var list = vs.map(function (v, i) {
+      if (!v.n) return '<button class="setrow" data-act="ttsVoice" data-n=""><span>' + (v.on ? "🔘" : "⚪") + " " + h(v.l) + "</span></button>";
+      var q = v.q >= 400 ? "çok kaliteli" : v.q >= 300 ? "kaliteli" : "standart";
+      return '<button class="setrow" data-act="ttsVoice" data-n="' + h(v.n) + '"><span>' + (v.on ? "🔘" : "⚪") + " Ses " + i + (v.l && v.l !== v.n ? " · " + h(v.l) : "") + ' <small class="muted">(' + q + (v.net ? ", internetle" : "") + ")</small></span></button>";
+    }).join("");
+    return '<div class="card"><h3 class="ct">🔊 Sesli Okuma</h3><p class="muted" style="margin:0 0 8px">Okuma hızı</p><div class="chips">' + rates + "</div>" +
+      (vs.length > 1 ? '<p class="muted" style="margin:12px 0 4px">Ses seçimi (en doğal geleni seç)</p><div class="set">' + list + "</div>" : "") +
+      '<button class="wide-btn" style="--c:#5B3FD9;margin-top:12px" data-act="testVoice">▶ Sesi Dene</button>' +
+      (window.Android && !window.__IOS__ ? '<p class="muted" style="font-size:.8rem">💡 Daha doğal ses için telefonda <b>Ayarlar › Erişilebilirlik › Metin okuma</b> bölümünden “Google Konuşma Hizmetleri”ni seçip Türkçe ses paketini indirebilirsin.</p>' : "") + "</div>";
+  }
+
   function vSettings() {
     return header("Ayarlar", "#5B3FD9") + '<main class="wrap">' +
       '<div class="card"><label class="lbl" for="nm">Adın</label><div class="row"><input id="nm" class="inp" maxlength="20" value="' + h(st.name) + '"><button class="mini" data-act="saveName2">Kaydet</button></div></div>' +
       '<div class="card set"><button class="setrow" data-act="toggleSound"><span>🔔 Ses efektleri</span><span class="sw ' + (st.sound ? "on" : "") + '"><i></i></span></button>' +
       '<button class="setrow" data-act="toggleBig"><span>🔠 Büyük yazı</span><span class="sw ' + (st.big ? "on" : "") + '"><i></i></span></button>' +
-      '<button class="setrow" data-act="testVoice"><span>🔊 Sesli okumayı dene</span><span class="go">›</span></button></div>' +
+      "</div>" + voiceCard() +
       '<div class="card"><h3 class="ct">📈 İstatistikler</h3><p>Toplam yıldız: <b>' + st.stars + "</b><br>Çözülen soru: <b>" + st.answered + "</b><br>Doğru cevap: <b>" + st.correct + "</b>" + (st.answered ? " (%" + Math.round(st.correct / st.answered * 100) + ")" : "") + "<br>Çözülen deneme: <b>" + st.exams.length + "</b></p></div>" +
       '<div class="card set"><button class="setrow" data-act="changePin"><span>🔒 Yönetici (veli) şifresi</span><span class="muted">' + (st.pin ? "Değiştir ›" : "Oluştur ›") + "</span></button>" +
       (Date.now() < adminUntil ? '<button class="setrow" data-act="adminLock"><span>🔓 Yönetici modu açık</span><span class="muted">Kilitle ›</span></button>' : "") + "</div>" +
@@ -1080,7 +1204,15 @@
     saveName2: function () { st.name = (document.getElementById("nm").value || "").trim(); save(); toast("Kaydedildi ✔"); },
     toggleSound: function () { st.sound = !st.sound; save(); render(); if (st.sound) sfx.ok(); },
     toggleBig: function () { st.big = !st.big; save(); render(); },
-    testVoice: function () { speak("Merhaba" + (st.name ? " " + st.name : "") + "! Ben Puhu. Birlikte çok şey öğreneceğiz."); },
+    accToggle: function (d) { ACC_OPEN[d.k] = !ACC_OPEN[d.k]; render(); },
+    lessons: function () { go({ name: "lessons", s: "all", q: "" }); },
+    kavram: function () { go({ name: "kavram", s: "all", q: "" }); },
+    lsSubj: function (d) { cur().s = d.s; render(); },
+    kvSubj: function (d) { cur().s = d.s; render(); },
+    speakText: function (d) { speak(d.t); },
+    testVoice: function () { speak("Merhaba" + (st.name ? " " + st.name : "") + "! Ben Puhu. Bir pizzanın 3/4'ünü yersek geriye 1/4'ü kalır. 125 × 4 = 500 eder."); },
+    ttsRate: function (d) { st.rate = +d.r; save(); try { if (window.Android && Android.setRate) Android.setRate(String(st.rate)); } catch (e) { } render(); ACT.testVoice(); },
+    ttsVoice: function (d) { st.voice = d.n; save(); (window.__IOS_VOICES__ || []).forEach(function (v) { v.on = v.n === d.n; }); try { if (window.Android && Android.setVoice) Android.setVoice(d.n); } catch (e) { } setTimeout(function () { render(); ACT.testVoice(); }, 150); },
     reset: function () { requireAdmin(function () { confirmModal("Tüm yıldızlar, sonuçlar, yanlışlar listesi ve geçmiş sınav cevapları silinecek (cevap anahtarları ve şifre kalır). Emin misin?", "Evet, sıfırla", function () { var nm = st.name, pin = st.pin, keys = {}; Object.keys(st.past || {}).forEach(function (k) { if (st.past[k].key) keys[k] = { n: st.past[k].n, k: st.past[k].k, min: st.past[k].min, key: st.past[k].key, ans: [], rem: null, hist: [] }; }); st = defaults(); st.name = nm; st.pin = pin; st.past = keys; st.onboarded = true; save(); stack = [{ name: "home" }]; render(true); toast("İlerleme sıfırlandı"); }); }); },
     modalOk: function () { var cb = modalCb; closeModal(); if (cb) cb(); },
     modalNo: function () { closeModal(); },
@@ -1096,9 +1228,16 @@
   document.addEventListener("keydown", function (ev) {
     if (ev.key === "Escape") back();
     if (ev.key === "Enter" && ev.target && ev.target.id === "pin") { ACT.pinOk(); return; }
+    if (ev.key === "Enter" && ev.target && (ev.target.id === "lsq" || ev.target.id === "kvq")) { ev.target.blur(); return; }
     if (ev.key === "Enter" && ev.target && ev.target.id === "nm") { if (cur().name === "onboard") ACT.saveName(); else ACT.saveName2(); }
   });
   if ("speechSynthesis" in window) { try { speechSynthesis.getVoices(); } catch (e) { } }
+  // Konu/kavram aramasında yalnızca sonuç bölümünü yenile (klavye kapanmasın)
+  document.addEventListener("input", function (ev) {
+    var id = ev.target && ev.target.id, c = cur();
+    if (id === "lsq" && c.name === "lessons") { c.q = ev.target.value; document.getElementById("lsres").innerHTML = lessonsBody(c); }
+    if (id === "kvq" && c.name === "kavram") { c.q = ev.target.value; document.getElementById("kvres").innerHTML = kavBody(c); }
+  });
 
   // Oyunlar (games.js) için ortak arayüz
   window.AB = {
