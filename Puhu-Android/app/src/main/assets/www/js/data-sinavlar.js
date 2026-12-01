@@ -23,7 +23,6 @@ window.PAST_EXAMS = [
     page: "https://golbasisskkizanadoluihl.meb.k12.tr/icerikler/5siniflarogrencisecmesinavisorukitapciklari_15015275.html",
     base: "https://golbasisskkizanadoluihl.meb.k12.tr/meb_iys_dosyalar/06/10/372814/dosyalar/",
     years: [
-      { y: "2024 Ağustos", a: "2024_08/30171019_projeortaokul2024cevapanahtari.xlsx" },
       { y: "2024 Mayıs", q: "2024_06/03155021_2024mayis.pdf", a: "2024_06/03161328_2024mayiscevapanahtari.png" },
       { y: "2023 Ağustos", q: "2024_04/24141721_2023agustos.pdf", a: "2024_05/18124840_2023agustoscevapanahtari.png" },
       { y: "2023 Mayıs", q: "2024_03/28111214_5.siniflar20232024sorukitapcigi.pdf", a: "2024_05/22220608_2023mayiscevapanahtari.xlsx" },
