@@ -347,7 +347,7 @@
         var L = LV; if (!L || L.ans !== null) return;
         var j = +d.j, c = L.qs[L.k], ok = c.opts[j].c; L.ans = j;
         var st = A.st(); st.answered++;
-        if (ok) { L.ok++; st.correct++; A.sfx.ok(); } else { L.hearts--; A.sfx.bad(); A.addWrong(c.raw); }
+        if (ok) { L.ok++; st.correct++; A.sfx.ok(); } else { L.hearts--; A.sfx.bad(); A.addWrong(c.raw, { k: "oyun", t: "🗺️ Bilgi Macerası" }); }
         A.save(); A.render();
         var fb = document.getElementById("fb"); if (fb && fb.scrollIntoView) fb.scrollIntoView({ behavior: "smooth", block: "center" });
       },
