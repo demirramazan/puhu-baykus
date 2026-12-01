@@ -144,8 +144,12 @@ public class MainActivity extends Activity {
             web.setOnApplyWindowInsetsListener((v, insets) -> {
                 Insets b = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
                 float d = getResources().getDisplayMetrics().density;
+                // Kenardan kenara modda adjustResize çalışmaz: klavye açılınca WebView'i klavyenin üstüne kadar küçült
+                int ime = insets.getInsets(WindowInsets.Type.ime()).bottom;
+                android.view.View root = (android.view.View) v.getParent();
+                if (root != null && root.getPaddingBottom() != ime) root.setPadding(0, 0, 0, ime);
                 insetTop = Math.round(b.top / d);
-                insetBottom = Math.round(b.bottom / d);
+                insetBottom = ime > 0 ? 0 : Math.round(b.bottom / d);
                 pushInsets();
                 return insets;
             });

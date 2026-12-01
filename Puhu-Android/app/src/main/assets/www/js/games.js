@@ -1,4 +1,4 @@
-// Oyunlar: Bilgi Macerası (bölümler), Kare Bulmaca, Eşleştirme, Hız Yarışı
+// Oyunlar: Bilgi Macerası (bölümler), Kare Bulmaca, Eşleştirme, Hız Yarışı (+ games2.js'deki yeni oyunlar)
 (function () {
   "use strict";
   var A = window.AB; if (!A) return;
@@ -13,13 +13,25 @@
     Object.keys(g.adv).forEach(function (k) { var s = g.adv[k].stars || {}; Object.keys(s).forEach(function (i) { advStars += s[i]; }); });
     var cwDone = 0; Object.keys(g.cw).forEach(function (k) { cwDone += g.cw[k]; });
     var card = function (act, e, t, d, info, col) { return '<button class="game-card" style="--c:' + col + '" data-act="' + act + '"><span class="e">' + e + '</span><span class="tt"><b>' + t + "</b><small>" + d + "</small>" + (info ? "<em>" + info + "</em>" : "") + '</span><span class="go">›</span></button>'; };
+    var best = g.best || {}, bs = function (k) { return best[k] ? "★".repeat(best[k]) : ""; };
+    var tile = function (act, e, t, d, info, col) { return '<button class="gtile" style="--c:' + col + '" data-act="' + act + '"><span class="e">' + e + "</span><b>" + t + "</b><small>" + d + "</small>" + (info ? "<em>" + info + "</em>" : "") + "</button>"; };
     return A.header("🎮 Oyunlarla Öğren", COLOR) + '<main class="wrap">' +
       '<div class="hero-mini">' + A.owl(70, "bounce") + "<p>Oyna, öğren, yıldız topla! Her oyunda kazandığın yıldızlar rozetlerine eklenir. ⭐</p></div>" +
       card("advHome", "🗺️", "Bilgi Macerası", "Bölüm bölüm ilerle, 3 canın var. Bölümü geç, yenisi açılsın!", advStars ? "⭐ " + advStars + " yıldız topladın" : "", "#7B2CBF") +
-      card("cwHome", "🧩", "Kare Bulmaca", "İpuçlarından kelimeleri bul, bulmacayı tamamla.", cwDone ? "✔ " + cwDone + " bulmaca çözdün" : "", "#118AB2") +
-      card("matchHome", "🃏", "Eşleştirme", "Eş anlamlılar, deyimler, birimler, tarihler…", "", "#06A77D") +
-      card("speedStart", "⚡", "Hız Yarışı", "60 saniyede kaç işlem çözebilirsin?", g.speed.best ? "🏆 Rekorun: " + g.speed.best : "", "#EF476F") +
-      "</main>";
+      '<h2 class="sec">🔢 Matematik Atölyesi</h2><div class="gtiles">' +
+      tile("pzStart", "🍕", "Kesir Pizzacısı", "Siparişe göre pizza hazırla, kesirleri öğren", bs("pz"), "#E63946") +
+      tile("clStart", "⏰", "Saat Ustası", "Saati oku, kur, süre hesapla", bs("cl"), "#3A86FF") +
+      tile("nlStart", "🎯", "Sayı Doğrusu", "Sayının yerini tahmin et, tam isabet!", bs("nl"), "#8338EC") +
+      tile("mkStart", "🛒", "Market Kasası", "Tam parayla öde, para üstünü hesapla", bs("mk"), "#06A77D") +
+      tile("speedStart", "⚡", "Hız Yarışı", "60 saniyede kaç işlem?", g.speed.best ? "🏆 " + g.speed.best : "", "#EF476F") +
+      "</div>" +
+      '<h2 class="sec">🔤 Kelime ve Hafıza</h2><div class="gtiles">' +
+      tile("cwHome", "🧩", "Kare Bulmaca", "İpuçlarından kelimeleri bul", cwDone ? "✔ " + cwDone : "", "#118AB2") +
+      tile("wsHome", "🔎", "Kelime Avı", "Harflerin arasına saklanan kelimeleri avla", "", "#2A9D8F") +
+      tile("anHome", "🔤", "Harf Karıştır", "Karışık harflerden kelimeyi oluştur", "", "#E76F51") +
+      tile("memHome", "🧠", "Hafıza Kartları", "Kartları çevir, eşleri hatırla", "", "#9B5DE5") +
+      tile("matchHome", "🃏", "Eşleştirme", "Eş anlamlı, deyim, birim, tarih…", "", "#F4A261") +
+      "</div></main>";
   }
 
   // =============== BİLGİ MACERASI ===============
@@ -335,6 +347,7 @@
       '<p class="hint">Ne kadar hızlı, o kadar çok puan! Yanlışta süre durmaz, hemen sonrakine geç. 💨</p></main>';
   }
 
+  A.MATCH_SETS = MATCH_SETS; A.CW_SETS = CW_SETS;
   // =============== KAYIT ===============
   A.register(
     { games: vGames, advHome: vAdvHome, advLevel: vAdvLevel, cwHome: vCwHome, cw: vCw, matchHome: vMatchHome, match: vMatch, speed: vSpeed },

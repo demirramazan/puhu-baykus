@@ -201,7 +201,8 @@
       '<button class="big-btn" style="--c:#EF476F" data-act="exams"><span class="e">🏆</span><b>Deneme Sınavı</b><small>Proje okulu & bursluluk</small></button>' +
       '<button class="big-btn" style="--c:#118AB2" data-act="wrong"><span class="e">🔁</span><b>Yanlışlarım</b><small>' + (wn ? wn + " soru tekrar bekliyor" : "Hiç yanlışın yok 🎉") + "</small></button>" +
       "</div>" +
-      '<button class="wide-btn games-btn" data-act="games">🎮 Oyunlarla Öğren<small>Bilgi Macerası · Kare Bulmaca · Eşleştirme · Hız Yarışı</small></button>' +
+      '<button class="wide-btn games-btn" data-act="games">🎮 Oyunlarla Öğren<small>11 oyun: Pizza Kesirleri · Saat · Market · Kelime Avı · Hafıza…</small></button>' +
+      '<button class="chat-btn" data-act="chat"><span class="e">🦉</span><span><b>💬 Puhu\'ya Sor</b><small>Konularla ilgili sorunu yaz, Puhu hemen cevaplasın!</small></span></button>' +
       '<div class="big-actions mt">' +
       '<button class="big-btn" style="--c:#E63946" data-act="videos"><span class="e">🎬</span><b>Video Dersler</b><small>Konu anlatımı & soru çözümü</small></button>' +
       '<button class="big-btn" style="--c:#2B2D42" data-act="past"><span class="e">📂</span><b>Geçmiş Sınavlar</b><small>Okulların resmî kitapçıkları</small></button>' +
