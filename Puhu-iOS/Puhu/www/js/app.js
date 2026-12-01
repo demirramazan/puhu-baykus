@@ -161,7 +161,7 @@
 
   function render(scrollTop) {
     var c = cur(), html = "";
-    var V = { home: vHome, onboard: vOnboard, subject: vSubject, topic: vTopic, quiz: vQuiz, result: vResult, review: vReview, wrong: vWrong, exams: vExams, past: vPast, videos: vVideos, player: vPlayer, pastSetup: vPastSetup, pastExam: vPastExam, pastKey: vPastKey, pastResult: vPastResult, pdfView: vPdfView, pastWait: vPastWait, settings: vSettings, about: vAbout };
+    var V = { home: vHome, onboard: vOnboard, subject: vSubject, topic: vTopic, quiz: vQuiz, result: vResult, review: vReview, wrong: vWrong, exams: vExams, past: vPast, videos: vVideos, player: vPlayer, pastSetup: vPastSetup, pastExam: vPastExam, pastKey: vPastKey, pastResult: vPastResult, pdfView: vPdfView, pastWait: vPastWait, mebBooks: vMebBooks, settings: vSettings, about: vAbout };
     html = (V[c.name] || EXTRA_VIEWS[c.name] || vHome)(c);
     $app.innerHTML = html;
     document.documentElement.classList.toggle("big", !!st.big);
@@ -485,7 +485,7 @@
   function slug(s) { return String(s).replace(/[^A-Za-z0-9]/g, ""); }
   function pastList() {
     var out = [];
-    (window.PAST_EXAMS || []).forEach(function (sc) { sc.years.forEach(function (y) { out.push({ id: sc.id + "_" + slug(y.y), sc: sc, y: y, q: y.q ? sc.base + y.q : "", a: y.a ? sc.base + y.a : "" }); }); });
+    (window.PAST_EXAMS || []).forEach(function (sc) { sc.years.forEach(function (y) { out.push({ id: sc.id + "_" + (y.id || slug(y.y)), sc: sc, y: y, q: y.q ? sc.base + y.q : "", a: y.a ? sc.base + y.a : "" }); }); });
     return out;
   }
   function pastById(id) { return pastList().filter(function (p) { return p.id === id; })[0]; }
@@ -521,15 +521,18 @@
   // Okulun resmî cevap anahtarı (data-anahtarlar.js): ders bölümleri + doğru şıklar
   function officialKey(id, kit) {
     var K = (window.PAST_KEYS || {})[id]; if (!K) return null;
-    var kits = Object.keys(K); kit = K[kit] ? kit : kits[0];
-    var key = [], sections = [];
-    K[kit].forEach(function (s) { sections.push({ name: s[0], n: s[1].length }); s[1].split("").forEach(function (ch) { key.push(ch === "X" ? null : "ABCDE".indexOf(ch)); }); });
-    return { kit: kit, kits: kits, key: key, sections: sections, n: key.length };
+    var kits = Object.keys(K).filter(function (k) { return k.charAt(0) !== "_"; }); kit = K[kit] && kit.charAt(0) !== "_" ? kit : kits[0];
+    var key = [], sections = [], iptal = [];
+    K[kit].forEach(function (s) {
+      sections.push({ name: s[0], n: s[1].length });
+      s[1].split("").forEach(function (ch, i) { if (ch === "X") iptal.push(s[0] + " " + (i + 1)); key.push(ch === "X" ? null : "ABCDE".indexOf(ch)); });
+    });
+    return { kit: kit, kits: kits, key: key, sections: sections, n: key.length, k: K._k || 4, by: K._by || "okul", iptal: iptal };
   }
   function applyOfficial(id) {
     var S = pastState(id), O = officialKey(id, S.kit);
     if (!O) { S.official = false; return null; }
-    S.kit = O.kit; S.key = O.key; S.sections = O.sections; S.n = O.n; S.k = 4; S.official = true;
+    S.kit = O.kit; S.key = O.key; S.sections = O.sections; S.n = O.n; S.k = O.k; S.official = true; S.keyBy = O.by;
     return O;
   }
   function qLabel(S, i) {
@@ -569,8 +572,12 @@
   function vPastSetup(c) {
     var P = pastById(c.pid), S = pastState(c.pid), going = S.rem != null && S.rem > 0 && S.ans.length;
     var O = applyOfficial(c.pid);
-    var officialBox = O ? '<div class="info ok-info">✅ <b>Okulun resmî cevap anahtarı hazır.</b> Sınavı bitirince puanın <b>otomatik</b> hesaplanır.<br><small>' +
-        O.n + " soru · " + O.sections.map(function (s) { return h(s.name) + " " + s.n; }).join(" · ") + "</small></div>" +
+    if (P.y.min && !S.minInit) { S.min = P.y.min; S.minInit = true; }
+    var officialBox = O ? '<div class="info ok-info">' + (O.by === "puhu"
+          ? "🦉 <b>Bu denemenin yayımlanmış cevap anahtarı yok.</b> Anahtarı <b>Puhu soruları çözerek hazırladı</b> (resmî değil). Puanın otomatik hesaplanır."
+          : "✅ <b>Okulun resmî cevap anahtarı hazır.</b> Sınavı bitirince puanın <b>otomatik</b> hesaplanır.") +
+        "<br><small>" + O.n + " soru · " + O.sections.map(function (s) { return h(s.name) + " " + s.n; }).join(" · ") + " · şıklar A–" + "ABCDE".charAt(O.k - 1) +
+        (O.iptal.length ? "<br>Puana katılmayan (iptal) sorular: " + O.iptal.map(h).join(", ") : "") + "</small></div>" +
         (O.kits.length > 1 ? '<label class="lbl">Kitapçık türü <small class="muted">(kitapçığın kapağında yazar)</small></label><div class="stepper">' +
           O.kits.map(function (k) { return '<button class="mini ' + (S.kit === k ? "" : "ghost") + '" data-act="pastKit" data-kit="' + k + '">' + k + " Kitapçığı</button>"; }).join("") + "</div>" : "") : "";
     return header("📝 " + h(P.y.y), "#2B2D42") + '<main class="wrap">' +
@@ -701,6 +708,17 @@
       (S.official ? "" : '<button class="wide-btn ghost" style="--c:#2B2D42" data-act="pastEditKey">🔑 Cevap anahtarını düzenle</button>') +
       '<button class="wide-btn ghost" style="--c:#5B3FD9" data-act="past">📂 Geçmiş Sınavlar</button></main>';
   }
+  function vMebBooks() {
+    var B = window.MEB_BOOKS || [];
+    return header("📚 MEB Fasikülleri", "#06A77D") + '<main class="wrap">' +
+      '<div class="info">MEB Ölçme, Değerlendirme ve Sınav Hizmetleri Genel Müdürlüğü\'nün 4. sınıf <b>çalışma fasikülleri</b>: konu özetleri, etkinlikler ve sorular. Dokununca uygulamanın içinde açılır (ilk açılışta internet gerekir). Açılmazsa "Tarayıcıda aç" seçeneğini kullan.<br><small>MEB bu fasiküllerin cevap anahtarlarını yayımlamamıştır.</small></div>' +
+      B.map(function (g) {
+        var S = subj(g.s) || { color: "#06A77D", emoji: "📘" };
+        return '<h2 class="sec">' + S.emoji + " " + h(g.t) + '</h2><div class="list">' + g.items.map(function (it, i) {
+          return '<button class="topic" style="--c:' + S.color + '" data-act="mebOpen" data-s="' + g.s + '" data-i="' + i + '"><span class="num">📄</span><span class="tt"><b>' + h(g.t) + " · " + h(it[0]) + '</b><small>MEB ODSGM çalışma fasikülü</small></span><span class="go">›</span></button>';
+        }).join("") + "</div>";
+      }).join("") + '<p class="muted center">Fasiküller MEB\'e aittir; kendi sitesinden açılır.</p></main>';
+  }
   function vPdfView(c) {
     return header(h(c.title || "Belge"), "#2B2D42") + '<main class="wrap">' + pagesHtml(c.vid, c.url) + "</main>";
   }
@@ -709,10 +727,11 @@
     var P = window.PAST_EXAMS || [];
     return header("Geçmiş Sınavlar", "#2B2D42") + '<main class="wrap">' +
       '<div class="info">📂 Okulların <b>kendi resmî sitelerinde</b> yayımladığı gerçek 5. sınıf giriş sınavı kitapçıkları. <b>📝 Deneme Olarak Çöz</b> ile kitapçık uygulamanın içinde açılır; süre tutulur, cevapları optik kâğıda işaretlersin ve sonunda puanın hesaplanır. (İlk açılışta internet gerekir.)</div>' +
+      '<button class="wide-btn" style="--c:#06A77D" data-act="mebBooks">📚 MEB Çalışma Fasikülleri<small>Ders ders, ünite ünite · uygulama içinde açılır</small></button>' +
       P.map(function (sc) {
         return '<div class="card past"><h3>🏫 ' + h(sc.school) + "</h3><small>" + h(sc.city) + "</small>" +
           sc.years.map(function (y) {
-            var id = sc.id + "_" + slug(y.y), S = (st.past || {})[id], last = S && S.hist && S.hist[0];
+            var id = sc.id + "_" + (y.id || slug(y.y)), S = (st.past || {})[id], last = S && S.hist && S.hist[0];
             return '<div class="py"><span>' + h(y.y) + (last ? ' <small class="score">' + last.pct + " puan</small>" : "") + ((window.PAST_KEYS || {})[id] ? ' <small class="autokey">✅ otomatik puan</small>' : "") + '</span><span class="pb">' +
               (y.q ? '<button class="mini solve" data-act="pastSetup" data-id="' + id + '">📝 Deneme Olarak Çöz</button>' : "") +
               (y.q ? '<button class="mini ghost" data-act="open" data-u="' + h(sc.base + y.q) + '">📄 PDF</button>' : "") +
@@ -721,7 +740,8 @@
           '<button class="link" data-act="open" data-u="' + h(sc.page) + '">🌐 Okulun sayfasını aç</button></div>';
       }).join("") +
       '<div class="card past"><h3>🌐 Ücretsiz Çalışma Kaynakları</h3><small>Tarayıcıda açılır, internet gerekir</small>' +
-      '<div class="py"><span>Özlem Öğretmen · 4. Sınıf materyalleri</span><span class="pb"><button class="mini" data-act="open" data-u="https://www.ozlemcankurt.com.tr/4-sinif">🔗 Siteyi Aç</button></span></div></div>' +
+      '<div class="py"><span>Özlem Öğretmen · 4. Sınıf materyalleri</span><span class="pb"><button class="mini" data-act="open" data-u="https://www.ozlemcankurt.com.tr/4-sinif">🔗 Siteyi Aç</button></span></div>' +
+      (window.MEB_LINKS || []).map(function (L) { return '<div class="py"><span>' + h(L[0]) + '</span><span class="pb"><button class="mini" data-act="open" data-u="' + h(L[1]) + '">🔗 Aç</button></span></div>'; }).join("") + "</div>" +
       '<p class="muted center">Sınav belgeleri ilgili okullara aittir. Başka okulların kitapçıklarını da kendi sitelerinin "Duyurular" bölümünde bulabilirsin.</p></main>';
   }
 
@@ -985,6 +1005,11 @@
       } });
     },
     wrongView: function (d) { cur().view = d.v; render(); },
+    mebBooks: function () { go({ name: "mebBooks" }); },
+    mebOpen: function (d) {
+      var g = (window.MEB_BOOKS || []).filter(function (x) { return x.s === d.s; })[0], it = g && g.items[+d.i];
+      if (it) go({ name: "pdfView", vid: "meb_" + d.s + "_" + d.i, url: it[1], title: g.t + " · " + it[0] });
+    },
     pastOpenResult: function (d) { go({ name: "pastResult", pid: d.id }); },
     clearWrong: function () { requireAdmin(function () { confirmModal("Yanlışlar listesindeki tüm sorular silinsin mi?", "Sil", function () { st.wrong = []; save(); render(); }); }); },
     pick: function (d) {

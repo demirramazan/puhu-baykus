@@ -248,5 +248,31 @@ window.PAST_KEYS = {
     "DACCC"
    ]
   ]
+ },
+ "ilkokulevim_hb2": {
+  "_k": 3,
+  "_by": "puhu",
+  "A": [
+   [
+    "Türkçe",
+    "BABBACCABC"
+   ],
+   [
+    "Matematik",
+    "BCBAAXCBCC"
+   ],
+   [
+    "Fen Bilimleri",
+    "CCCAACAABA"
+   ],
+   [
+    "Hayat Bilgisi",
+    "BAABABCCCB"
+   ],
+   [
+    "İngilizce",
+    "AABCC"
+   ]
+  ]
  }
 };
