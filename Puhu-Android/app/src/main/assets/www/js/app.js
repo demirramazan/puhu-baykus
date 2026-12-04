@@ -18,6 +18,7 @@
   SUBJ.forEach(function (s) {
     s.topics.forEach(function (t) {
       t.qs.forEach(function (q, i) { q.id = s.key + "." + t.key + "." + i; q.s = s.key; q.t = t.key; });
+      if (window.ZORLUK) ZORLUK.assignTopic(t.qs, s.key, t.name); // her soruya Kolay/Orta/Zor seviyesi (q.d)
     });
   });
   function subj(k) { for (var i = 0; i < SUBJ.length; i++) if (SUBJ[i].key === k) return SUBJ[i]; return null; }
@@ -274,10 +275,16 @@
       }).join("") + (function () { var ks = kavList().filter(function (K) { return K.T === t; }); return ks.length ? '<h3 class="ct mt">📒 Bu konunun kavramları</h3>' + ks.map(function (K) { return kavCard(K, false); }).join("") : ""; })() +
         '<button class="wide-btn" style="--c:' + s.color + '" data-act="tab" data-tab="test">Hadi test çözelim! ✏️</button></div>';
     } else {
-      var r = st.topics[s.key + "." + t.key];
+      var key = s.key + "." + t.key, r = st.topics[key], lv = topicLevel(c, key), lb = (st.lvlBest || {})[key] || {};
+      var lvChips = [0, 1, 2, 3].map(function (L) {
+        var n = levelCount(t, L), off = n === "0";
+        return '<button class="lvchip l' + L + (lv === L ? " on" : "") + '" data-act="lvlPick" data-l="' + L + '"' + (off ? " disabled" : "") + ">" +
+          (L ? ZORLUK.ICONS[L] + " " + ZORLUK.LABELS[L] : "🎯 Karışık") + "<small>" + (off ? "soru yok" : n + " soru") + (L && lb[L] != null ? " · en iyi %" + lb[L] : "") + "</small></button>";
+      }).join("");
       body = '<div class="card test-card" style="--c:' + s.color + '">' + owl(84, "bounce") +
         "<h3>" + t.name + "</h3>" +
-        "<p>" + (t.qs.length ? Math.min(10, t.qs.length + (t.gen ? 10 : 0)) + " soruluk bir test seni bekliyor." : "Her seferinde yeni sorular üretilir!") + " Her sorudan sonra doğru cevabı ve açıklamasını göreceksin.</p>" +
+        "<p>Zorluk seviyesini seç. Her sorudan sonra doğru cevabı ve açıklamasını göreceksin.</p>" +
+        '<div class="lvchips">' + lvChips + "</div>" +
         (r ? '<div class="best">En iyi sonucun: <b>%' + r.best + "</b> " + starsHtml(starCount(r.best)) + "<br><small>" + r.plays + " kez çözdün</small></div>" : "") +
         '<button class="wide-btn" style="--c:' + s.color + '" data-act="startTopic">' + (r ? "Tekrar Çöz 🔄" : "Teste Başla ▶") + "</button></div>";
     }
@@ -297,8 +304,8 @@
     endTimer();
     var qs = cfg.build();
     if (!qs.length) { toast("Burada henüz soru yok"); return; }
-    quiz = { cfg: cfg, mode: cfg.mode, title: cfg.title, color: cfg.color, s: cfg.s, t: cfg.t, qs: qs.map(prep), i: 0, ans: qs.map(function () { return null; }), flag: qs.map(function () { return false; }), msg: [], finished: false, start: Date.now(), remaining: cfg.min ? cfg.min * 60 : 0 };
-    go({ name: "quiz" });
+    quiz = { cfg: cfg, mode: cfg.mode, title: cfg.title, color: cfg.color, s: cfg.s, t: cfg.t, lvl: cfg.lvl || 0, qs: qs.map(prep), i: 0, ans: qs.map(function () { return null; }), flag: qs.map(function () { return false; }), msg: [], finished: false, start: Date.now(), remaining: cfg.min ? cfg.min * 60 : 0 };
+    go({ name: "quiz" }, !!cfg.replace);
     if (cfg.min) startTimer();
   }
   function startTimer() {
@@ -314,28 +321,53 @@
   }
   function endTimer() { if (timer) { clearInterval(timer); timer = null; } }
 
-  function topicBuild(sk, tk) {
+  // ----- Zorluk seviyeleri (1 Kolay, 2 Orta, 3 Zor; 0 = Karışık) -----
+  function levelGens(t, lvl) { return (t.gen || []).filter(function (k) { return !lvl || ZORLUK.genLevel(k) === lvl; }); }
+  function levelCount(t, lvl) {
+    var n = t.qs.filter(function (q) { return !lvl || q.d === lvl; }).length;
+    return levelGens(t, lvl).length ? n + "+" : String(n);
+  }
+  function topicLevel(c, key) {
+    if (c && c.lvl != null) return c.lvl;
+    var L = (st.lvl || {})[key]; return L == null ? 0 : L;
+  }
+  function levelTag(d) { return d ? '<span class="lvtag l' + d + '">' + ZORLUK.ICONS[d] + " " + ZORLUK.LABELS[d] + "</span>" : ""; }
+  // Listeden k soru seç; konulara dengeli dağıt (her konudan sırayla bir soru)
+  function pickBalanced(list, k) {
+    var by = {}, keys = [];
+    shuffle(list.slice()).forEach(function (q) { var t = q.t || "?"; if (!by[t]) { by[t] = []; keys.push(t); } by[t].push(q); });
+    keys = shuffle(keys);
+    var out = [], i = 0;
+    while (out.length < k && keys.some(function (t) { return by[t].length; })) { var L = by[keys[i++ % keys.length]]; if (L.length) out.push(L.pop()); }
+    return out;
+  }
+
+  function topicBuild(sk, tk, lvl) {
     return function () {
-      var t = topic(sk, tk), hand = shuffle(t.qs.slice());
-      var n = 10, out;
-      if (t.gen && t.qs.length) out = hand.slice(0, 8);
+      var t = topic(sk, tk), pool = t.qs.filter(function (q) { return !lvl || q.d === lvl; }), hand = shuffle(pool.slice());
+      var gens = levelGens(t, lvl), n = 10, out;
+      if (gens.length && pool.length) out = hand.slice(0, 8);
       else out = hand.slice(0, n);
-      while (t.gen && out.length < n) out.push(GEN.make(rnd(t.gen), sk, tk));
-      return shuffle(out);
+      while (gens.length && out.length < n) out.push(GEN.make(rnd(gens), sk, tk));
+      // Karışık seçimde kolaydan zora doğru sırala
+      out = shuffle(out);
+      if (!lvl) out.sort(function (a, b) { return (a.d || 2) - (b.d || 2); });
+      return out;
     };
   }
   function subjPool(sk) { var p = []; subj(sk).topics.forEach(function (t) { p = p.concat(t.qs); }); return p; }
   function pickFromSubject(sk, n) {
-    // konulara dengeli dağıt
-    var S = subj(sk), lists = shuffle(S.topics.filter(function (t) { return t.qs.length; }).map(function (t) { return shuffle(t.qs.slice()); }));
-    var out = [], k = 0, guard = 0;
-    while (out.length < n && guard++ < 2000) {
-      var L = lists[k % lists.length]; k++;
-      if (L && L.length) out.push(L.pop());
-      if (lists.every(function (x) { return !x.length; })) break;
-    }
+    // Gerçek sınavlara benzer zorluk dağılımı: %30 Kolay, %50 Orta, %20 Zor; her seviyede konulara dengeli dağıt
+    var pool = subjPool(sk), want = { 1: Math.round(n * 0.3), 3: Math.round(n * 0.2) }; want[2] = n - want[1] - want[3];
+    var out = [], used = {};
+    [1, 2, 3].forEach(function (L) {
+      pickBalanced(pool.filter(function (q) { return q.d === L; }), want[L]).forEach(function (q) { out.push(q); used[q.id] = 1; });
+    });
+    // Bir seviyede yeterli soru yoksa diğerlerinden tamamla
+    if (out.length < n) pickBalanced(pool.filter(function (q) { return !used[q.id]; }), n - out.length).forEach(function (q) { out.push(q); });
     while (sk === "mat" && out.length < n) out.push(GEN.make(rnd(GEN.kinds), "mat", "m10"));
-    return out;
+    // Denemede de kolaydan zora doğru ilerlesin
+    return out.sort(function (a, b) { return (a.d || 2) - (b.d || 2); });
   }
 
   function vQuiz() {
@@ -356,7 +388,7 @@
     }
     return header(Q.title, Q.color, '<span class="pill">' + (Q.i + 1) + "/" + n + "</span>") +
       '<div class="pbar" style="--c:' + Q.color + '"><i style="width:' + pct + '%"></i></div>' +
-      '<main class="wrap quiz">' + (Q.mode !== "practice" && S ? '<div class="exam-meta"><span class="chip" style="--c:' + S.color + '">' + S.emoji + " " + S.name + "</span></div>" : "") +
+      '<main class="wrap quiz"><div class="exam-meta">' + (Q.mode !== "practice" && S ? '<span class="chip" style="--c:' + S.color + '">' + S.emoji + " " + S.name + "</span>" : "") + levelTag(raw.d) + "</div>" +
       (raw.p ? '<div class="passage">' + fmt(raw.p) + "</div>" : "") +
       '<div class="qcard"><div class="qtext">' + fmt(raw.q) + '</div><button class="spk" data-act="speakQ" aria-label="Soruyu oku">🔊</button></div>' +
       '<div class="opts">' + opts + "</div>" + fb + "</main>";
@@ -391,7 +423,7 @@
   // src: yanlışın geldiği sınav/test { k: anahtar, t: başlık }
   function addWrong(q, src) {
     if (st.wrong.some(function (w) { return w.id === q.id; })) return;
-    st.wrong.unshift({ id: q.id, q: q.q, p: q.p, o: q.o, e: q.e, s: q.s, t: q.t, src: src || null });
+    st.wrong.unshift({ id: q.id, q: q.q, p: q.p, o: q.o, e: q.e, s: q.s, t: q.t, d: q.d, src: src || null });
     if (st.wrong.length > 200) st.wrong.length = 200;
   }
   function quizSrc(Q) {
@@ -403,19 +435,21 @@
   function finishQuiz() {
     var Q = quiz; if (!Q || Q.finished) return;
     Q.finished = true; endTimer(); stopSpeak();
-    var c = 0, w = 0, e = 0, by = {};
+    var c = 0, w = 0, e = 0, by = {}, byL = {};
     Q.qs.forEach(function (q, k) {
-      var a = Q.ans[k], key = q.raw.s || "mat";
+      var a = Q.ans[k], key = q.raw.s || "mat", L = q.raw.d || 2;
+      var bl = byL[L] = byL[L] || { c: 0, n: 0 }; bl.n++; if (a !== null && q.opts[a].c) bl.c++;
       var b = by[key] = by[key] || { c: 0, w: 0, e: 0 };
       if (a === null) { e++; b.e++; if (Q.mode === "exam") addWrong(q.raw, quizSrc(Q)); }
       else if (q.opts[a].c) { c++; b.c++; }
       else { w++; b.w++; if (Q.mode === "exam") addWrong(q.raw, quizSrc(Q)); }
     });
     var n = Q.qs.length, pct = Math.round(c / n * 100);
-    Q.result = { c: c, w: w, e: e, n: n, pct: pct, by: by, time: Math.round((Date.now() - Q.start) / 1000) };
+    Q.result = { c: c, w: w, e: e, n: n, pct: pct, by: by, byL: byL, time: Math.round((Date.now() - Q.start) / 1000) };
     if (Q.mode === "practice" && Q.s && Q.t) {
       var k = Q.s + "." + Q.t, r = st.topics[k] || { best: 0, plays: 0 };
       r.best = Math.max(r.best, pct); r.plays++; st.topics[k] = r;
+      if (Q.lvl) { st.lvlBest = st.lvlBest || {}; var lb = st.lvlBest[k] = st.lvlBest[k] || {}; lb[Q.lvl] = Math.max(lb[Q.lvl] || 0, pct); }
     }
     if (Q.mode === "exam") {
       st.stars += c; st.answered += n - e; st.correct += c; touchStreak();
@@ -438,12 +472,22 @@
           return "<tr><td><span class=\"dot\" style=\"background:" + S.color + '"></span>' + S.name + '</td><td class="ok">' + b.c + '</td><td class="bad">' + b.w + "</td><td>" + b.e + "</td></tr>";
         }).join("") + '</table><p class="muted">Bu denemede yanlışlar doğruları götürmez. Puan = doğru sayısı ÷ soru sayısı × 100</p></div>';
     }
+    // Zorluk seviyelerine göre başarı ve bir üst seviyeye geçme önerisi
+    var lvRow = [1, 2, 3].filter(function (L) { return R.byL && R.byL[L]; }).map(function (L) {
+      var b = R.byL[L]; return '<span class="lvtag l' + L + '">' + ZORLUK.ICONS[L] + " " + ZORLUK.LABELS[L] + " <b>" + b.c + "/" + b.n + "</b></span>";
+    }).join("");
+    var nextL = Q.mode === "practice" && Q.lvl && Q.lvl < 3 && R.pct >= 80 && Q.s ? Q.lvl + 1 : 0;
+    if (nextL && levelCount(topic(Q.s, Q.t), nextL) === "0") nextL = 0;
+    var lvCard = lvRow ? '<div class="card center"><h3 class="ct">Zorluk seviyelerine göre</h3><div class="lvrow">' + lvRow + "</div>" +
+      (nextL ? '<p><b>' + ZORLUK.LABELS[Q.lvl] + " seviyeyi geçtin! 🎉</b> " + ZORLUK.LABELS[nextL] + " seviyeye hazırsın.</p>" +
+        '<button class="wide-btn" style="--c:' + Q.color + '" data-act="lvlUp" data-l="' + nextL + '">🚀 ' + ZORLUK.LABELS[nextL] + " Seviyeye Geç</button>" :
+        Q.mode === "practice" && Q.lvl === 3 && R.pct >= 80 ? "<p><b>Zor seviyeyi de geçtin! 🏆</b> Bu konuda harikasın.</p>" : "") + "</div>" : "";
     return header("Sonuç", Q.color) + '<main class="wrap result">' +
       '<div class="res-card" style="--c:' + Q.color + '">' + owl(96, "bounce") + "<h2>" + msg + "</h2>" +
       (!exam ? '<div class="bigstars">' + starsHtml(starCount(R.pct), true) + "</div>" : "") +
       '<div class="ring" style="--p:' + R.pct + '"><span>' + (exam ? "<small>PUAN</small>" : "<small>BAŞARI</small>") + "<b>" + (exam ? R.pct : "%" + R.pct) + "</b></span></div>" +
       '<div class="counts"><span class="ok">✔ ' + R.c + ' doğru</span><span class="bad">✘ ' + R.w + " yanlış</span>" + (R.e ? '<span class="emp">○ ' + R.e + " boş</span>" : "") + "</div>" +
-      '<div class="muted">⏱️ Süre: ' + mmss(R.time) + (R.c ? " · ⭐ +" + R.c + " yıldız" : "") + "</div></div>" + table +
+      '<div class="muted">⏱️ Süre: ' + mmss(R.time) + (R.c ? " · ⭐ +" + R.c + " yıldız" : "") + "</div></div>" + lvCard + table +
       '<button class="wide-btn" style="--c:' + Q.color + '" data-act="review">🔍 Cevapları İncele</button>' +
       '<button class="wide-btn ghost" style="--c:' + Q.color + '" data-act="retry">🔄 ' + (exam ? "Yeni Deneme Çöz" : "Tekrar Çöz") + "</button>" +
       '<button class="wide-btn ghost" style="--c:#5B3FD9" data-act="home">🏠 Ana Sayfa</button></main>';
@@ -453,7 +497,7 @@
     var Q = quiz;
     return header("Cevaplar", Q.color) + '<main class="wrap">' + Q.qs.map(function (q, k) {
       var a = Q.ans[k], S = subj(q.raw.s), status = a === null ? "emp" : q.opts[a].c ? "ok" : "bad";
-      return '<article class="card rv ' + status + '"><div class="rv-h"><b>' + (k + 1) + ".</b>" + (S ? '<span class="chip" style="--c:' + S.color + '">' + S.emoji + " " + S.name + "</span>" : "") + '<span class="rv-s">' + (status === "ok" ? "✔ Doğru" : status === "bad" ? "✘ Yanlış" : "○ Boş") + "</span></div>" +
+      return '<article class="card rv ' + status + '"><div class="rv-h"><b>' + (k + 1) + ".</b>" + (S ? '<span class="chip" style="--c:' + S.color + '">' + S.emoji + " " + S.name + "</span>" : "") + levelTag(q.raw.d) + '<span class="rv-s">' + (status === "ok" ? "✔ Doğru" : status === "bad" ? "✘ Yanlış" : "○ Boş") + "</span></div>" +
         (q.raw.p ? '<div class="passage sm">' + fmt(q.raw.p) + "</div>" : "") +
         '<div class="qtext">' + fmt(q.raw.q) + "</div><ul class=\"rv-o\">" +
         q.opts.map(function (o, j) { return '<li class="' + (o.c ? "ok" : a === j ? "bad" : "") + '"><b>' + "ABCD"[j] + ")</b> " + fmt(o.x) + (o.c ? " ✔" : a === j ? " ✘" : "") + "</li>"; }).join("") +
@@ -1134,8 +1178,18 @@
       speak((c.raw.p ? c.raw.p + ". " : "") + c.raw.q + ". " + c.opts.map(function (o, j) { return "ABCD"[j] + ") " + o.x; }).join(". "));
     },
     startTopic: function () {
-      var c = cur(), S = subj(c.s), T = topic(c.s, c.t);
-      startQuiz({ mode: "practice", title: T.name, color: S.color, s: c.s, t: c.t, build: topicBuild(c.s, c.t) });
+      var c = cur(), S = subj(c.s), T = topic(c.s, c.t), L = topicLevel(c, c.s + "." + c.t);
+      if (L && levelCount(T, L) === "0") L = 0;
+      startQuiz({ mode: "practice", title: T.name + (L ? " · " + ZORLUK.LABELS[L] : ""), color: S.color, s: c.s, t: c.t, lvl: L, build: topicBuild(c.s, c.t, L) });
+    },
+    lvlPick: function (d) {
+      var c = cur(), L = +d.l; c.lvl = L;
+      st.lvl = st.lvl || {}; st.lvl[c.s + "." + c.t] = L; save(); render();
+    },
+    lvlUp: function (d) {
+      var Q = quiz, L = +d.l, S = subj(Q.s), T = topic(Q.s, Q.t);
+      st.lvl = st.lvl || {}; st.lvl[Q.s + "." + Q.t] = L; save();
+      startQuiz({ mode: "practice", title: T.name + " · " + ZORLUK.LABELS[L], color: S.color, s: Q.s, t: Q.t, lvl: L, replace: true, build: topicBuild(Q.s, Q.t, L) });
     },
     mixQuiz: function (d) {
       var S = subj(d.s);

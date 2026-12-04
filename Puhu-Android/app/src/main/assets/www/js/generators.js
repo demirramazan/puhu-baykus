@@ -105,6 +105,7 @@ window.GEN = (function () {
     var q = (G[kind] || G.toplama)();
     q.id = "g" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     q.s = s || "mat"; q.t = t || ""; q.gen = 1;
+    q.d = window.ZORLUK ? ZORLUK.genLevel(kind) : 2; // üretilen sorunun zorluk seviyesi türüne göre
     return q;
   }
   return { make: make, kinds: Object.keys(G) };

@@ -518,3 +518,21 @@ details.kv .ex{background:#F7F5FF;border-radius:10px;padding:6px 10px;font-size:
 details.kv .pb{padding:0 14px 12px}
 .kv-letter{font-weight:900;color:#9B5DE5;font-size:1.2rem;margin:14px 4px 6px}
 details.kv .pb .mini{white-space:normal;line-height:1.25}
+
+/* ===== Zorluk seviyeleri ===== */
+.lvchips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.lvchip{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:14px;background:#fff;border:2px solid #E6E1FA;font-weight:900;font-size:.95rem;text-align:center}
+.lvchip small{font-weight:700;color:var(--muted);font-size:.74rem}
+.lvchip.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff);box-shadow:0 3px 0 var(--c)}
+.lvchip.l1.on{border-color:#22A861;background:#E4F8EC;box-shadow:0 3px 0 #22A861}
+.lvchip.l2.on{border-color:#E09F00;background:#FFF6D9;box-shadow:0 3px 0 #E09F00}
+.lvchip.l3.on{border-color:#E5384F;background:#FDE8EB;box-shadow:0 3px 0 #E5384F}
+.lvchip:disabled{opacity:.45}
+.lvtag{display:inline-flex;align-items:center;gap:4px;font-size:.78rem;font-weight:800;padding:3px 10px;border-radius:99px;background:#EEE9FF;color:#5B3FD9}
+.lvtag.l1{background:#E4F8EC;color:#178548}
+.lvtag.l2{background:#FFF1D6;color:#B7791F}
+.lvtag.l3{background:#FDE8EB;color:#C21F3A}
+.lvrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 4px}
+.lvrow .lvtag{font-size:.9rem;padding:5px 12px}
+.exam-meta:empty{display:none}
+.exam-meta .lvtag{margin-left:auto}

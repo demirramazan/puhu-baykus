@@ -53,12 +53,12 @@
       { h: "📿 Bir Dua Öğreniyorum: Salli ve Barik Duaları", x: "Salli ve Barik duaları, Hz. Muhammed'e ve ailesine rahmet ve bereket dilediğimiz <b>salavat</b> dualarıdır. Namazda okunur.<br><b>Salli:</b> \"Allâhümme salli alâ Muhammedin ve alâ âli Muhammed, kemâ salleyte alâ İbrâhîme ve alâ âli İbrâhîm, inneke hamîdün mecîd.\"<br><b>Barik:</b> \"Allâhümme bârik alâ Muhammedin ve alâ âli Muhammed, kemâ bârekte alâ İbrâhîme ve alâ âli İbrâhîm, inneke hamîdün mecîd.\"<br><b>Anlamı:</b> Allah'ım! Hz. İbrahim'e ve ailesine rahmet ettiğin ve onları bereketli kıldığın gibi Hz. Muhammed'e ve ailesine de rahmet et, onları bereketli kıl. Şüphesiz sen övülmeye layıksın, şanı yücesin.", ex: "Peygamberimizin adı anıldığında \"sallallahu aleyhi ve sellem\" deriz.", tip: "Salavat getirmek peygamberimize olan sevgimizin bir göstergesidir." }
     ],
     qs: [
-      { q: "Hz. Muhammed'in torunları kimlerdir?", o: ["Hz. Hasan ve Hz. Hüseyin", "Hz. Ebu Bekir ve Hz. Ömer", "Hz. Yusuf ve Hz. Yakup", "Hz. Musa ve Hz. Harun"], e: "Hz. Muhammed'in kızı Hz. Fatıma'nın oğulları Hz. Hasan ve Hz. Hüseyin'dir." },
+      { d: 1, q: "Hz. Muhammed'in torunları kimlerdir?", o: ["Hz. Hasan ve Hz. Hüseyin", "Hz. Ebu Bekir ve Hz. Ömer", "Hz. Yusuf ve Hz. Yakup", "Hz. Musa ve Hz. Harun"], e: "Hz. Muhammed'in kızı Hz. Fatıma'nın oğulları Hz. Hasan ve Hz. Hüseyin'dir." },
       { q: "Demircilik yapan ve demirden zırhlar yapan peygamber kimdir?", o: ["Hz. Davud", "Hz. Nuh", "Hz. Musa", "Hz. Yusuf"], e: "Hz. Davud demircilik yapmış, zırhlar üretmiştir." },
       { q: "Kıtlık yıllarında halkı aç kalmasın diye tedbir alan peygamber kimdir?", o: ["Hz. Yusuf", "Hz. İbrahim", "Hz. Davud", "Hz. Nuh"], e: "Hz. Yusuf, Mısır'da kıtlık yıllarına karşı önceden erzak biriktirmiştir." },
       { q: "\"Kıyamet kopacak olsa bile elinizdeki fidanı dikin.\" sözü neyi teşvik eder?", o: ["Ağaç dikmeyi ve çevreyi korumayı", "Çok uyumayı", "Alışveriş yapmayı", "Oyun oynamayı"], e: "Bu hadis, son ana kadar iyilik yapmayı ve ağaç dikmeyi teşvik eder." },
       { q: "Salli ve Barik duaları kimin için okunur?", o: ["Hz. Muhammed ve ailesi için", "Yalnızca kendimiz için", "Hayvanlar için", "Ağaçlar için"], e: "Salli ve Barik, Hz. Muhammed'e ve ailesine rahmet ve bereket dileyen salavat dualarıdır." },
-      { q: "Kâbe'yi birlikte inşa eden peygamberler kimlerdir?", o: ["Hz. İbrahim ve Hz. İsmail", "Hz. Musa ve Hz. Harun", "Hz. Davud ve Hz. Süleyman", "Hz. Yakup ve Hz. Yusuf"], e: "Kâbe'yi Hz. İbrahim ve oğlu Hz. İsmail birlikte inşa etmiştir." }
+      { d: 1, q: "Kâbe'yi birlikte inşa eden peygamberler kimlerdir?", o: ["Hz. İbrahim ve Hz. İsmail", "Hz. Musa ve Hz. Harun", "Hz. Davud ve Hz. Süleyman", "Hz. Yakup ve Hz. Yusuf"], e: "Kâbe'yi Hz. İbrahim ve oğlu Hz. İsmail birlikte inşa etmiştir." }
     ]
   });
 
