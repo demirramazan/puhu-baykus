@@ -475,15 +475,30 @@
     if (m.say) acts.push({ l: "🔊 Dinle", act: "chatSpeak", d: {} });
     return '<div class="bot-row">' + A.owl(38) + '<div class="msg bot">' + body + actsHtml(acts, i) + actsHtml(m.more, i) + "</div></div>";
   }
+  // Öneri kartlarında gösterilecek simge (sorunun türüne göre)
+  function sugIcon(s) {
+    if (/[×÷+]|\d\/\d|yuvarla|kaç (metre|dakika)/.test(s)) return "🧮";
+    if (/İngilizce/.test(s)) return "🇬🇧";
+    if (/bilmece|soru sor/i.test(s)) return "🎲";
+    if (/Atatürk/.test(s)) return "🏛️";
+    if (/Sıfat|Ana fikir|zıt|kelime/i.test(s)) return "📝";
+    return "🔬";
+  }
   function vChat() {
-    var nm = A.st().name;
-    var hello = '<div class="bot-row">' + A.owl(38) + '<div class="msg bot">Merhaba' + (nm ? " " + h(nm) : "") + "! 👋 Ben <b>Puhu</b>. Derslerle ilgili sorularını yaz, uygulamadaki konu anlatımlarından cevap bulayım. İşlemleri adım adım çözer, birim çevirir, sana soru da sorarım! 🦉" +
-      '<p class="muted" style="margin:6px 0 0;font-size:.8rem">🔒 İnternete bağlanmaz; cevaplar uygulamanın içindeki bilgilerden gelir.</p></div></div>';
-    var sug = '<div class="sugs">' + A.shuffle(SUGG.slice()).slice(0, LOG.length ? 4 : 8).map(function (s) { return '<button data-act="chatAsk" data-q="' + h(s) + '">' + h(s) + "</button>"; }).join("") + "</div>";
+    var nm = A.st().name, empty = !LOG.length;
+    var picks = A.shuffle(SUGG.slice()).slice(0, empty ? 6 : 5);
+    var welcome = '<div class="chat-hero">' + A.owl(84, "bounce") +
+      "<h2>Merhaba" + (nm ? " " + h(nm) : "") + "! 👋</h2>" +
+      "<p>Ben <b>Puhu</b>. Derslerle ilgili ne merak ediyorsan sor; konu anlatımlarından cevap bulurum, işlemleri adım adım çözerim, sana soru da sorarım!</p>" +
+      '<span class="chat-safe">🔒 İnternete bağlanmaz · cevaplar uygulamanın içinden</span></div>';
+    var grid = '<div class="sug-h">Şunları sorabilirsin</div><div class="sug-grid">' + picks.map(function (s) {
+      return '<button data-act="chatAsk" data-q="' + h(s) + '"><span>' + sugIcon(s) + "</span>" + h(s) + "</button>";
+    }).join("") + "</div>";
+    var row = empty ? "" : '<div class="sug-row">' + picks.map(function (s) { return '<button data-act="chatAsk" data-q="' + h(s) + '">' + sugIcon(s) + " " + h(s) + "</button>"; }).join("") + "</div>";
     return A.header("💬 Puhu'ya Sor", COLOR, LOG.length ? '<button class="icon-btn" data-act="chatClear" aria-label="Sohbeti temizle">🧹</button>' : "") +
-      '<main class="wrap"><div class="chat" id="chat">' + hello + LOG.map(msgHtml).join("") + sug + "</div></main>" +
-      '<div class="chat-bar"><div>' + (canMic() ? '<button class="mic' + (LISTENING ? " on" : "") + '" data-act="chatMic" aria-label="Sesli sor">🎤</button>' : "") +
-      '<input id="chatIn" maxlength="200" placeholder="' + (canMic() ? "Yaz ya da 🎤 ile sor…" : "Sorunu yaz… (ör. fosil nedir?)") + '" autocomplete="off" enterkeyhint="send"><button data-act="chatSend" aria-label="Gönder">➤</button></div></div>';
+      '<main class="wrap chat2"><div class="chat" id="chat">' + (empty ? welcome + grid : LOG.map(msgHtml).join("")) + "</div></main>" +
+      '<div class="chat-bar">' + row + "<div>" + (canMic() ? '<button class="mic' + (LISTENING ? " on" : "") + '" data-act="chatMic" aria-label="Sesli sor">🎤</button>' : "") +
+      '<input id="chatIn" maxlength="200" placeholder="' + (canMic() ? "Yaz ya da 🎤 ile sor…" : "Sorunu yaz… (ör. fosil nedir?)") + '" autocomplete="off" enterkeyhint="send"><button class="send" data-act="chatSend" aria-label="Gönder">➤</button></div></div>';
   }
   function toBottom() { setTimeout(function () { window.scrollTo(0, document.body.scrollHeight); }, 30); }
   function push(m) { LOG.push(m); if (LOG.length > 60) LOG.splice(0, LOG.length - 60); }

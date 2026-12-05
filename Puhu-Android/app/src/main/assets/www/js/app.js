@@ -379,20 +379,32 @@
     var opts = c.opts.map(function (o, j) {
       var cls = "";
       if (answered) cls = o.c ? "ok" : (a === j ? "bad" : "dim");
-      return '<button class="opt ' + cls + '" data-act="pick" data-j="' + j + '"' + (answered ? " disabled" : "") + '><span class="L">' + "ABCD"[j] + "</span><span class=\"ot\">" + fmt(o.x) + "</span>" + (answered && o.c ? '<span class="mk">✔</span>' : answered && a === j ? '<span class="mk">✘</span>' : "") + "</button>";
+      return '<button class="opt ' + cls + '" style="--i:' + j + '" data-act="pick" data-j="' + j + '"' + (answered ? " disabled" : "") + '><span class="L">' + "ABCD"[j] + "</span><span class=\"ot\">" + fmt(o.x) + "</span>" + (answered && o.c ? '<span class="mk">✔</span>' : answered && a === j ? '<span class="mk">✘</span>' : "") + "</button>";
     }).join("");
+    // Soru başına bir nokta: doğru yeşil, yanlış kırmızı, sıradaki soru renkli
+    var dots = Q.qs.map(function (q, k) {
+      var x = Q.ans[k];
+      return '<i class="' + (x === null ? (k === Q.i ? "cur" : "") : (q.opts[x].c ? "ok" : "bad")) + '"></i>';
+    }).join("");
+    // Üst üste doğru sayısı (seri)
+    var run = 0;
+    for (var k = (answered ? Q.i : Q.i - 1); k >= 0 && Q.ans[k] !== null && Q.qs[k].opts[Q.ans[k]].c; k--) run++;
     var fb = "";
     if (answered) {
       var ok = c.opts[a].c;
-      fb = '<div class="fb ' + (ok ? "ok" : "bad") + '" id="fb">' + owl(56, ok ? "bounce" : "") + "<div><b>" + Q.msg[Q.i] + "</b>" + (raw.e ? "<p>" + fmt(raw.e) + "</p>" : "") + "</div></div>" +
-        '<button class="wide-btn next" style="--c:' + Q.color + '" data-act="next">' + (Q.i < n - 1 ? "Sonraki Soru ➜" : "Sonucu Gör 🎉") + "</button>";
+      fb = '<div class="fbsheet ' + (ok ? "ok" : "bad") + '" id="fb"><div class="fbin">' + owl(52, ok ? "bounce" : "") +
+        "<div><b>" + Q.msg[Q.i] + "</b>" + (raw.e ? "<p>" + fmt(raw.e) + "</p>" : "") + "</div></div>" +
+        '<button class="wide-btn next" data-act="next">' + (Q.i < n - 1 ? "Devam et ➜" : "Sonucu Gör 🎉") + "</button></div>";
     }
-    return header(Q.title, Q.color, '<span class="pill">' + (Q.i + 1) + "/" + n + "</span>") +
-      '<div class="pbar" style="--c:' + Q.color + '"><i style="width:' + pct + '%"></i></div>' +
-      '<main class="wrap quiz"><div class="exam-meta">' + (Q.mode !== "practice" && S ? '<span class="chip" style="--c:' + S.color + '">' + S.emoji + " " + S.name + "</span>" : "") + levelTag(raw.d) + "</div>" +
+    return header(Q.title, Q.color, '<span class="pill">⭐ ' + st.stars + "</span>") +
+      '<div class="qdots" style="--c:' + Q.color + '" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100">' + dots + "</div>" +
+      '<main class="wrap quiz q2' + (answered ? " has-fb" : "") + '" style="--c:' + Q.color + '">' +
+      '<div class="qhead"><span class="qnum">Soru ' + (Q.i + 1) + "<small> / " + n + "</small></span>" +
+      (Q.mode !== "practice" && S ? '<span class="chip" style="--c:' + S.color + '">' + S.emoji + " " + S.name + "</span>" : "") +
+      (run >= 2 ? '<span class="qrun">🔥 ' + run + " seri</span>" : "") + levelTag(raw.d) + "</div>" +
       (raw.p ? '<div class="passage">' + fmt(raw.p) + "</div>" : "") +
       '<div class="qcard"><div class="qtext">' + fmt(raw.q) + '</div><button class="spk" data-act="speakQ" aria-label="Soruyu oku">🔊</button></div>' +
-      '<div class="opts">' + opts + "</div>" + fb + "</main>";
+      '<div class="opts">' + opts + "</div></main>" + fb;
   }
 
   function vExam() {
