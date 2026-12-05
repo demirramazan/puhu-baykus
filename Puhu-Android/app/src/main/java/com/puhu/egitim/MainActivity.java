@@ -423,7 +423,7 @@ public class MainActivity extends Activity {
             int i = pageNo - 1;
             if (i < 0 || i >= openRenderer.getPageCount()) throw new IOException("sayfa");
             try (PdfRenderer.Page p = openRenderer.openPage(i)) {
-                int w = 1240;
+                int w = 1800; // büyütünce de net okunsun
                 int h = Math.max(1, Math.round((float) p.getHeight() / p.getWidth() * w));
                 Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
                 b.eraseColor(Color.WHITE);

@@ -98,7 +98,7 @@ final class PdfRenderer {
             }
             guard let doc = openDoc, page <= doc.pageCount, let p = doc.page(at: page - 1) else { return nil }
             var data: Data?
-            autoreleasepool { data = Self.renderJPEG(page: p, width: 1240) }
+            autoreleasepool { data = Self.renderJPEG(page: p, width: 1800) }
             if let data = data { try? data.write(to: out) }
             return data
         }

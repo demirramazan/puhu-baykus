@@ -162,6 +162,7 @@
   function cur() { return stack[stack.length - 1]; }
   function back() {
     if (modalOpen) { closeModal(); return true; }
+    if (window.PZ && PZ.close()) return true;
     if (stack.length <= 1) return false;
     var c = cur();
     if (c.name === "quiz" && quiz && !quiz.finished) {
@@ -595,7 +596,7 @@
     if (s.state === "ready") {
       var a = range ? Math.max(1, range[0]) : 1, b = range ? Math.min(s.n, range[1]) : s.n, o = "";
       for (var i = a; i <= b; i++) o += '<img class="pg" id="pg-' + id + "-" + i + '" loading="lazy" style="aspect-ratio:1000/' + (s.ratio || 1414) + '" src="/pdfcache/' + id + "/" + i + '.jpg" alt="Sayfa ' + i + '">';
-      return '<div class="pages">' + o + "</div>";
+      return '<p class="pz-tip">🔍 Yazılar küçükse sayfaya dokun: büyütüp küçültebilirsin.</p><div class="pages">' + o + "</div>";
     }
     if (s.state === "error") return '<div class="card center">' + owl(70) + '<p>Kitapçık indirilemedi. İnternet bağlantını kontrol edip tekrar dene.</p><div class="row"><button class="mini" data-act="pdfRetry" data-id="' + id + '">🔄 Tekrar dene</button><button class="mini ghost" data-act="open" data-u="' + h(url) + '">Tarayıcıda aç</button></div></div>';
     if (s.state === "nobridge") return '<div class="card center"><p>Kitapçığın sayfaları Android uygulamasında tam burada görünür. Bu ekranda PDF\'i ayrı açabilirsin.</p><button class="mini" data-act="open" data-u="' + h(url) + '">📄 Kitapçığı aç</button></div>';
@@ -657,7 +658,7 @@
     var O = applyOfficial(c.pid);
     if (P.y.min && !S.minInit) { S.min = P.y.min; S.minInit = true; }
     var officialBox = O ? '<div class="info ok-info">' + (O.by === "puhu"
-          ? "🦉 <b>Bu denemenin yayımlanmış cevap anahtarı yok.</b> Anahtarı <b>Puhu soruları çözerek hazırladı</b> (resmî değil). Puanın otomatik hesaplanır."
+          ? "🦉 <b>Okul bu sınavın cevap anahtarını yayımlamamış.</b> Anahtarı <b>Puhu soruları çözerek hazırladı</b> (resmî değil). Puanın otomatik hesaplanır."
           : "✅ <b>Okulun resmî cevap anahtarı hazır.</b> Sınavı bitirince puanın <b>otomatik</b> hesaplanır.") +
         "<br><small>" + O.n + " soru · " + O.sections.map(function (s) { return h(s.name) + " " + s.n; }).join(" · ") + " · şıklar A–" + "ABCDE".charAt(O.k - 1) +
         (O.iptal.length ? "<br>Puana katılmayan (iptal) sorular: " + O.iptal.map(h).join(", ") : "") +

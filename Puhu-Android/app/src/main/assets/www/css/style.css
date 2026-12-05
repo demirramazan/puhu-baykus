@@ -536,3 +536,20 @@ details.kv .pb .mini{white-space:normal;line-height:1.25}
 .lvrow .lvtag{font-size:.9rem;padding:5px 12px}
 .exam-meta:empty{display:none}
 .exam-meta .lvtag{margin-left:auto}
+
+/* Sayfa büyütme (zoom.js) */
+.pg{cursor:zoom-in}
+.pz-tip{margin:4px 2px 8px;font-size:.85rem;color:#6b6790;text-align:center}
+.pz-ov{position:fixed;inset:0;z-index:200;background:#1b1733;display:none;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.pz-ov.open{display:flex;animation:fade .15s}
+.pz-top,.pz-bot{display:flex;align-items:center;gap:8px;padding:8px 10px;color:#fff}
+.pz-lbl{flex:1;font-weight:700;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pz-b{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:12px;min-width:44px;height:44px;padding:0 12px;font-size:1.25rem;font-weight:700;cursor:pointer}
+.pz-b:active{background:rgba(255,255,255,.28)}
+.pz-b:disabled{opacity:.3}
+.pz-bot{justify-content:space-between}.pz-bot .pz-b{font-size:.9rem;white-space:nowrap;flex:none}
+.pz-hint{opacity:.7;font-size:.75rem;text-align:center}
+.pz-ov.zoomed .pz-hint{visibility:hidden}
+.pz-stage{position:relative;flex:1;overflow:hidden;touch-action:none;background:#2a2550}
+.pz-img{position:absolute;left:0;top:0;width:100%;height:auto;transform-origin:0 0;background:#fff;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;will-change:transform}
+html.pz-lock,html.pz-lock body{overflow:hidden}

@@ -397,5 +397,95 @@ window.PAST_KEYS = {
     "DBCAABAABA"
    ]
   ]
+ },
+ "kirsehir_10Mays2026Akitap": {
+  "_by": "puhu",
+  "_note": "Okul cevap anahtarı yayımlamadı; bu anahtar Puhu'nun kendi çözümüdür, resmî değildir. Bir soruya itirazın varsa öğretmenine danış.",
+  "A": [
+   [
+    "Türkçe",
+    "CBACDBBDACBCCAD"
+   ],
+   [
+    "Matematik",
+    "BCADDACDBBDCAAC"
+   ],
+   [
+    "Fen Bilimleri",
+    "ABDBCDACDDBCBBC"
+   ],
+   [
+    "Sosyal Bilgiler",
+    "DCBBBAAABD"
+   ],
+   [
+    "Din Kültürü",
+    "BCADBCDCBB"
+   ],
+   [
+    "İngilizce",
+    "ACBBDBACCD"
+   ]
+  ]
+ },
+ "kirsehir_10Mays2026Bkitap": {
+  "_by": "puhu",
+  "_note": "Okul cevap anahtarı yayımlamadı; bu anahtar Puhu'nun kendi çözümüdür, resmî değildir. Bir soruya itirazın varsa öğretmenine danış.",
+  "B": [
+   [
+    "Türkçe",
+    "BDACCBACDBCADBC"
+   ],
+   [
+    "Matematik",
+    "ACDBBDCAACBCADD"
+   ],
+   [
+    "Fen Bilimleri",
+    "BCDACDDABDBCBCB"
+   ],
+   [
+    "Sosyal Bilgiler",
+    "BBBAAABDDC"
+   ],
+   [
+    "Din Kültürü",
+    "DBCDCBBBCA"
+   ],
+   [
+    "İngilizce",
+    "BBDCDACBAC"
+   ]
+  ]
+ },
+ "samsun_2026Akitap": {
+  "_by": "puhu",
+  "_note": "Okul cevap anahtarı yayımlamadı; bu anahtar Puhu'nun kendi çözümüdür, resmî değildir. Bir soruya itirazın varsa öğretmenine danış.",
+  "A": [
+   [
+    "Türkçe",
+    "BADBCDCACBCCBCD"
+   ],
+   [
+    "Matematik",
+    "CBDCCBABDCDDCDB"
+   ],
+   [
+    "Fen Bilimleri",
+    "CDCABDACAACADDD"
+   ],
+   [
+    "Sosyal Bilgiler",
+    "CBABC"
+   ],
+   [
+    "Din Kültürü",
+    "CDADB"
+   ],
+   [
+    "İngilizce",
+    "ABCDA"
+   ]
+  ]
  }
 };
