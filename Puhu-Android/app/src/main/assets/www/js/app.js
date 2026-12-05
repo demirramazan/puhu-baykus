@@ -1310,6 +1310,20 @@
     onLeave: {}
   };
 
+  // ---------- Uygulama içi güncelleme (yalnızca Play'den kurulan Android uygulamasında) ----------
+  // Yeni sürüm arka planda indiğinde Android haber verir; test/sınav bölünmesin diye öneri ana ekranda gösterilir.
+  var updReady = false, updAsked = false;
+  function offerUpdate() {
+    if (!updReady || updAsked || modalOpen || cur().name !== "home") return;
+    updAsked = true;
+    confirmModal("🎁 Puhu'nun <b>yeni sürümü</b> indi! Şimdi yeniden başlatılsın mı?<br><small>Yıldızların ve sonuçların silinmez.</small>", "Yeniden başlat",
+      function () { try { Android.completeUpdate(); } catch (e) { } }, "Sonra");
+  }
+  window.onUpdateReady = function () { updReady = true; offerUpdate(); };
+  var render0 = render;
+  render = function (scrollTop) { render0(scrollTop); if (updReady) setTimeout(offerUpdate, 600); };
+
   stack = [{ name: st.onboarded ? "home" : "onboard" }];
   setTimeout(function () { render(true); }, 0);
+  setTimeout(function () { try { if (window.Android && Android.checkUpdate) Android.checkUpdate(); } catch (e) { } }, 1500);
 })();

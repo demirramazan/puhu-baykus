@@ -388,10 +388,50 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (web != null) web.onResume();
+        // Sayfa ilk kontrolü başlattıysa, uygulamaya her dönüşte indirilmiş güncelleme var mı bak
+        if (updates != null) checkForUpdate();
+    }
+
+    // ---------- Uygulama içi güncelleme (Google Play) ----------
+    // Yeni sürüm varsa Play'in güncelleme penceresi açılır (en fazla 2 günde bir sorar); kabul edilirse
+    // güncelleme arka planda iner, uygulama kullanılmaya devam eder. İndirme bitince sayfaya haber verilir,
+    // sayfa uygun bir anda (ana ekranda) "yeniden başlat" önerir. Play'den kurulmamışsa hiçbir şey olmaz.
+    private static final int REQ_UPDATE = 78;
+    private static final long UPDATE_ASK_EVERY = 2L * 24 * 60 * 60 * 1000;
+    private com.google.android.play.core.appupdate.AppUpdateManager updates;
+    private final com.google.android.play.core.install.InstallStateUpdatedListener updateListener = s -> {
+        if (s.installStatus() == com.google.android.play.core.install.model.InstallStatus.DOWNLOADED)
+            callJs("window.onUpdateReady&&onUpdateReady()");
+    };
+
+    private void checkForUpdate() {
+        try {
+            if (updates == null) {
+                updates = com.google.android.play.core.appupdate.AppUpdateManagerFactory.create(this);
+                updates.registerListener(updateListener);
+            }
+            updates.getAppUpdateInfo().addOnSuccessListener(info -> {
+                if (info.installStatus() == com.google.android.play.core.install.model.InstallStatus.DOWNLOADED) {
+                    callJs("window.onUpdateReady&&onUpdateReady()");
+                    return;
+                }
+                int flexible = com.google.android.play.core.install.model.AppUpdateType.FLEXIBLE;
+                if (info.updateAvailability() != com.google.android.play.core.install.model.UpdateAvailability.UPDATE_AVAILABLE
+                        || !info.isUpdateTypeAllowed(flexible)) return;
+                long now = System.currentTimeMillis();
+                if (now - prefs.getLong("updateAsked", 0) < UPDATE_ASK_EVERY) return;
+                prefs.edit().putLong("updateAsked", now).apply();
+                try {
+                    updates.startUpdateFlowForResult(info, this,
+                            com.google.android.play.core.appupdate.AppUpdateOptions.newBuilder(flexible).build(), REQ_UPDATE);
+                } catch (Exception ignored) { }
+            });
+        } catch (Exception ignored) { }
     }
 
     @Override
     protected void onDestroy() {
+        if (updates != null) updates.unregisterListener(updateListener);
         if (tts != null) { tts.stop(); tts.shutdown(); tts = null; }
         synchronized (renderLock) { closeRenderer(); }
         if (web != null) { web.destroy(); web = null; }
@@ -510,6 +550,17 @@ public class MainActivity extends Activity {
     }
 
     public class Bridge {
+        @JavascriptInterface
+        public void checkUpdate() {
+            runOnUiThread(MainActivity.this::checkForUpdate);
+        }
+
+        @JavascriptInterface
+        public void completeUpdate() {
+            // İndirilen güncellemeyi kurar ve uygulamayı yeniden başlatır (kayıtlar silinmez)
+            runOnUiThread(() -> { if (updates != null) updates.completeUpdate(); });
+        }
+
         @JavascriptInterface
         public void preparePdf(String id, String url) {
             if (id == null || !id.matches("[a-zA-Z0-9_-]{1,80}") || url == null || !isPdfHostAllowed(url)) {
