@@ -202,24 +202,36 @@ public class MainActivity extends Activity {
             int r = status == TextToSpeech.SUCCESS ? tts.setLanguage(new Locale("tr", "TR")) : TextToSpeech.LANG_NOT_SUPPORTED;
             ttsReady = r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED;
             if (!ttsReady && engine != null) { tts.shutdown(); tts = null; initTts(null); return; }
-            if (ttsReady) { tts.setSpeechRate(speechRate); tts.setPitch(1.05f); pickVoice(prefs.getString("voice", "")); }
+            if (ttsReady) { tts.setSpeechRate(speechRate); tts.setPitch(1.0f); pickVoice(prefs.getString("voice", "")); }
         };
         tts = engine == null ? new TextToSpeech(this, l) : new TextToSpeech(this, l, engine);
     }
 
-    /** Kayıtlı ses varsa onu, yoksa cihazdaki en kaliteli (tercihen internetsiz) Türkçe sesi seçer. */
+    /**
+     * Kayıtlı ses varsa onu, yoksa cihazdaki en kaliteli Türkçe sesi seçer. İnternet varken Google'ın
+     * internetli (daha doğal, akıcı) sesi, yokken telefondaki internetsiz ses tercih edilir.
+     */
     private void pickVoice(String wanted) {
         try {
+            boolean online = isOnline();
             android.speech.tts.Voice best = null; int bestScore = Integer.MIN_VALUE;
             for (android.speech.tts.Voice v : tts.getVoices()) {
                 if (!"tr".equals(v.getLocale().getLanguage())) continue;
                 if (v.getFeatures() != null && v.getFeatures().contains("notInstalled")) continue;
                 if (v.getName().equals(wanted)) { best = v; break; }
-                int s = v.getQuality() - (v.isNetworkConnectionRequired() ? 150 : 0);
+                int s = v.getQuality() + (v.isNetworkConnectionRequired() ? (online ? 60 : -1000) : 0);
                 if (s > bestScore) { bestScore = s; best = v; }
             }
-            if (best != null) tts.setVoice(best);
+            if (best != null && (tts.getVoice() == null || !best.getName().equals(tts.getVoice().getName()))) tts.setVoice(best);
         } catch (Exception ignored) { }
+    }
+
+    private boolean isOnline() {
+        try {
+            android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+            android.net.NetworkCapabilities c = cm == null ? null : cm.getNetworkCapabilities(cm.getActiveNetwork());
+            return c != null && c.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+        } catch (Exception e) { return false; }
     }
 
     private String voicesJson() {
@@ -244,8 +256,12 @@ public class MainActivity extends Activity {
         String[] parts = text.split("(?<=[.!?…:;])\\s+");
         StringBuilder buf = new StringBuilder(); int n = 0;
         tts.stop();
+        // Ses "Otomatik" ise internet durumuna göre en doğal sesi yeniden seç (internet gidip gelebilir)
+        if (prefs.getString("voice", "").isEmpty()) pickVoice("");
+        // Parçalar uzun tutulur: her parça arasında küçük bir duraklama olduğundan az parça = daha akıcı okuma
+        int max = Math.min(TextToSpeech.getMaxSpeechInputLength() - 100, 900);
         for (String p : parts) {
-            if (buf.length() + p.length() > 350 && buf.length() > 0) {
+            if (buf.length() + p.length() > max && buf.length() > 0) {
                 tts.speak(buf.toString(), n++ == 0 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, null, "p" + n);
                 buf.setLength(0);
             }

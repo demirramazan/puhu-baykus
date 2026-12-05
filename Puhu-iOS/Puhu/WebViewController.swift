@@ -255,7 +255,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         u.voice = Self.turkishVoices.first(where: { $0.identifier == saved }) ?? Self.turkishVoices.first ?? AVSpeechSynthesisVoice(language: "tr-TR")
         let r = UserDefaults.standard.object(forKey: "rate") as? Float ?? 0.95
         u.rate = AVSpeechUtteranceDefaultSpeechRate * r
-        u.pitchMultiplier = 1.05
+        u.pitchMultiplier = 1.0
         u.postUtteranceDelay = 0.1
         speech.speak(u)
     }

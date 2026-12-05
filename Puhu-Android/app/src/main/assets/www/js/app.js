@@ -136,7 +136,16 @@
       .replace(/\s*×\s*/g, " çarpı ").replace(/\s*÷\s*/g, " bölü ").replace(/\s*=\s*/g, " eşittir ").replace(/(\d)\s*\+\s*(?=\d)/g, "$1 artı ")
       .replace(/(\d)\s*[−–-]\s*(?=\d)/g, "$1 eksi ").replace(/(\d)\s*<\s*(?=\d)/g, "$1 küçüktür ").replace(/(\d)\s*>\s*(?=\d)/g, "$1 büyüktür ")
       .replace(/[“”"«»]/g, "").replace(/\s*…\s*/g, ", ").replace(/\s*[—–]\s*/g, ", ").replace(/_+/g, " boşluk ")
-      .replace(/\s+([.,!?])/g, "$1").replace(/\s+/g, " ").trim();
+      // Öncüllerdeki "I. II. III." numaraları ve şık harfleri doğal okunsun
+      .replace(/(^|[\s.,:;])(IV|III|II|I|V)\.\s+(?=[A-ZÇĞİÖŞÜ0-9])/g, function (m, pre, r) { return pre + { I: "Bir", II: "İki", III: "Üç", IV: "Dört", V: "Beş" }[r] + ", "; })
+      .replace(/(^|[\s.,:;?!])([A-E])\)\s+/g, function (m, pre, L) { return (pre.trim() ? pre + " " : ". ") + L + " şıkkı, "; })
+      // Şıklardaki tek başına Roma rakamları ("Yalnız I", "I ve III"); İngilizcedeki "I" bozulmasın diye yalnızca bu kalıplarda
+      .replace(/\b(IV|III|II)\b/g, function (m) { return { II: "iki", III: "üç", IV: "dört" }[m]; })
+      .replace(/(Yalnız |ve |, )I\b/g, "$1bir").replace(/\bI(?=( ve |, ?)(bir|iki|üç|dört)\b)/g, "bir")
+      // Parantez içleri kısa bir duraklamayla okunsun
+      .replace(/\s*\(([^()]{1,120})\)/g, ", $1,")
+      .replace(/\s+([.,!?;:])/g, "$1").replace(/([,;:])\s*(?=[,.!?])/g, "").replace(/([?!])\s*\./g, "$1").replace(/\.\s*\./g, ".")
+      .replace(/,{2,}/g, ",").replace(/^[\s.,]+/, "").replace(/\s+/g, " ").trim();
   }
   function speak(text) {
     var t = speechText(text);
@@ -144,7 +153,7 @@
     try { if (window.Android && Android.speak) { if (Android.ttsOk && !Android.ttsOk()) toast("Telefonunda Türkçe ses paketi bulunamadı 😕"); Android.speak(t); return; } } catch (e) { }
     if ("speechSynthesis" in window) {
       speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(t); u.lang = "tr-TR"; u.rate = st.rate || 0.95; u.pitch = 1.05;
+      var u = new SpeechSynthesisUtterance(t); u.lang = "tr-TR"; u.rate = st.rate || 0.95; u.pitch = 1;
       var tv = speechSynthesis.getVoices().filter(function (x) { return /^tr/i.test(x.lang); });
       var v = tv.filter(function (x) { return x.name === st.voice; })[0] || tv.filter(function (x) { return /natural|online|google|enhanced|premium/i.test(x.name); })[0] || tv[0];
       if (v) u.voice = v;
@@ -1188,7 +1197,8 @@
     },
     speakQ: function () {
       var c = quiz.qs[quiz.i];
-      speak((c.raw.p ? c.raw.p + ". " : "") + c.raw.q + ". " + c.opts.map(function (o, j) { return "ABCD"[j] + ") " + o.x; }).join(". "));
+      // Soru, kısa bir durak, sonra şıklar "A şıkkı, …" diye ayrı ayrı okunur
+      speak((c.raw.p ? c.raw.p + ". " : "") + c.raw.q + ". Şıklar: " + c.opts.map(function (o, j) { return "ABCD"[j] + " şıkkı, " + plain(o.x).replace(/[.!?]+$/, ""); }).join(". ") + ".");
     },
     startTopic: function () {
       var c = cur(), S = subj(c.s), T = topic(c.s, c.t), L = topicLevel(c, c.s + "." + c.t);
