@@ -104,7 +104,7 @@
     }).join("");
     return A.header("🔎 " + S.name, S.color, '<span class="pill">' + nf + "/" + pz.words.length + "</span>") +
       '<main class="wrap"><p class="hint">' + (WS.first ? "Şimdi kelimenin <b>son harfine</b> dokun 👆" : "Kelimenin <b>ilk harfine</b> dokun 👆") + "</p>" +
-      '<div class="ws-grid" style="--c:' + S.color + ";grid-template-columns:repeat(" + pz.N + ',1fr)">' + cells + "</div>" +
+      '<div class="ws-grid" style="--c:' + S.color + ";grid-template-columns:repeat(" + pz.N + ',minmax(0,1fr))">' + cells + "</div>" +
       '<button class="wide-btn ghost" style="--c:' + S.color + '" data-act="wsHint">💡 İpucu: bir kelimenin yerini göster</button>' +
       '<div class="ws-clues">' + clues + "</div></main>";
   }

@@ -576,15 +576,19 @@
   function slug(s) { return String(s).replace(/[^A-Za-z0-9]/g, ""); }
   // MEB çalışma kitaplarının ünite testleri: okul sınavlarıyla aynı motorla çözülür (kitabın kendi anahtarıyla)
   var BOOK_EXAMS = (window.MEB_WORKBOOKS || []).map(function (b) {
-    return {
-      id: b.id, school: "MEB Çalışma Kitabı · " + b.t, city: "Ünite sonu soruları · kitabın kendi cevap anahtarı", base: "",
-      years: b.units.filter(function (u) { return u.key && u.key.length; }).map(function (u, i) {
-        var uid = "u" + (i + 1);
+    var years = [];
+    b.units.forEach(function (u, i) {
+      (u.parts || []).forEach(function (p, j) {
+        var pid = b.id + "_u" + (i + 1) + "p" + (j + 1), n = p.key.length;
         window.PAST_KEYS = window.PAST_KEYS || {};
-        PAST_KEYS[b.id + "_" + uid] = { _note: "Ünitenin sonundaki çoktan seçmeli sorular puanlanır (" + u.key.length + " soru). Açık uçlu etkinliklerin cevapları kitabın cevap anahtarı sayfasındadır.", A: [[b.t.split(" (")[0], u.key]] };
-        return { y: u.name, id: uid, q: b.url, pdfId: b.id, pages: [u.start, Math.max(u.start, (u.keyPage || u.end + 1) - 1)], min: Math.max(30, Math.min(120, Math.round(u.key.length * 1.5 / 10) * 10)) };
-      })
-    };
+        PAST_KEYS[pid] = { _note: "Kitabın " + p.q[0] + "–" + p.q[1] + ". çoktan seçmeli soruları (" + n + " soru), kendi cevap anahtarıyla puanlanır.", A: [[b.t.split(" (")[0], p.key]] };
+        years.push({
+          y: u.name + " · " + (j + 1) + ". bölüm (soru " + p.q[0] + "–" + p.q[1] + ")", id: "u" + (i + 1) + "p" + (j + 1),
+          q: b.url, pdfId: b.id, pages: p.pages, min: Math.max(10, Math.min(60, Math.round(n * 1.5 / 5) * 5))
+        });
+      });
+    });
+    return { id: b.id, school: "MEB Çalışma Kitabı · " + b.t, city: "Kitabın soruları · kendi cevap anahtarıyla puanlanır", base: "", years: years };
   });
   function pastList() {
     var out = [];
@@ -661,13 +665,24 @@
 
   var pastTimer = null;
   function stopPastTimer() { if (pastTimer) { clearInterval(pastTimer); pastTimer = null; } save(); }
+  // Sayfalar inmeden süre başlamaz: kitapçık hazır olana kadar saat bekler
+  function pagesReady(id) {
+    var P = pastById(id); if (!P || !P.q) return true;
+    var s = pdfStatus[P.pdfId || id] || {};
+    return s.state !== "loading" && s.state !== undefined;
+  }
   function startPastTimer(id) {
     stopPastTimer();
     var S = pastState(id), last = Date.now(), tick = 0;
     pastTimer = setInterval(function () {
       var c = cur(); if (!c || c.name !== "pastExam" || c.pid !== id) { stopPastTimer(); return; }
-      var now = Date.now(); S.rem -= (now - last) / 1000; last = now;
       var el = document.getElementById("timer");
+      if (!pagesReady(id)) {
+        last = Date.now();
+        if (el) { el.textContent = "⏳ Süre beklemede"; el.classList.remove("warn"); }
+        return;
+      }
+      var now = Date.now(); S.rem -= (now - last) / 1000; last = now;
       if (el) { el.textContent = "⏱️ " + mmss(S.rem); el.classList.toggle("warn", S.rem <= 300); }
       if (++tick % 5 === 0) save();
       if (S.rem <= 0) { toast("⏰ Süre doldu!"); pastFinish(id); }
@@ -748,15 +763,52 @@
   }
 
   // ----- Yönetici (veli) şifresi -----
-  var adminUntil = 0, pinCb = null, pinStage = null, pinFirst = "";
+  var adminUntil = 0, pinCb = null, pinStage = null, pinFirst = "", pinQSel = 0, pinTry = 0;
   function pinHash(p) { var x = 5381, s = "ab4:" + p; for (var i = 0; i < s.length; i++) x = ((x << 5) + x + s.charCodeAt(i)) >>> 0; return x.toString(36); }
+  // Şifre hatırlatma soruları: veliye uygun, kolay hatırlanan sorular
+  var PIN_Q = [
+    { e: "🍎", t: "İlk öğretmeninizin adı neydi?" },
+    { e: "🏘️", t: "Çocukluğunuzda oturduğunuz sokağın adı neydi?" },
+    { e: "🐾", t: "İlk evcil hayvanınızın adı neydi?" },
+    { e: "🗺️", t: "Doğduğunuz şehir neresi?" },
+    { e: "🍲", t: "En sevdiğiniz yemek ne?" },
+    { e: "🎵", t: "En sevdiğiniz şarkıcı kim?" }
+  ];
+  // Cevapta büyük/küçük harf, boşluk ve noktalama farkı önemsenmez
+  function normAns(s) { return String(s).toLocaleLowerCase("tr").replace(/[^0-9a-zçğıiöşü]/g, ""); }
+  function ansHash(s) { return pinHash("q:" + normAns(s)); }
+  function owlKey() { return '<div class="rec-top">' + owl(72, "bounce") + '<span class="rec-key">🔑</span></div>'; }
   function pinModal(title, sub) {
     modalOpen = true; modalCb = null;
+    var forgot = pinStage === "check" && st.pinA ? '<button class="link forgot" data-act="pinForgot">🔑 Şifremi unuttum</button>' : "";
     document.getElementById("modal-root").innerHTML = '<div class="modal-bg" data-act="modalBg"><div class="modal">' +
       '<div class="lock">🔒</div><p><b>' + title + "</b>" + (sub ? '<br><small class="muted">' + sub + "</small>" : "") + "</p>" +
       '<input id="pin" class="inp pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" placeholder="••••">' +
-      '<p class="pin-err" id="pin-err"></p><div class="mbtns"><button class="nav-btn" data-act="modalNo">Vazgeç</button><button class="nav-btn primary" style="--c:#2B2D42" data-act="pinOk">Tamam</button></div></div></div>';
+      '<p class="pin-err" id="pin-err"></p>' + forgot +
+      '<div class="mbtns"><button class="nav-btn" data-act="modalNo">Vazgeç</button><button class="nav-btn primary" style="--c:#2B2D42" data-act="pinOk">Tamam</button></div></div></div>';
     setTimeout(function () { var i = document.getElementById("pin"); if (i) i.focus(); }, 60);
+  }
+  // Şifre oluşturulduktan sonra: hatırlatma sorusu seç ve cevabını yaz
+  function pinQModal(first) {
+    modalOpen = true; modalCb = null;
+    pinQSel = st.pinQ != null ? st.pinQ : 0;
+    document.getElementById("modal-root").innerHTML = '<div class="modal-bg" data-act="modalBg"><div class="modal recover">' + owlKey() +
+      "<p><b>" + (first ? "Şifreni unutursan…" : "Hatırlatma sorusu") + '</b><br><small class="muted">Bir soru seç ve cevabını yaz. Şifreyi unutursan Puhu bu soruyu sorar, doğru cevapta yeni şifre belirlersin.</small></p>' +
+      '<div class="qpick">' + PIN_Q.map(function (q, j) { return '<button class="qp' + (j === pinQSel ? " on" : "") + '" data-act="pinQPick" data-j="' + j + '"><span>' + q.e + "</span>" + h(q.t) + "</button>"; }).join("") + "</div>" +
+      '<input id="pinq" class="inp" maxlength="40" autocomplete="off" placeholder="Cevabınız">' +
+      '<p class="pin-err" id="pin-err"></p><div class="mbtns"><button class="nav-btn" data-act="pinQSkip">' + (first ? "Şimdilik geç" : "Vazgeç") +
+      '</button><button class="nav-btn primary" style="--c:#06A77D" data-act="pinQSave">✓ Kaydet</button></div></div></div>';
+    setTimeout(function () { var i = document.getElementById("pinq"); if (i) i.focus(); }, 60);
+  }
+  function pinRecoverModal() {
+    modalOpen = true; modalCb = null; pinTry = 0;
+    var q = PIN_Q[st.pinQ] || PIN_Q[0];
+    document.getElementById("modal-root").innerHTML = '<div class="modal-bg" data-act="modalBg"><div class="modal recover">' + owlKey() +
+      '<p><b>Hatırlatma sorusu</b><br><small class="muted">Doğru cevapta yeni bir şifre belirleyebilirsin.</small></p>' +
+      '<div class="recq"><span>' + q.e + "</span>" + h(q.t) + "</div>" +
+      '<input id="pinr" class="inp" maxlength="40" autocomplete="off" placeholder="Cevabınız">' +
+      '<p class="pin-err" id="pin-err"></p><div class="mbtns"><button class="nav-btn" data-act="modalNo">Vazgeç</button><button class="nav-btn primary" style="--c:#2B2D42" data-act="pinRecoverOk">Doğrula</button></div></div></div>';
+    setTimeout(function () { var i = document.getElementById("pinr"); if (i) i.focus(); }, 60);
   }
   function requireAdmin(cb) {
     if (Date.now() < adminUntil) { cb(); return; }
@@ -817,26 +869,33 @@
   function vMebBooks() {
     var B = window.MEB_WORKBOOKS || [];
     return header("📚 MEB Çalışma Kitapları", "#06A77D") + '<main class="wrap">' +
-      '<div class="info">MEB\'in 4. sınıf <b>çalışma kitapları</b> (ODSGM): konu etkinlikleri ve her ünitenin sonunda sorular. Bir ders seç, sonra üniteye gir: <b>📖 Oku</b> ile yalnızca o ünitenin sayfaları açılır, <b>📝 Çöz</b> ile ünite sorularını optik kâğıtla çözersin; puanın kitabın kendi cevap anahtarıyla <b>otomatik</b> hesaplanır.<br><small>Kitap ilk açılışta bir kez indirilir (13–117 MB, Wi-Fi önerilir), sonra telefonda kalır.</small></div>' +
+      '<div class="info">MEB\'in 4. sınıf <b>çalışma kitapları</b> (ODSGM): konu etkinlikleri ve çoktan seçmeli sorular. Bir ders seç, sonra üniteye gir: <b>📖 Oku</b> ünitenin bütün sayfalarını açar, her ünitenin <b>18–20 soruluk bölümlerinden</b> birini seçince yalnızca o soruların sayfaları gelir ve puanın kitabın kendi cevap anahtarıyla <b>otomatik</b> hesaplanır.<br><small>Kitap ilk açılışta bir kez indirilir (13–117 MB, Wi-Fi önerilir), sonra telefonda kalır.</small></div>' +
       '<div class="list">' + B.map(function (b) {
-        var S = subj(b.s) || { color: "#06A77D", emoji: "📘" }, q = 0;
-        b.units.forEach(function (u) { q += (u.key || "").length; });
-        return '<button class="topic" style="--c:' + S.color + '" data-act="mebBook" data-id="' + b.id + '"><span class="num">' + S.emoji + '</span><span class="tt"><b>' + h(b.t) + "</b><small>" + b.units.length + " " + (b.s === "tr" ? "bölüm" : "ünite") + " · " + b.pages + " sayfa · " + q + ' soru otomatik puanlanır</small></span><span class="go">›</span></button>';
+        var S = subj(b.s) || { color: "#06A77D", emoji: "📘" }, q = 0, np = 0;
+        b.units.forEach(function (u) { (u.parts || []).forEach(function (p) { q += p.key.length; np++; }); });
+        return '<button class="topic" style="--c:' + S.color + '" data-act="mebBook" data-id="' + b.id + '"><span class="num">' + S.emoji + '</span><span class="tt"><b>' + h(b.t) + "</b><small>" + b.units.length + " " + (b.s === "tr" ? "bölüm" : "ünite") + " · " + np + " test · " + q + ' soru otomatik puanlanır</small></span><span class="go">›</span></button>';
       }).join("") + "</div>" +
       '<p class="muted center">Kitaplar MEB\'e aittir; MEB\'in kendi sunucusundan açılır.</p></main>';
   }
   function vMebBook(c) {
     var b = (window.MEB_WORKBOOKS || []).filter(function (x) { return x.id === c.id; })[0];
     if (!b) return vMebBooks();
-    var S = subj(b.s) || { color: "#06A77D", emoji: "📘" }, ui = 0;
+    var S = subj(b.s) || { color: "#06A77D", emoji: "📘" };
     return header(S.emoji + " " + h(b.t), S.color) + '<main class="wrap">' +
+      '<div class="info">Her ünite <b>18–20 soruluk bölümlere</b> ayrıldı: bir bölümü seç, yalnızca o soruların sayfaları açılır ve puanın kitabın kendi anahtarıyla hesaplanır. <b>📖 Oku</b> ünitenin bütün sayfalarını (etkinlikler dahil) gösterir.</div>' +
       b.units.map(function (u, i) {
-        var hasKey = u.key && u.key.length, pid = hasKey ? b.id + "_u" + (++ui) : null, Pst = pid ? (st.past || {})[pid] : null, last = Pst && Pst.hist && Pst.hist[0];
-        return '<div class="card unit" style="--c:' + S.color + '"><div class="unit-h"><b>' + h(u.name) + '</b><small class="muted">s.' + u.start + "–" + u.end + "</small>" + (last ? ' <small class="score">' + last.pct + " puan</small>" : "") + "</div>" +
-          '<div class="pb"><button class="mini" style="background:' + S.color + '" data-act="mebRead" data-id="' + b.id + '" data-i="' + i + '">📖 Oku</button>' +
-          (hasKey ? '<button class="mini solve" data-act="pastSetup" data-id="' + pid + '">📝 Çöz (' + u.key.length + " soru)</button>" : "") +
-          (u.keyPage ? '<button class="mini ghost" data-act="mebKey" data-id="' + b.id + '" data-i="' + i + '">🔒 Cevap sayfası</button>' : "") + "</div></div>";
-      }).join("") + "</main>";
+        var parts = u.parts || [], nq = 0;
+        parts.forEach(function (p) { nq += p.key.length; });
+        return '<div class="card unit" style="--c:' + S.color + '"><div class="unit-h"><b>' + h(u.name) + '</b><small class="muted">s.' + u.start + "–" + u.end + "</small></div>" +
+          '<div class="pb"><button class="mini" style="background:' + S.color + '" data-act="mebRead" data-id="' + b.id + '" data-i="' + i + '">📖 Oku (bütün ünite)</button>' +
+          (u.keyPage ? '<button class="mini ghost" data-act="mebKey" data-id="' + b.id + '" data-i="' + i + '">🔒 Cevap sayfası</button>' : "") + "</div>" +
+          (parts.length ? '<div class="parts">' + parts.map(function (p, j) {
+            var pid = b.id + "_u" + (i + 1) + "p" + (j + 1), Pst = (st.past || {})[pid], last = Pst && Pst.hist && Pst.hist[0];
+            return '<button class="part" style="--c:' + S.color + '" data-act="pastSetup" data-id="' + pid + '"><span class="pn">' + (j + 1) + "</span>" +
+              '<span class="tt"><b>' + p.key.length + " soru</b><small>Kitapta " + p.q[0] + "–" + p.q[1] + ". sorular · s." + p.pages[0] + "–" + p.pages[1] + "</small></span>" +
+              (last ? '<span class="score">' + last.pct + "</span>" : '<span class="go">📝</span>') + "</button>";
+          }).join("") + "</div>" : "") + "</div>";
+      }).join("") + '<p class="muted center">Toplam otomatik puanlanan soru: ' + (function () { var t = 0; b.units.forEach(function (u) { (u.parts || []).forEach(function (p) { t += p.key.length; }); }); return t; })() + "</p></main>";
   }
   function vPdfView(c) {
     return header(h(c.title || "Belge"), "#2B2D42") + '<main class="wrap">' +
@@ -1030,8 +1089,9 @@
       "</div>" + voiceCard() +
       '<div class="card"><h3 class="ct">📈 İstatistikler</h3><p>Toplam yıldız: <b>' + st.stars + "</b><br>Çözülen soru: <b>" + st.answered + "</b><br>Doğru cevap: <b>" + st.correct + "</b>" + (st.answered ? " (%" + Math.round(st.correct / st.answered * 100) + ")" : "") + "<br>Çözülen deneme: <b>" + st.exams.length + "</b></p></div>" +
       '<div class="card set"><button class="setrow" data-act="changePin"><span>🔒 Yönetici (veli) şifresi</span><span class="muted">' + (st.pin ? "Değiştir ›" : "Oluştur ›") + "</span></button>" +
+      (st.pin ? '<button class="setrow" data-act="changePinQ"><span>🔑 Şifre hatırlatma sorusu</span><span class="muted">' + (st.pinA ? "Değiştir ›" : "Ekle ›") + "</span></button>" : "") +
       (Date.now() < adminUntil ? '<button class="setrow" data-act="adminLock"><span>🔓 Yönetici modu açık</span><span class="muted">Kilitle ›</span></button>' : "") + "</div>" +
-      '<p class="muted center">Yönetici şifresi; geçmiş sınavların cevap anahtarlarını, doğru cevapları ve sıfırlama işlemlerini çocuktan korur. Şifreyi unutursan telefonda uygulamanın verilerini silmen gerekir.</p>' +
+      '<p class="muted center">Yönetici şifresi; geçmiş sınavların cevap anahtarlarını, doğru cevapları ve sıfırlama işlemlerini çocuktan korur. Şifreyi unutursan <b>hatırlatma sorusuyla</b> yeni şifre belirleyebilirsin.</p>' +
       '<button class="link danger" data-act="reset">🗑️ Tüm ilerlemeyi sıfırla (yönetici)</button></main>';
   }
 
@@ -1155,14 +1215,42 @@
       if (pinStage === "repeat") {
         if (v !== pinFirst) { pinStage = "new"; pinModal("Şifreler aynı değil", "Yeni şifreyi tekrar oluştur."); return; }
         st.pin = pinHash(v); save(); toast("Yönetici şifresi kaydedildi 🔒");
+        adminUntil = Date.now() + 10 * 60 * 1000;
+        pinQModal(true); return; // şifreden hemen sonra hatırlatma sorusu
       } else if (pinHash(v) !== st.pin) { err.textContent = "Şifre yanlış"; inp.value = ""; sfx.bad(); return; }
       adminUntil = Date.now() + 10 * 60 * 1000;
       var cb = pinCb; pinCb = null; closeModal(); if (cb) cb();
+    },
+    pinQPick: function (d) {
+      pinQSel = +d.j;
+      var bs = document.querySelectorAll(".qpick .qp");
+      for (var i = 0; i < bs.length; i++) bs[i].classList.toggle("on", i === pinQSel);
+      var inp = document.getElementById("pinq"); if (inp) inp.focus();
+    },
+    pinQSave: function () {
+      var inp = document.getElementById("pinq"), v = (inp && inp.value || "").trim(), err = document.getElementById("pin-err");
+      if (normAns(v).length < 2) { if (err) err.textContent = "Cevabı yaz (en az 2 harf)"; return; }
+      st.pinQ = pinQSel; st.pinA = ansHash(v); save();
+      var cb = pinCb; pinCb = null; closeModal(); toast("Hatırlatma sorusu kaydedildi 🔑"); if (cb) cb(); else render();
+    },
+    pinQSkip: function () { var cb = pinCb; pinCb = null; closeModal(); if (cb) cb(); else render(); },
+    pinForgot: function () { if (!st.pinA) return; pinRecoverModal(); },
+    pinRecoverOk: function () {
+      var inp = document.getElementById("pinr"), v = (inp && inp.value || "").trim(), err = document.getElementById("pin-err");
+      if (ansHash(v) !== st.pinA) {
+        pinTry++; sfx.bad();
+        if (err) err.textContent = pinTry >= 3 ? "Cevap yine olmadı. Şifreyi sıfırlamak için Ayarlar › Tüm verileri sil yolunu kullanabilirsin." : "Cevap doğru değil (" + pinTry + "/3)";
+        if (inp) inp.value = "";
+        return;
+      }
+      st.pin = ""; adminUntil = 0; save();
+      pinStage = "new"; pinModal("Yeni yönetici şifresi", "Hatırlatma sorusunu doğru bildin ✅ Şimdi yeni şifreni belirle. En az 4 rakam.");
     },
     changePin: function () {
       var go2 = function () { adminUntil = 0; st.pin = ""; pinCb = function () { render(); }; pinStage = "new"; pinModal("Yeni yönetici şifresi", "En az 4 rakam."); };
       if (st.pin) requireAdmin(go2); else go2();
     },
+    changePinQ: function () { requireAdmin(function () { pinCb = function () { render(); }; pinQModal(false); }); },
     adminLock: function () { adminUntil = 0; toast("Yönetici modu kapatıldı 🔒"); render(); },
     videos: function () { go({ name: "videos", f: "all" }); },
     vfilter: function (d) { cur().f = d.f; render(); },
@@ -1296,7 +1384,7 @@
     testVoice: function () { speak("Merhaba" + (st.name ? " " + st.name : "") + "! Ben Puhu. Bir pizzanın 3/4'ünü yersek geriye 1/4'ü kalır. 125 × 4 = 500 eder."); },
     ttsRate: function (d) { st.rate = +d.r; save(); try { if (window.Android && Android.setRate) Android.setRate(String(st.rate)); } catch (e) { } render(); ACT.testVoice(); },
     ttsVoice: function (d) { st.voice = d.n; save(); (window.__IOS_VOICES__ || []).forEach(function (v) { v.on = v.n === d.n; }); try { if (window.Android && Android.setVoice) Android.setVoice(d.n); } catch (e) { } setTimeout(function () { render(); ACT.testVoice(); }, 150); },
-    reset: function () { requireAdmin(function () { confirmModal("Tüm yıldızlar, sonuçlar, yanlışlar listesi ve geçmiş sınav cevapları silinecek (cevap anahtarları ve şifre kalır). Emin misin?", "Evet, sıfırla", function () { var nm = st.name, pin = st.pin, keys = {}; Object.keys(st.past || {}).forEach(function (k) { if (st.past[k].key) keys[k] = { n: st.past[k].n, k: st.past[k].k, min: st.past[k].min, key: st.past[k].key, ans: [], rem: null, hist: [] }; }); st = defaults(); st.name = nm; st.pin = pin; st.past = keys; st.onboarded = true; save(); stack = [{ name: "home" }]; render(true); toast("İlerleme sıfırlandı"); }); }); },
+    reset: function () { requireAdmin(function () { confirmModal("Tüm yıldızlar, sonuçlar, yanlışlar listesi ve geçmiş sınav cevapları silinecek (cevap anahtarları ve şifre kalır). Emin misin?", "Evet, sıfırla", function () { var nm = st.name, pin = st.pin, pq = st.pinQ, pa = st.pinA, keys = {}; Object.keys(st.past || {}).forEach(function (k) { if (st.past[k].key) keys[k] = { n: st.past[k].n, k: st.past[k].k, min: st.past[k].min, key: st.past[k].key, ans: [], rem: null, hist: [] }; }); st = defaults(); st.name = nm; st.pin = pin; st.pinQ = pq; st.pinA = pa; st.past = keys; st.onboarded = true; save(); stack = [{ name: "home" }]; render(true); toast("İlerleme sıfırlandı"); }); }); },
     modalOk: function () { var cb = modalCb; closeModal(); if (cb) cb(); },
     modalNo: function () { closeModal(); },
     modalBg: function (d, el, ev) { if (ev.target === el) closeModal(); }
@@ -1311,6 +1399,8 @@
   document.addEventListener("keydown", function (ev) {
     if (ev.key === "Escape") back();
     if (ev.key === "Enter" && ev.target && ev.target.id === "pin") { ACT.pinOk(); return; }
+    if (ev.key === "Enter" && ev.target && ev.target.id === "pinq") { ACT.pinQSave(); return; }
+    if (ev.key === "Enter" && ev.target && ev.target.id === "pinr") { ACT.pinRecoverOk(); return; }
     if (ev.key === "Enter" && ev.target && (ev.target.id === "lsq" || ev.target.id === "kvq")) { ev.target.blur(); return; }
     if (ev.key === "Enter" && ev.target && ev.target.id === "nm") { if (cur().name === "onboard") ACT.saveName(); else ACT.saveName2(); }
   });
