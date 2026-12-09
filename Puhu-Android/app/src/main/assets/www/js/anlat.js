@@ -357,7 +357,7 @@
     var lines = T.thinking ? '<p class="bl think">🤔 Düşünüyorum…</p>' : sc.segs.slice(0, p.j + 1).map(function (x, k) { return segHtml(x, k === p.j); }).join("");
     var pct = Math.round((T.i + 1) / T.flat.length * 100);
     var bubble = T.thinking ? "🙋 " + h(T.thinking) : sc.q ? "🙋 " + h(sc.q) : sc.src ? sc.src : "";
-    return A.header("💬 Puhu'ya Sor", "#5B3FD9", "") + '<div class="modes"><button data-act="talkChat">💬 Yazışarak</button><button class="on" aria-current="page">🎬 Görüntülü</button></div>' +
+    return A.header("🎬 Puhu Anlatıyor", COLOR, "") +
       '<main class="talk ' + (T.g || "wave") + (T.paused ? " paused" : "") + '">' +
       '<div class="stage">' + talkOwl() + '<div class="sinfo">' + (bubble ? '<div class="sbub">' + bubble + "</div>" : "") + '<div class="tstate"></div></div></div>' +
       '<div class="board" id="board">' + (T.flat.length > 2 ? '<div class="bprog"><i style="width:' + pct + '%"></i></div>' : "") +
@@ -387,7 +387,6 @@
   A.onLeave.talk = function () { if (T) { T.paused = true; T.wait = false; T.thinking = null; } clearTimeout(timer); };
   A.register({ talk: vTalk }, {
     talk: function () { T = null; A.go({ name: "talk" }); setTimeout(play, 450); },
-    talkTab: function () { T = null; A.go({ name: "talk" }, true); setTimeout(play, 450); },
     talkTopic: function (d) { topicSession(d.s, d.t, d.i); },
     talkDoc: function (d) { var S = A.subj(d.s), Tp = A.topic(d.s, d.t); start([lessonScene(S, Tp, Tp.lesson[+d.i], true), askScene(endText(true))], { s: d.s, t: d.t }); T.sec = +d.i; },
     talkTips: function (d) { examTips({ s: d.s, t: d.t }); },

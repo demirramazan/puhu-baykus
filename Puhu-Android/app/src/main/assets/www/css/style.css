@@ -779,7 +779,3 @@ html.pz-lock,html.pz-lock body{overflow:hidden}
 .bans b,.bwhy b{color:#FFD166}
 .board .bans,.board .bwhy{display:flow-root}
 .bans.now,.bwhy.now{opacity:1}
-.modes{max-width:640px;margin:10px auto 0;padding:0 12px;display:flex;gap:6px}
-.modes button{flex:1;padding:9px 6px;border-radius:14px;background:#EEE9FF;color:#5B3FD9;font-weight:900;font-size:.95rem}
-.modes button.on{background:#5B3FD9;color:#fff;box-shadow:0 4px 12px rgba(91,63,217,.3)}
-.modes+.talk{padding-top:4px}
