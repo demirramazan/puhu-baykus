@@ -19,6 +19,7 @@ android {
         // Play Store'a her yeni yüklemede versionCode bir artırılmalıdır.
         versionCode 6
         versionName '1.4.1'
+        manifestPlaceholders = [appLabel: 'Puhu']
     }
 
     signingConfigs {
@@ -33,6 +34,13 @@ android {
     }
 
     buildTypes {
+        // Android Studio'dan çalıştırılan deneme sürümü ayrı bir uygulama ("Puhu Dev") olarak kurulur:
+        // Play'den kurulu Puhu'nun yerine geçmez, onun verilerini silmez.
+        debug {
+            applicationIdSuffix '.dev'
+            versionNameSuffix '-dev'
+            manifestPlaceholders = [appLabel: 'Puhu Dev']
+        }
         release {
             minifyEnabled false
             debuggable false
