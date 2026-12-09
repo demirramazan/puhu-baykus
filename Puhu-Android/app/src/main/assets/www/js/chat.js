@@ -492,14 +492,14 @@
       "<h2>Merhaba" + (nm ? " " + h(nm) : "") + "! 👋</h2>" +
       "<p>Ben <b>Puhu</b>. Derslerle ilgili ne merak ediyorsan sor; konu anlatımlarından cevap bulurum, işlemleri adım adım çözerim, sana soru da sorarım!</p>" +
       '<span class="chat-safe">🔒 İnternete bağlanmaz · cevaplar uygulamanın içinden</span></div>' +
-      '<button class="talk-cta" data-act="talk">' + A.owl(46) + '<span><b>🎬 Görüntülü sor</b><small>Puhu tahtada konuşarak anlatsın, sonra sohbet edelim</small></span><i>▶</i></button>';
+      '<button class="talk-cta" data-act="talkTab">' + A.owl(46) + '<span><b>🎬 Görüntülü sor</b><small>Puhu tahtada konuşarak anlatsın, sonra sohbet edelim</small></span><i>▶</i></button>';
     var grid = '<div class="sug-h">Şunları sorabilirsin</div><div class="sug-grid">' + picks.map(function (s) {
       return '<button data-act="chatAsk" data-q="' + h(s) + '"><span>' + sugIcon(s) + "</span>" + h(s) + "</button>";
     }).join("") + "</div>";
     var row = empty ? "" : '<div class="sug-row">' + picks.map(function (s) { return '<button data-act="chatAsk" data-q="' + h(s) + '">' + sugIcon(s) + " " + h(s) + "</button>"; }).join("") + "</div>";
     return A.header("💬 Puhu'ya Sor", COLOR, LOG.length ? '<button class="icon-btn emo" data-act="chatClear" aria-label="Sohbeti temizle">🧹</button>' : "") +
-      '<main class="wrap chat2"><div class="chat" id="chat">' + (empty ? welcome + grid : LOG.map(msgHtml).join("")) + "</div></main>" +
-      '<div class="chat-bar">' + row + "<div>" + '<button class="vid" data-act="talk" aria-label="Görüntülü sor: Puhu tahtada anlatsın">🎬</button>' + (canMic() ? '<button class="mic' + (LISTENING ? " on" : "") + '" data-act="chatMic" aria-label="Sesli sor">🎤</button>' : "") +
+      '<div class="modes"><button class="on" aria-current="page">💬 Yazışarak</button><button data-act="talkTab">🎬 Görüntülü</button></div>' + '<main class="wrap chat2"><div class="chat" id="chat">' + (empty ? welcome + grid : LOG.map(msgHtml).join("")) + "</div></main>" +
+      '<div class="chat-bar">' + row + "<div>" + '<button class="vid" data-act="talkTab" aria-label="Görüntülü sor: Puhu tahtada anlatsın">🎬</button>' + (canMic() ? '<button class="mic' + (LISTENING ? " on" : "") + '" data-act="chatMic" aria-label="Sesli sor">🎤</button>' : "") +
       '<input id="chatIn" maxlength="200" placeholder="' + (canMic() ? "Yaz ya da 🎤 ile sor…" : "Sorunu yaz… (ör. fosil nedir?)") + '" autocomplete="off" enterkeyhint="send"><button class="send" data-act="chatSend" aria-label="Gönder">➤</button></div></div>';
   }
   function toBottom() { setTimeout(function () { window.scrollTo(0, document.body.scrollHeight); }, 30); }

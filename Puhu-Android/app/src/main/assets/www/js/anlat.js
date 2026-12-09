@@ -30,8 +30,8 @@
   function lessonScene(S, Tp, L, first) {
     var segs = [{ k: "title", raw: noEmoji(L.h), say: (first ? (nm() ? nm() + ", " : "") + "hadi birlikte öğrenelim! " : "") + plain(noEmoji(L.h)) + "." }];
     sentences(L.x).forEach(function (x) { segs.push({ k: "line", raw: x }); });
-    if (L.ex) segs.push({ k: "ex", raw: L.ex, say: "Bir örnek verelim. " + L.ex });
-    if (L.tip) segs.push({ k: "tip", raw: L.tip, say: "Küçük bir ipucu: " + L.tip });
+    if (L.ex) segs.push({ k: "ex", raw: L.ex, say: A.rnd(["Bir örnek verelim.", "Mesela şöyle:", "Gel, bir örnekle bakalım."]) + " " + L.ex });
+    if (L.tip) segs.push({ k: "tip", raw: L.tip, say: A.rnd(["Küçük bir ipucu:", "Sana bir sır vereyim:", "Bunu sakın unutma:"]) + " " + L.tip });
     return { emoji: emojiOf(L.h), src: S.emoji + " " + h(S.name) + " › " + h(Tp.name), segs: segs };
   }
   // Puhu'ya Sor cevabının HTML'inden sahne çıkarır (başlık, cümleler, örnek, ipucu, işlem adımları)
@@ -86,20 +86,86 @@
     return lesson ? "Bu konu bu kadar! Nasıldı" + (nm() ? " " + nm() : "") + ", anladın mı?" : A.rnd(["Nasıl, anlaşıldı mı" + n + "?", "Anlatabildim mi" + n + "?", "Nasıl, anladın mı" + n + "?"]);
   }
   // Sohbetteki hazır cevaplar ve Puhu'nun karşılıkları
+  function hasVideo(top) { return !!(top && ((window.TOPIC_VIDEOS || {})[top.t] || []).length); }
   function replies(top) {
     var r = [{ l: "😊 Anladım!", act: "talkReply", d: { r: "ok" } }];
-    if (T && T.flat.length > 1) r.push({ l: "🤔 Tam anlamadım", act: "talkReply", d: { r: "no" } });
+    if (T && (T.flat.length > 1 || top)) r.push({ l: "🤔 Tam anlamadım", act: "talkReply", d: { r: "no" } });
+    if (top) r.push({ l: "📝 Sınavda nasıl çözerim?", act: "talkTips", d: top });
+    if (hasVideo(top)) r.push({ l: "🎬 Konu videosu", act: "topicVideo", d: top });
     r.push({ l: "💜 Teşekkürler", act: "talkReply", d: { r: "thx" } });
-    if (top) r.push({ l: "📖 Konuyu aç", act: "topic", d: top });
     return r;
+  }
+  // Ders ders sınav taktikleri (4. sınıf diliyle)
+  var SUBJ_TIPS = {
+    tr: ["Önce soruyu oku, sonra metni oku. Böylece metinde neyi arayacağını bilirsin.", "Önemli kelimelerin altını çiz.", "Soruda değildir ya da yanlıştır kelimesi varsa dikkat et, ters soruyor!"],
+    mat: ["Soruyu iki kez oku ve verilen sayıları kâğıda yaz.", "Ne istendiğini bul: toplam mı, fark mı, kalan mı?", "İşlem bitince sonucu kontrol et. Mantıklı bir sayı mı diye düşün."],
+    fen: ["Konudaki anahtar kelimeleri hatırla, şıklarda onları ara.", "Deney sorularında neyin değiştiğine, neyin aynı kaldığına bak.", "Resim ya da tablo varsa önce onu dikkatle incele."],
+    sos: ["Tarih sorularında olayların sırasını düşün: önce ne oldu, sonra ne oldu?", "Haritalı sorularda yönlere ve işaretlere bak.", "Konuyla ilgisi olmayan şıkları önce ele."],
+    ing: ["Bildiğin kelimeleri bul, cümlenin anlamını onlardan tahmin et.", "Resimli sorularda resimdeki hareketlere ve eşyalara bak.", "Soru kelimelerini hatırla: What ne, Where nerede, When ne zaman."],
+    din: ["Kavramın anlamını hatırla, şıklarda aynı anlamı ara.", "Soru kökündeki anahtar kelimeye odaklan.", "Emin olmadığın şıkları tek tek ele."],
+    man: ["Örüntülerde sayıların ya da şekillerin nasıl değiştiğine bak.", "Her adımı küçük küçük yaz, aklında tutmaya çalışma.", "Bulduğun cevabı soruya yerleştirip kontrol et."]
+  };
+  var ALL_TIPS = ["Şıklara bakmadan önce cevabı kafanda düşün.", "Emin olmadığın şıkları ele, kalanlardan seç.", "Takıldığın soruyu sonraya bırak, zamanını iyi kullan."];
+  // Konunun sorularından çözümlü örnek seçer (önce kolaylar, okuma parçası olmayanlar)
+  function examples(Tp, n, hard) {
+    var qs = (Tp.qs || []).filter(function (q) { return !q.p && q.e && plain(q.q).length < 180; });
+    var pick = qs.filter(function (q) { return hard ? (q.d || 2) >= 2 : (q.d || 2) <= 2; });
+    return A.shuffle((pick.length >= n ? pick : qs).slice()).slice(0, n);
+  }
+  function exampleSegs(q, k) {
+    return [
+      { k: "line", raw: "❓ " + q.q, say: (k ? A.rnd(["Bir örnek daha.", "Şimdi şuna bakalım."]) : "İlk örneğimiz.") + " " + q.q },
+      { k: "ans", raw: q.o[0], say: A.rnd(["Cevap:", "Doğru cevap:"]) + " " + q.o[0] + "." },
+      { k: "why", raw: q.e, say: "Çünkü " + q.e }
+    ];
+  }
+  // "Tam anlamadım": konuyu daha kısa cümlelerle ve bol çözümlü örnekle yeniden anlatır
+  function simpler(top) {
+    var S = A.subj(top.s), Tp = A.topic(top.s, top.t), src = S.emoji + " " + h(S.name) + " › " + h(Tp.name);
+    var secs = T && T.sec != null ? [Tp.lesson[T.sec]] : Tp.lesson.slice(0, 5), one = secs.length === 1;
+    var a = [{ k: "title", raw: "Daha kolay anlatayım", say: "Şimdi daha kolay anlatacağım. Dikkatle dinle." }];
+    secs.forEach(function (L) {
+      var ss = sentences(L.x).slice(0, one ? 3 : 1);
+      ss.forEach(function (x, j) { a.push({ k: "line", raw: (j ? "" : "<b>" + noEmoji(L.h) + ":</b> ") + x, say: (j ? "" : plain(noEmoji(L.h)) + ". ") + x }); });
+      if (L.ex) a.push({ k: "ex", raw: L.ex, say: A.rnd(["Mesela:", "Örneğin:", "Şöyle düşün:"]) + " " + L.ex });
+    });
+    var scenes = [{ emoji: "🧩", src: src, segs: a }];
+    var ex = examples(Tp, 3), b = [{ k: "title", raw: "Örneklerle çözelim", say: "Şimdi birlikte örnek sorular çözelim. Önce soruyu okuyalım, sonra cevabı bulalım." }];
+    ex.forEach(function (q, k) { b = b.concat(exampleSegs(q, k)); });
+    if (ex.length) scenes.push({ emoji: "✏️", src: src, segs: b });
+    var end = askScene("Şimdi daha iyi anlaşıldı mı" + (nm() ? " " + nm() : "") + "?" + (hasVideo(top) ? " İstersen bu konunun videosunu da izleyebilirsin." : ""));
+    scenes.push(end);
+    start(scenes, top);
+  }
+  // "Sınavda nasıl çözerim?": konunun ipuçları, dersin taktikleri ve çözümlü bir sınav sorusu
+  function examTips(top) {
+    var S = A.subj(top.s), Tp = A.topic(top.s, top.t), src = S.emoji + " " + h(S.name) + " › " + h(Tp.name);
+    var a = [{ k: "title", raw: "Sınavda bu konu çıkınca", say: "Sana sınavda işine yarayacak ipuçları vereyim." }];
+    Tp.lesson.filter(function (L) { return L.tip; }).slice(0, 3).forEach(function (L, k) { a.push({ k: "tip", raw: L.tip, say: (k ? "Bir de şu: " : "Şunu unutma: ") + L.tip }); });
+    A.shuffle((SUBJ_TIPS[top.s] || []).slice()).slice(0, 2).concat([A.rnd(ALL_TIPS)]).forEach(function (t) { a.push({ k: "line", raw: "✅ " + t, say: t }); });
+    var scenes = [{ emoji: "📝", src: src, segs: a }];
+    var q = examples(Tp, 1, true)[0];
+    if (q) scenes.push({ emoji: "🎯", src: src, segs: [{ k: "title", raw: "Bir sınav sorusu çözelim", say: "Şimdi bir sınav sorusunu adım adım birlikte çözelim." },
+      { k: "line", raw: "❓ " + q.q, say: q.q },
+      { k: "step", raw: "1️⃣ Soruda ne istendiğini bul.", say: "Birinci adım: soruda ne istendiğini bul." },
+      { k: "step", raw: "2️⃣ Bildiklerini hatırla, yanlış şıkları ele.", say: "İkinci adım: bildiklerini hatırla ve yanlış şıkları ele." },
+      { k: "ans", raw: q.o[0], say: "Üçüncü adım: cevabı seç. Doğru cevap " + q.o[0] + "." },
+      { k: "why", raw: q.e, say: "Çünkü " + q.e }] });
+    scenes.push(askScene("Başka sorun var mı" + (nm() ? " " + nm() : "") + "? İstersen seni bir soruyla deneyeyim."));
+    start(scenes, top);
   }
   function puhuReply(code) {
     var n = nm() ? ", " + nm() : "", top = T.topic;
     switch (code) {
-      case "ok": return top
-        ? { me: "😊 Anladım!", t: A.rnd(["Harika" + n + "! 🎉 Seni küçük bir soruyla deneyeyim mi?", "Süpersin! 🌟 O zaman bir soru sorayım mı?"]), opts: [{ l: "✅ Evet, sor!", act: "talkQuiz", d: top }, { l: "🙋 Başka şey soracağım", act: "talkReply", d: { r: "other" } }] }
-        : { me: "😊 Anladım!", t: A.rnd(["Süper! 🎉 Başka ne merak ediyorsun?", "Çok güzel! 🌟 Sıradaki sorun ne?"]), opts: [{ l: "🎲 Bana soru sor", act: "talkQuiz", d: {} }] };
-      case "no": return { me: "🤔 Tam anlamadım", t: "Hiç sorun değil! 🐢 Bu sefer daha yavaş anlatayım, dikkatle dinle.", then: "slow" };
+      case "ok": return {
+        me: "😊 Anladım!", t: A.rnd(["Harika" + n + "! 🎉 Başka sorun var mı? İstersen başka bir şey sorabilirsin.", "Süpersin! 🌟 Aklına takılan başka bir şey var mı?", "Aferin" + n + "! 🎉 Başka ne merak ediyorsun?"]),
+        opts: [{ l: "🙋 Başka sorum var", act: "talkReply", d: { r: "other" } }].concat(top
+          ? [{ l: "✅ Beni bir soruyla dene", act: "talkQuiz", d: top }, { l: "📝 Sınavda nasıl çözerim?", act: "talkTips", d: top }]
+          : [{ l: "🎲 Bana soru sor", act: "talkQuiz", d: {} }])
+      };
+      case "no": return top
+        ? { me: "🤔 Tam anlamadım", t: "Hiç sorun değil" + n + "! Bu sefer daha kolay anlatıp bol bol örnek vereceğim.", then: "simple" }
+        : { me: "🤔 Tam anlamadım", t: "Hiç sorun değil! 🐢 Bu sefer daha yavaş anlatayım, dikkatle dinle.", then: "slow" };
       case "thx": return { me: "💜 Teşekkürler Puhu!", t: A.rnd(["Rica ederim! Seninle öğrenmek çok eğlenceli 🦉", "Ne demek! Ne zaman istersen buradayım 💜"]) + " Başka bir şey sormak ister misin?" };
       default: return { me: "🙋 Başka bir şey soracağım", t: "Tabii! Dinliyorum 👂 Mikrofona dokun ya da aşağıya yaz.", then: "focus" };
     }
@@ -232,6 +298,8 @@
       case "title": return '<h3 class="bt' + cls + '"' + d + ">" + fmt(s.raw) + "</h3>";
       case "ex": return '<div class="bex' + cls + '"' + d + "><b>Örnek</b> " + fmt(s.raw) + pie(s.raw) + "</div>";
       case "tip": return '<div class="btip' + cls + '"' + d + ">💡 " + fmt(s.raw) + "</div>";
+      case "ans": return '<div class="bans' + cls + '"' + d + "><b>✅ Cevap:</b> " + fmt(s.raw) + "</div>";
+      case "why": return '<div class="bwhy' + cls + '"' + d + "><b>🔎 Neden?</b> " + fmt(s.raw) + "</div>";
       case "calc": return '<div class="bcalc' + cls + '"' + d + ">" + fmt(s.raw) + "</div>";
       case "quiz": return quizHtml(s);
       case "ask": return askHtml(s);
@@ -289,7 +357,7 @@
     var lines = T.thinking ? '<p class="bl think">🤔 Düşünüyorum…</p>' : sc.segs.slice(0, p.j + 1).map(function (x, k) { return segHtml(x, k === p.j); }).join("");
     var pct = Math.round((T.i + 1) / T.flat.length * 100);
     var bubble = T.thinking ? "🙋 " + h(T.thinking) : sc.q ? "🙋 " + h(sc.q) : sc.src ? sc.src : "";
-    return A.header("🎬 Puhu Anlatıyor", COLOR, '<button class="icon-btn emo" data-act="talkChat" aria-label="Yazışmaya geç">💬</button>') +
+    return A.header("💬 Puhu'ya Sor", "#5B3FD9", "") + '<div class="modes"><button data-act="talkChat">💬 Yazışarak</button><button class="on" aria-current="page">🎬 Görüntülü</button></div>' +
       '<main class="talk ' + (T.g || "wave") + (T.paused ? " paused" : "") + '">' +
       '<div class="stage">' + talkOwl() + '<div class="sinfo">' + (bubble ? '<div class="sbub">' + bubble + "</div>" : "") + '<div class="tstate"></div></div></div>' +
       '<div class="board" id="board">' + (T.flat.length > 2 ? '<div class="bprog"><i style="width:' + pct + '%"></i></div>' : "") +
@@ -319,8 +387,10 @@
   A.onLeave.talk = function () { if (T) { T.paused = true; T.wait = false; T.thinking = null; } clearTimeout(timer); };
   A.register({ talk: vTalk }, {
     talk: function () { T = null; A.go({ name: "talk" }); setTimeout(play, 450); },
+    talkTab: function () { T = null; A.go({ name: "talk" }, true); setTimeout(play, 450); },
     talkTopic: function (d) { topicSession(d.s, d.t, d.i); },
-    talkDoc: function (d) { var S = A.subj(d.s), Tp = A.topic(d.s, d.t); start([lessonScene(S, Tp, Tp.lesson[+d.i], true), askScene(endText(true))], { s: d.s, t: d.t }); },
+    talkDoc: function (d) { var S = A.subj(d.s), Tp = A.topic(d.s, d.t); start([lessonScene(S, Tp, Tp.lesson[+d.i], true), askScene(endText(true))], { s: d.s, t: d.t }); T.sec = +d.i; },
+    talkTips: function (d) { examTips({ s: d.s, t: d.t }); },
     talkQuiz: function (d) { var S = d.s ? A.subj(d.s) : null, Tp = d.t ? A.topic(d.s, d.t) : null, z = quizScene(S, Tp); if (z) start([z, quizAgain(d.s ? { s: d.s, t: d.t } : {})], d.s ? { s: d.s, t: d.t } : null); },
     talkReply: function (d) {
       var s = seg(); if (!s || !s.conv) return;
@@ -328,7 +398,8 @@
       T.g = R.then === "slow" ? "g3" : "wave"; A.stopSpeak(); A.render(); scrollBoard();
       var el = document.querySelector(".talk"); if (el && d.r !== "no") { el.classList.add("happy"); setTimeout(function () { el.classList.remove("happy"); }, 1600); }
       say(R.t, function () {
-        if (R.then === "slow") { var st = A.st(); if ((st.rate || 0.95) >= 0.85) toggleSlow(); replay(); }
+        if (R.then === "simple") simpler(T.topic);
+        else if (R.then === "slow") { var st = A.st(); if ((st.rate || 0.95) >= 0.85) toggleSlow(); replay(); }
         else if (R.then === "focus") { var i = document.getElementById("talkIn"); if (i) i.focus(); }
       }, 300);
     },

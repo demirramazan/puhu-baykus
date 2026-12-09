@@ -774,3 +774,12 @@ html.pz-lock,html.pz-lock body{overflow:hidden}
 .talk-bar button.big svg{margin-left:0}
 .talk-bar button[aria-label="Devam et"] svg{transform:translateX(1.5px)}
 .chat-bar button{display:grid;place-items:center;padding:0;line-height:1}
+.bans{margin:2px 0 8px;padding:7px 12px;border-radius:12px;background:rgba(34,168,97,.28);opacity:.85}
+.bwhy{margin:0 0 16px;padding:7px 12px;border-radius:12px;background:rgba(255,255,255,.1);opacity:.8;font-size:.98rem}
+.bans b,.bwhy b{color:#FFD166}
+.board .bans,.board .bwhy{display:flow-root}
+.bans.now,.bwhy.now{opacity:1}
+.modes{max-width:640px;margin:10px auto 0;padding:0 12px;display:flex;gap:6px}
+.modes button{flex:1;padding:9px 6px;border-radius:14px;background:#EEE9FF;color:#5B3FD9;font-weight:900;font-size:.95rem}
+.modes button.on{background:#5B3FD9;color:#fff;box-shadow:0 4px 12px rgba(91,63,217,.3)}
+.modes+.talk{padding-top:4px}
