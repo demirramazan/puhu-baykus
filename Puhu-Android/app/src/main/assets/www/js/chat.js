@@ -473,6 +473,7 @@
     var acts = (m.acts || []).slice();
     if (m.reveal && !m.shown) acts.unshift({ l: "👀 Cevabı göster", act: "chatReveal", d: {} });
     if (m.say) acts.push({ l: "🔊 Dinle", act: "chatSpeak", d: {} });
+    if (!m.quiz && m.html && A.talk) acts.push({ l: "🎬 Puhu anlatsın", act: "chatTalk", d: {} });
     return '<div class="bot-row">' + A.owl(38) + '<div class="msg bot">' + body + actsHtml(acts, i) + actsHtml(m.more, i) + "</div></div>";
   }
   // Öneri kartlarında gösterilecek simge (sorunun türüne göre)
@@ -490,14 +491,15 @@
     var welcome = '<div class="chat-hero">' + A.owl(84, "bounce") +
       "<h2>Merhaba" + (nm ? " " + h(nm) : "") + "! 👋</h2>" +
       "<p>Ben <b>Puhu</b>. Derslerle ilgili ne merak ediyorsan sor; konu anlatımlarından cevap bulurum, işlemleri adım adım çözerim, sana soru da sorarım!</p>" +
-      '<span class="chat-safe">🔒 İnternete bağlanmaz · cevaplar uygulamanın içinden</span></div>';
+      '<span class="chat-safe">🔒 İnternete bağlanmaz · cevaplar uygulamanın içinden</span></div>' +
+      '<button class="talk-cta" data-act="talk">' + A.owl(46) + '<span><b>🎬 Görüntülü sor</b><small>Puhu tahtada konuşarak anlatsın, sonra sohbet edelim</small></span><i>▶</i></button>';
     var grid = '<div class="sug-h">Şunları sorabilirsin</div><div class="sug-grid">' + picks.map(function (s) {
       return '<button data-act="chatAsk" data-q="' + h(s) + '"><span>' + sugIcon(s) + "</span>" + h(s) + "</button>";
     }).join("") + "</div>";
     var row = empty ? "" : '<div class="sug-row">' + picks.map(function (s) { return '<button data-act="chatAsk" data-q="' + h(s) + '">' + sugIcon(s) + " " + h(s) + "</button>"; }).join("") + "</div>";
-    return A.header("💬 Puhu'ya Sor", COLOR, LOG.length ? '<button class="icon-btn" data-act="chatClear" aria-label="Sohbeti temizle">🧹</button>' : "") +
+    return A.header("💬 Puhu'ya Sor", COLOR, LOG.length ? '<button class="icon-btn emo" data-act="chatClear" aria-label="Sohbeti temizle">🧹</button>' : "") +
       '<main class="wrap chat2"><div class="chat" id="chat">' + (empty ? welcome + grid : LOG.map(msgHtml).join("")) + "</div></main>" +
-      '<div class="chat-bar">' + row + "<div>" + (canMic() ? '<button class="mic' + (LISTENING ? " on" : "") + '" data-act="chatMic" aria-label="Sesli sor">🎤</button>' : "") +
+      '<div class="chat-bar">' + row + "<div>" + '<button class="vid" data-act="talk" aria-label="Görüntülü sor: Puhu tahtada anlatsın">🎬</button>' + (canMic() ? '<button class="mic' + (LISTENING ? " on" : "") + '" data-act="chatMic" aria-label="Sesli sor">🎤</button>' : "") +
       '<input id="chatIn" maxlength="200" placeholder="' + (canMic() ? "Yaz ya da 🎤 ile sor…" : "Sorunu yaz… (ör. fosil nedir?)") + '" autocomplete="off" enterkeyhint="send"><button class="send" data-act="chatSend" aria-label="Gönder">➤</button></div></div>';
   }
   function toBottom() { setTimeout(function () { window.scrollTo(0, document.body.scrollHeight); }, 30); }
@@ -507,9 +509,9 @@
     try { if (window.Android && Android.canListen) return !!Android.canListen(); } catch (e) { }
     return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
   }
-  function micState(on) { LISTENING = on; var b = document.querySelector(".chat-bar .mic"); if (b) b.classList.toggle("on", on); }
+  function micState(on) { LISTENING = on; [].forEach.call(document.querySelectorAll(".chat-bar .mic, .talk-bar .mic"), function (b) { b.classList.toggle("on", on); }); }
   window.onSpeechState = function (s) { micState(s === "listening"); };
-  window.onSpeech = function (t) { micState(false); if (A.cur().name !== "chat") A.go({ name: "chat" }); ask(t, false, true); };
+  window.onSpeech = function (t) { micState(false); if (A.talk && A.talk.active()) { A.talk.ask(t); return; } if (A.cur().name !== "chat") A.go({ name: "chat" }); ask(t, false, true); };
   window.onSpeechError = function (c) { micState(false); if (c === "izin") A.toast("🎤 Mikrofon izni gerekiyor"); else if (c === "yok") A.toast("Bu cihazda sesli soru desteklenmiyor 😕"); };
   function startMic() {
     A.stopSpeak();
@@ -549,6 +551,7 @@
       var p = +d.p, u = b.units.filter(function (x) { return p >= x.start && p <= x.end; })[0], end = u ? u.end : b.pages;
       A.go({ name: "pdfView", vid: b.id, url: b.url, range: [p, Math.min(end, p + 1)], title: "MEB " + b.t.split(" (")[0] + " · s. " + p });
     },
+    chatTalk: function (d) { var m = LOG[+d.m], q = null; for (var k = +d.m - 1; k >= 0; k--) if (LOG[k].me) { q = LOG[k].me.replace(/^🎤 /, ""); break; } if (m && m.html && A.talk) A.talk.fromHtml(m.html, q); },
     chatSpeak: function (d) { var m = LOG[+d.m]; if (m && m.say) A.speak(m.say); },
     chatReveal: function (d) { var m = LOG[+d.m]; if (m) { m.shown = true; A.render(); } },
     chatDoc: function (d) { push(lessonMsg(lessonDoc(d.s, d.t, d.i))); A.render(); toBottom(); },
@@ -564,5 +567,5 @@
     if (ev.key === "Enter" && ev.target && ev.target.id === "chatIn") { ev.preventDefault(); var v = ev.target.value; ev.target.value = ""; ask(v, true); }
   });
   addSets();
-  A.chatAnswer = answer; // test için
+  A.chatAnswer = answer; A.chatMic = startMic; A.chatCanMic = canMic; A.chatSugg = SUGG; // Puhu Anlatıyor ekranı da kullanır
 })();

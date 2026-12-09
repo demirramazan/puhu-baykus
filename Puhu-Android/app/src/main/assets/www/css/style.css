@@ -642,3 +642,135 @@ html.pz-lock,html.pz-lock body{overflow:hidden}
 .part .tt small{color:var(--muted);font-size:.78rem}
 .part .go{font-size:1.1rem;flex:none}
 .part .score{flex:none;background:var(--okbg);color:var(--ok);font-weight:900;border-radius:10px;padding:3px 8px;font-size:.85rem}
+
+/* ---------- Puhu Anlatıyor (tahtada konuşarak anlatım) ---------- */
+.hbtns{display:flex;gap:6px}
+.talk-cta{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 14px;padding:12px 14px;border-radius:var(--r);color:#fff;background:linear-gradient(135deg,#2E7D5B,#3FA37A);box-shadow:0 8px 20px rgba(46,125,91,.3)}
+.talk-cta span{flex:1;display:flex;flex-direction:column}.talk-cta b{font-size:1.08rem}.talk-cta small{opacity:.9}
+.talk-cta i{font-style:normal;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:1rem}
+.talk-cta .owl{flex:none;background:#fff;border-radius:50%;padding:3px}
+.lhead .spk+.spk{margin-left:4px}
+.talk{max-width:640px;margin:0 auto;padding:8px 12px 100px;display:flex;flex-direction:column}
+.talk .stage{display:flex;align-items:flex-end;gap:8px;margin-bottom:-14px;position:relative;z-index:2;padding-left:4px}
+.towl{flex:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.18));transform-origin:50% 90%}
+.sinfo{flex:1;min-width:0;padding-bottom:20px}
+.sbub{display:inline-block;max-width:100%;background:#fff;border-radius:16px 16px 16px 4px;padding:7px 12px;font-weight:800;font-size:.9rem;box-shadow:0 4px 12px rgba(40,30,90,.12);overflow:hidden;text-overflow:ellipsis}
+.tstate{font-size:.8rem;font-weight:800;color:var(--muted);margin-top:4px;min-height:1.1em}
+.board{position:relative;background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.07),transparent 40%),radial-gradient(circle at 80% 85%,rgba(255,255,255,.05),transparent 45%),#24493D;
+  color:#F4F1E8;border:10px solid #9A6A3C;border-radius:20px;box-shadow:inset 0 0 30px rgba(0,0,0,.35),0 10px 24px rgba(0,0,0,.2);
+  padding:24px 16px 18px;min-height:48vh;max-height:calc(100vh - 300px - var(--sat) - var(--sab));overflow-y:auto;
+  font-family:"Segoe Print","Comic Sans MS","Chalkboard SE","Nunito",sans-serif;font-size:1.08rem;line-height:1.5;-webkit-overflow-scrolling:touch}
+.board b,.board strong{color:#FFD166}
+.board .frac .n{border-bottom-color:#F4F1E8}
+.bprog{position:absolute;left:14px;right:14px;top:8px;height:4px;border-radius:4px;background:rgba(255,255,255,.15)}
+.bprog i{display:block;height:100%;border-radius:4px;background:#FFD166;transition:width .4s}
+.bemoji{position:absolute;right:10px;top:16px;font-size:2.4rem;opacity:.9;animation:bfloat 3s ease-in-out infinite}
+.bt{margin:4px 50px 10px 0;font-size:1.3rem;color:#FFD166;border-bottom:2px dashed rgba(244,241,232,.35);padding-bottom:6px}
+.bl{margin:0 0 10px;opacity:.72;transition:opacity .3s}
+.bl.st{padding-left:12px;border-left:3px solid rgba(255,209,102,.6)}
+.bl.now,.bex.now,.btip.now,.bcalc.now,.bt.now{opacity:1}
+.now{animation:chalk var(--d,1s) steps(28,end) both}
+.bpie{float:right;margin:0 0 4px 8px}
+.bex{margin:4px 0 12px;padding:10px 12px;border:2px dashed rgba(255,209,102,.7);border-radius:12px;opacity:.8}
+.bex>b:first-child{display:inline-block;margin-right:6px;background:#FFD166;color:#24493D;border-radius:8px;padding:0 6px;font-size:.85rem}
+.btip{margin:4px 0 12px;padding:9px 12px;background:rgba(255,255,255,.1);border-radius:12px;opacity:.8}
+.bcalc{font-size:1.7rem;font-weight:900;text-align:center;margin:6px 0 12px;color:#FFD166}
+.bl.think{opacity:1;animation:pulse 1.2s infinite}
+.bquiz .bpas{background:rgba(255,255,255,.08);border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:.95rem}
+.bq{font-weight:800;margin:0 0 10px}
+.bopts{display:grid;gap:8px}
+.bopt{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:2px solid rgba(244,241,232,.45);background:rgba(255,255,255,.06);color:#F4F1E8;font:inherit;font-size:1rem}
+.bopt b{color:#FFD166;margin-right:4px}
+.bopt.ok{background:#22A861;border-color:#22A861}.bopt.bad{background:#E5384F;border-color:#E5384F}.bopt.dim{opacity:.45}
+.bfb{margin-top:10px;padding:10px 12px;border-radius:12px;font-weight:800}.bfb.ok{background:rgba(34,168,97,.25)}.bfb.bad{background:rgba(229,56,79,.22)}
+.bfb small{font-weight:600}
+.bask .bl{opacity:1;font-size:1.12rem}
+.bsub{font-size:.85rem;opacity:.75;margin:12px 0 6px}
+.bchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.bchips button{padding:8px 12px;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid rgba(244,241,232,.35);color:#F4F1E8;font-weight:800;font-size:.92rem}
+.talk-bar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:12px 12px calc(var(--sab) + 10px);background:linear-gradient(rgba(245,242,255,0),var(--bg) 35%)}
+.talk-bar>div{max-width:616px;margin:0 auto;display:flex;gap:8px;align-items:center;justify-content:center;background:#fff;border-radius:99px;padding:6px;box-shadow:0 6px 20px rgba(40,30,90,.15)}
+.talk-bar button{width:48px;height:48px;border-radius:50%;background:#EAF6F0;color:#2E7D5B;font-size:1.25rem;flex:none}
+.talk-bar button.big{width:60px;height:60px;background:#2E7D5B;color:#fff;font-size:1.5rem}
+.talk-bar button.on{background:#2E7D5B;color:#fff}
+.talk-bar button:disabled{opacity:.35}
+.talk-bar.ask>div{justify-content:flex-start;padding-left:6px}
+.talk-bar input{flex:1;border:0;outline:0;font-size:1rem;background:transparent;min-width:0;height:44px}
+.talk-bar .send{background:#2E7D5B;color:#fff}
+.talk-bar .mic.on{background:#EF476F;color:#fff;animation:pulse 1s infinite}
+/* baykuşun hareketleri */
+.towl-wrap{position:relative;flex:none}
+.towl{display:block;filter:drop-shadow(0 6px 8px rgba(0,0,0,.18));overflow:visible}
+.towl g{transform-box:fill-box}
+.towl .t-all{transform-origin:50% 100%;animation:breathe 3.2s ease-in-out infinite}
+.towl .t-head{transform-origin:50% 80%;transition:transform .35s}
+.towl .tw-l{transform-origin:100% 100%;transition:transform .3s}.towl .tw-r{transform-origin:0 100%;transition:transform .3s}
+.towl .bk-l{transform-box:fill-box;transform-origin:50% 0}
+.towl .tlid{transform-origin:50% 0;transform:scaleY(0);animation:blink 4.5s infinite}
+.towl .tpup{transition:transform .3s;animation:look 7s ease-in-out infinite}
+.towl .tjoy,.towl .tblush{opacity:0;transition:opacity .2s}
+.towl .tbrow{transform-origin:50% 50%;transition:transform .3s}
+.towl .ttas{transform-box:view-box;transform-origin:75px 20px;animation:tassel 2.4s ease-in-out infinite}
+.tbub{position:absolute;right:-10px;top:-2px;font-size:1.6rem;opacity:0;transform:scale(.4);transition:.3s}
+.tfx{position:absolute;left:50%;top:30%;font-size:1.3rem;opacity:0;pointer-events:none}
+/* konuşurken: gaga oynar, gözler tahtaya bakar */
+.talk.speaking .bk-l{animation:beak .19s ease-in-out infinite alternate}
+.talk.speaking .tpup{animation:none;transform:translate(1.5px,2px)}
+.talk.speaking.g1 .tw-r{animation:point 1.4s ease-in-out infinite}
+.talk.speaking.g2 .t-head{animation:tilt 2.2s ease-in-out infinite}
+.talk.speaking.g3 .t-head{animation:nod .9s ease-in-out infinite}
+.talk.speaking.g4 .tw-l{animation:openL 1.8s ease-in-out infinite}.talk.speaking.g4 .tw-r{animation:openR 1.8s ease-in-out infinite}
+.talk.speaking.g4 .tbrow{transform:translateY(-2px)}
+.talk.wave .tw-r{animation:wave .45s ease-in-out 4 alternate}
+.talk.wave .tblush{opacity:.7}
+/* düşünürken */
+.talk.think .t-head{transform:rotate(-10deg)}
+.talk.think .tpup{animation:none;transform:translate(3px,-4px)}
+.talk.think .tbrow{transform:rotate(-6deg) translateY(-1px)}
+.talk.think .tw-r{transform:rotate(-55deg)}
+.talk.think .tbub{opacity:1;transform:scale(1);animation:bfloat 1.6s ease-in-out infinite}
+/* doğru cevap: zıplar, gözleri gülümser, yıldız saçar */
+.talk.happy .t-all{animation:hop .45s ease-in-out 3}
+.talk.happy .tw-l{animation:flapL .22s 8 alternate}.talk.happy .tw-r{animation:flapR .22s 8 alternate}
+.talk.happy .tjoy,.talk.happy .tblush{opacity:1}.talk.happy .tpup,.talk.happy .tlid{opacity:0}
+.talk.happy .tfx{animation:burst 1.1s ease-out 2}.talk.happy .tfx.f2{animation-delay:.25s}
+/* yanlış cevap: başını eğer, göz kapakları yarı iner */
+.talk.sad .t-head{transform:rotate(7deg) translateY(2px)}
+.talk.sad .tlid{animation:none;transform:scaleY(.42)}
+.talk.sad .tbrow{transform:rotate(8deg)}
+.talk.sad .tw-l{transform:rotate(-18deg)}
+@keyframes chalk{from{clip-path:inset(0 100% 0 0);opacity:.4}to{clip-path:inset(0 0 0 0);opacity:1}}
+@keyframes beak{to{transform:translateY(3.5px) scaleY(1.15)}}
+@keyframes blink{0%,93%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
+@keyframes breathe{50%{transform:scale(1.025,1.015) translateY(-1px)}}
+@keyframes look{0%,40%,100%{transform:translate(0,0)}48%,58%{transform:translate(-2.5px,.5px)}66%,76%{transform:translate(2.5px,-.5px)}}
+@keyframes tassel{50%{transform:rotate(14deg)}}
+@keyframes point{0%,100%{transform:rotate(-20deg)}50%{transform:rotate(-70deg)}}
+@keyframes tilt{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes nod{0%,100%{transform:translateY(0)}50%{transform:translateY(2.5px) rotate(2deg)}}
+@keyframes openL{0%,100%{transform:rotate(0)}50%{transform:rotate(35deg)}}@keyframes openR{0%,100%{transform:rotate(0)}50%{transform:rotate(-35deg)}}
+@keyframes wave{from{transform:rotate(-30deg)}to{transform:rotate(-95deg)}}
+@keyframes burst{0%{opacity:1;transform:translate(-50%,0) scale(.5)}100%{opacity:0;transform:translate(-50%,-55px) scale(1.4) rotate(40deg)}}
+@keyframes flapL{to{transform:rotate(28deg)}}@keyframes flapR{to{transform:rotate(-28deg)}}
+@keyframes hop{50%{transform:translateY(-10px)}}
+@keyframes bfloat{50%{transform:translateY(-5px) rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){.now,.towl *,.bemoji{animation:none!important}}
+.board .bl,.board .bex{display:flow-root}
+.icon-btn.emo{font-size:1.45rem;padding:0;font-weight:400}
+.chat-btn.talk-home{background:linear-gradient(135deg,#2E7D5B,#3FA37A)}
+.chat-bar>div{padding-left:6px}
+.chat-bar button.vid{background:#E4F5EC;color:#2E7D5B;font-size:1.25rem}
+.chat-hero+.talk-cta{margin:12px 0 4px}
+.bask.conv{display:flex;flex-direction:column;gap:8px}
+.cb{max-width:86%;padding:9px 13px;border-radius:18px;font-size:1.02rem;line-height:1.4}
+.cb.last{animation:cbin .3s ease-out both}
+.cb.p{align-self:flex-start;background:rgba(255,255,255,.14);border-radius:18px 18px 18px 5px}
+.cb.me{align-self:flex-end;background:#FFD166;color:#24493D;font-weight:800;border-radius:18px 18px 5px 18px}
+.cb:not(.last){opacity:.75}
+.bask.conv .bchips{margin-top:4px}
+@keyframes cbin{from{opacity:0;transform:translateY(8px) scale(.96)}}
+.talk-bar button{display:grid;place-items:center;padding:0;line-height:1}
+.talk-bar button svg{display:block;pointer-events:none}
+.talk-bar button.big svg{margin-left:0}
+.talk-bar button[aria-label="Devam et"] svg{transform:translateX(1.5px)}
+.chat-bar button{display:grid;place-items:center;padding:0;line-height:1}

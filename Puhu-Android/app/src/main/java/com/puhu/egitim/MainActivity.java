@@ -202,7 +202,7 @@ public class MainActivity extends Activity {
             int r = status == TextToSpeech.SUCCESS ? tts.setLanguage(new Locale("tr", "TR")) : TextToSpeech.LANG_NOT_SUPPORTED;
             ttsReady = r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED;
             if (!ttsReady && engine != null) { tts.shutdown(); tts = null; initTts(null); return; }
-            if (ttsReady) { tts.setSpeechRate(speechRate); tts.setPitch(1.0f); pickVoice(prefs.getString("voice", "")); }
+            if (ttsReady) { tts.setSpeechRate(speechRate); tts.setPitch(1.0f); pickVoice(prefs.getString("voice", "")); listenTts(); }
         };
         tts = engine == null ? new TextToSpeech(this, l) : new TextToSpeech(this, l, engine);
     }
@@ -250,6 +250,18 @@ public class MainActivity extends Activity {
         return a.toString();
     }
 
+    /** Konuşmanın başladığını / bittiğini web tarafına bildirir ("Puhu Anlatıyor" ekranı buna göre ilerler). */
+    private volatile String lastUtt = "";
+    private void listenTts() {
+        if (tts == null) return;
+        tts.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener() {
+            @Override public void onStart(String id) { if ("p1".equals(id)) callJs("window.onTtsState&&onTtsState('start')"); }
+            @Override public void onDone(String id) { if (id != null && id.equals(lastUtt)) callJs("window.onTtsState&&onTtsState('done')"); }
+            @Override public void onError(String id) { callJs("window.onTtsState&&onTtsState('done')"); }
+            @Override public void onStop(String id, boolean interrupted) { if (id != null && id.equals(lastUtt)) callJs("window.onTtsState&&onTtsState('stop')"); }
+        });
+    }
+
     /** Uzun metinleri cümle sınırlarından bölerek sıraya ekler (TTS motorlarının uzunluk sınırı vardır). */
     private void speakChunks(String text) {
         if (tts == null || text == null) return;
@@ -262,12 +274,13 @@ public class MainActivity extends Activity {
         int max = Math.min(TextToSpeech.getMaxSpeechInputLength() - 100, 900);
         for (String p : parts) {
             if (buf.length() + p.length() > max && buf.length() > 0) {
-                tts.speak(buf.toString(), n++ == 0 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, null, "p" + n);
+                n++; lastUtt = "p" + n;
+                tts.speak(buf.toString(), n == 1 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, null, lastUtt);
                 buf.setLength(0);
             }
             buf.append(p).append(' ');
         }
-        if (buf.length() > 0) tts.speak(buf.toString(), n == 0 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, null, "p" + (n + 1));
+        if (buf.length() > 0) { n++; lastUtt = "p" + n; tts.speak(buf.toString(), n == 1 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, null, lastUtt); }
     }
 
     // ---------- Sesli soru (konuşmayı yazıya çevirme) ----------

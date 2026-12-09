@@ -147,6 +147,7 @@
       .replace(/\s+([.,!?;:])/g, "$1").replace(/([,;:])\s*(?=[,.!?])/g, "").replace(/([?!])\s*\./g, "$1").replace(/\.\s*\./g, ".")
       .replace(/,{2,}/g, ",").replace(/^[\s.,]+/, "").replace(/\s+/g, " ").trim();
   }
+  var spTok = 0;
   function speak(text) {
     var t = speechText(text);
     if (!t) return;
@@ -157,6 +158,11 @@
       var tv = speechSynthesis.getVoices().filter(function (x) { return /^tr/i.test(x.lang); });
       var v = tv.filter(function (x) { return x.name === st.voice; })[0] || tv.filter(function (x) { return /natural|online|google|enhanced|premium/i.test(x.name); })[0] || tv[0];
       if (v) u.voice = v;
+      // Konuşmanın bittiği "Puhu Anlatıyor" ekranına bildirilir (yalnızca en son başlatılan konuşma için)
+      var tok = ++spTok;
+      u.onstart = function () { if (tok === spTok && window.onTtsState) onTtsState("start"); };
+      u.onend = function () { if (tok === spTok && window.onTtsState) onTtsState("done"); };
+      u.onerror = function (e) { if (tok === spTok && window.onTtsState) onTtsState(e && /interrupt|cancel/.test(e.error) ? "stop" : "done"); };
       speechSynthesis.speak(u);
     } else toast("Sesli okuma bu cihazda desteklenmiyor");
   }
@@ -233,6 +239,7 @@
       "</div>" +
       '<button class="wide-btn games-btn" data-act="games">🎮 Oyunlarla Öğren<small>11 oyun: Pizza Kesirleri · Saat · Market · Kelime Avı · Hafıza…</small></button>' +
       '<button class="chat-btn" data-act="chat"><span class="e">🦉</span><span><b>💬 Puhu\'ya Sor</b><small>Konularla ilgili sorunu yaz, Puhu hemen cevaplasın!</small></span></button>' +
+      '<button class="chat-btn talk-home" data-act="talk"><span class="e">🎬</span><span><b>Puhu Anlatıyor</b><small>Puhu tahtada konuşarak anlatsın, sonunda sana soru sorsun!</small></span></button>' +
       '<div class="big-actions mt">' +
       '<button class="big-btn" style="--c:#E63946" data-act="videos"><span class="e">🎬</span><b>Video Dersler</b><small>Konu anlatımı & soru çözümü</small></button>' +
       '<button class="big-btn" style="--c:#2B2D42" data-act="past"><span class="e">📂</span><b>Geçmiş Sınavlar</b><small>Okul sınavları · MEB kitapları</small></button>' +
@@ -278,8 +285,8 @@
         '<button class="wide-btn" style="--c:' + s.color + '" data-act="tab" data-tab="test">Videoyu izledim, test çözelim! ✏️</button>' +
         '<p class="muted center">Videolar ilgili YouTube kanallarına aittir; uygulamanın içinde oynatılır.</p>';
     } else if (tab === "ders") {
-      body = '<div class="lesson">' + t.lesson.map(function (L, i) {
-        return '<article class="card lcard" style="--c:' + s.color + '"><div class="lhead"><h3>' + L.h + '</h3><button class="spk" data-act="speakLesson" data-i="' + i + '" aria-label="Sesli dinle">🔊</button></div>' +
+      body = '<div class="lesson"><button class="talk-cta" style="--c:' + s.color + '" data-act="talkTopic" data-s="' + s.key + '" data-t="' + t.key + '" data-i="0">' + owl(46) + '<span><b>🎬 Puhu anlatsın</b><small>Tahtada konuşarak anlatır, sonunda soru sorar</small></span><i>▶</i></button>' + t.lesson.map(function (L, i) {
+        return '<article class="card lcard" style="--c:' + s.color + '"><div class="lhead"><h3>' + L.h + '</h3><button class="spk" data-act="talkTopic" data-s="' + s.key + '" data-t="' + t.key + '" data-i="' + i + '" aria-label="Puhu anlatsın">🎬</button><button class="spk" data-act="speakLesson" data-i="' + i + '" aria-label="Sesli dinle">🔊</button></div>' +
           '<div class="ltext">' + fmt(L.x) + "</div>" + (L.ex ? '<div class="ex"><b>Örnek:</b> ' + fmt(L.ex) + "</div>" : "") +
           (L.tip ? '<div class="tip">' + owl(40) + "<span>" + fmt(L.tip) + "</span></div>" : "") + "</article>";
       }).join("") + (function () { var ks = kavList().filter(function (K) { return K.T === t; }); return ks.length ? '<h3 class="ct mt">📒 Bu konunun kavramları</h3>' + ks.map(function (K) { return kavCard(K, false); }).join("") : ""; })() +

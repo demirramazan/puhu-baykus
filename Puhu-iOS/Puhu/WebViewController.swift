@@ -187,6 +187,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        speech.delegate = self
         web.load(URLRequest(url: URL(string: "app://local/index.html")!))
     }
 
@@ -357,5 +358,18 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
             UIApplication.shared.open(url)
         }
         return nil
+    }
+}
+
+// MARK: - Konuşma durumu ("Puhu Anlatıyor" ekranı konuşma bitince sonraki adıma geçer)
+extension WebViewController: AVSpeechSynthesizerDelegate {
+    func speechSynthesizer(_ s: AVSpeechSynthesizer, didStart u: AVSpeechUtterance) {
+        run("window.onTtsState&&onTtsState('start')")
+    }
+    func speechSynthesizer(_ s: AVSpeechSynthesizer, didFinish u: AVSpeechUtterance) {
+        run("window.onTtsState&&onTtsState('done')")
+    }
+    func speechSynthesizer(_ s: AVSpeechSynthesizer, didCancel u: AVSpeechUtterance) {
+        run("window.onTtsState&&onTtsState('stop')")
     }
 }
