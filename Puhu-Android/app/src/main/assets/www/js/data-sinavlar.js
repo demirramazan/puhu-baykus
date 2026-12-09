@@ -45,5 +45,33 @@ window.PAST_EXAMS = [
     years: [
       { y: "2026 · A kitapçığı", q: "2026_05/6a0478a35ed77232231266_CAN%C4%B0K_15_TEMMUZ_%C3%96.H_%C4%B0HO_A_K%C4%B0TAP%C3%87I%C4%9EI_2026.pdf" }
     ]
+  },
+  {
+    id: "zeynep", school: "Akşehir Şehit Zeynep Sağır Anadolu İmam Hatip Lisesi (Proje Ortaokulu)", city: "Konya / Akşehir",
+    page: "https://zeynepsagiraihl.meb.k12.tr/icerikler/ortaokulsecmesinavigecmisyillarinsorulari_14813476.html",
+    // Okul kitapçıkları Google Drive'da paylaşıyor; q/a = Drive dosya kimliği
+    base: "https://drive.google.com/uc?export=download&id=",
+    years: [
+      { y: "2025 · A kitapçığı", id: "2025A", q: "1pEYNifGP7UMtbMWfi-0jDhKaIPF7zWVp", a: "1rAiPmxi8UDOzH4Zf4UhqPNl3Rfb7uHvQ", min: 110 },
+      { y: "2025 · B kitapçığı", id: "2025B", q: "1Dp3OlVkgTZT0NWZWvYBrUuYjZdaNt8HE", a: "1rAiPmxi8UDOzH4Zf4UhqPNl3Rfb7uHvQ", min: 110 },
+      { y: "2024 · A kitapçığı", id: "2024A", q: "1ADT_M72HRAqtCUWaJBhoZtVGd0m-n-aL", a: "18rmjRYX0Xh9YS4uy26wboYqMJUEEMsOD", min: 110 },
+      { y: "2024 · B kitapçığı", id: "2024B", q: "1TFJtoHTts02ccA1CwhBJHI9BUmGiIC0V", a: "18rmjRYX0Xh9YS4uy26wboYqMJUEEMsOD", min: 110 },
+      { y: "2023 · A kitapçığı", id: "2023A", q: "1w47TxZEmRjTIcgGDQPNndK2Kz8M2_mdb", a: "163kn6ZImrNIm1cuttVY4S9RU4d_dSlmM", min: 110 },
+      { y: "2022 · A kitapçığı", id: "2022A", q: "1A5iRyj0myq1U86JHS9iXZbNQSQqRYPTL", a: "1haG3YFgtuDws7ayHo-LpX9hut_Cl2h3r", min: 110 },
+      { y: "2021 · A kitapçığı", id: "2021A", q: "18I0XTm21icShoLa4fA31uiRoIQmvcpNS", a: "1QhxAGym4oxxV19jBHUx5XOShImswBYwF", min: 110 }
+    ]
+  },
+  {
+    id: "kayseri", school: "Şehit Cennet Yiğit İmam Hatip Ortaokulu (Kayseri Proje İHO ortak sınavı)", city: "Kayseri / Melikgazi",
+    page: "https://sehitcennetyigitiho.meb.k12.tr/icerikler/5siniflaricingecmisyillardaokulumuzdayapilankabulsinavsorulari_15047891.html",
+    // Okul kitapçıkları Yandex Disk'te paylaşıyor; indirme adresi uygulamada API'den alınır
+    base: "https://cloud-api.yandex.net/v1/disk/public/resources/download?public_key=https%3A%2F%2Fyadi.sk%2Fd%2Fl_MTGhfmowcK6g&path=",
+    web: "https://disk.yandex.com.tr/d/l_MTGhfmowcK6g",
+    years: [
+      { y: "2025 · A kitapçığı", id: "2025A", q: "%2F2025_projeiho_sinavi.pdf", a: "%2F2025_projeih.o_cevap_nahtari.pdf", min: 100 },
+      { y: "2024 · A kitapçığı", id: "2024A", q: "%2F2024_projeiho_sinavi.pdf", a: "%2F2024%20proje%20%C4%B0ho%20cevap%20anahtare%C4%B1.jpg", min: 120 },
+      { y: "2023 · B kitapçığı", id: "2023B", q: "%2F2022-2023%20%C4%B0HO%20SINAV%20SORULARI.pdf", a: "%2F2022_2023_cevap%20anahtari.pdf", min: 110 },
+      { y: "4. sınıf deneme sınavı (yayınevi denemesi)", id: "deneme1", q: "%2F4%20SINIF%20DENEME%20SINAVI%20%201.pdf", a: "%2Fdeneme%201%20in%20CEVAP%20ANAHTARI.pdf", min: 110 }
+    ]
   }
 ];

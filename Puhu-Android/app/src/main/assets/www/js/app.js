@@ -642,12 +642,12 @@
       sections.push({ name: s[0], n: s[1].length });
       s[1].split("").forEach(function (ch, i) { if (ch === "X") iptal.push(s[0] + " " + (i + 1)); key.push(ch === "X" ? null : "ABCDE".indexOf(ch)); });
     });
-    return { kit: kit, kits: kits, key: key, sections: sections, n: key.length, k: K._k || 4, by: K._by || "okul", iptal: iptal, note: K._note || "" };
+    return { kit: kit, kits: kits, key: key, sections: sections, n: key.length, k: K._k || 4, by: K._by || "okul", iptal: iptal, note: K._note || "", neg: K._neg || 0 };
   }
   function applyOfficial(id) {
     var S = pastState(id), O = officialKey(id, S.kit);
     if (!O) { S.official = false; return null; }
-    S.kit = O.kit; S.key = O.key; S.sections = O.sections; S.n = O.n; S.k = O.k; S.official = true; S.keyBy = O.by;
+    S.kit = O.kit; S.key = O.key; S.sections = O.sections; S.n = O.n; S.k = O.k; S.official = true; S.keyBy = O.by; S.neg = O.neg;
     return O;
   }
   function qLabel(S, i) {
@@ -748,8 +748,9 @@
       if (S.key[i] == null) { m++; continue; }
       if (ans[i] == null) e++; else if (ans[i] === S.key[i]) c++; else w++;
     }
-    var tot = c + w + e, pct = tot ? Math.round(c / tot * 100) : 0;
-    S.last = { c: c, w: w, e: e, m: m, pct: pct, d: Date.now(), ans: ans.slice() };
+    // Bazı okullarda yanlışlar doğruyu götürür (ör. 3 yanlış 1 doğru): puan netten hesaplanır
+    var tot = c + w + e, net = S.neg ? Math.max(0, Math.round((c - w / S.neg) * 100) / 100) : c, pct = tot ? Math.round(net / tot * 100) : 0;
+    S.last = { c: c, w: w, e: e, m: m, pct: pct, net: S.neg ? net : null, neg: S.neg || 0, d: Date.now(), ans: ans.slice() };
     if (regrade) { if (S.hist[0]) S.hist[0].pct = pct; save(); return; }
     S.pending = false;
     S.hist.unshift({ pct: pct, d: Date.now() }); S.hist = S.hist.slice(0, 20);
@@ -826,6 +827,7 @@
   function keyViewBtn(P) {
     if (!P.a) return '<p class="muted">Bu sınavın cevap anahtarı okulun sayfasında yok. Öğretmeninden ya da okulun sitesinden bakabilirsin.</p>';
     var low = P.a.toLowerCase();
+    if (/drive.google.com|cloud-api.yandex.net/.test(low) && !/.pdf$/.test(low)) return '<button class="wide-btn ghost" style="--c:#2B2D42" data-act="open" data-u="' + h(P.a) + '">🔑 Okulun cevap anahtarını aç</button>';
     if (/\.pdf$/.test(low)) return '<button class="wide-btn ghost" style="--c:#2B2D42" data-act="viewKey">🔑 Okulun cevap anahtarını aç (uygulama içinde)</button>';
     if (/\.(png|jpe?g)$/.test(low)) return '<details class="keyimg"><summary>🔑 Okulun cevap anahtarını göster</summary><img src="' + h(P.a) + '" alt="Cevap anahtarı"></details>';
     return '<button class="wide-btn ghost" style="--c:#2B2D42" data-act="open" data-u="' + h(P.a) + '">🔑 Okulun cevap anahtarını aç (Excel dosyası)</button>';
@@ -855,6 +857,7 @@
       '<div class="res-card" style="--c:#EF476F">' + owl(90, "bounce") + "<h2>" + msg + '</h2><p class="muted">' + h(P.sc.school) + " · " + h(P.y.y) + "</p>" +
       '<div class="ring" style="--p:' + R.pct + '"><span><small>PUAN</small><b>' + R.pct + "</b></span></div>" +
       '<div class="counts"><span class="ok">✔ ' + R.c + ' doğru</span><span class="bad">✘ ' + R.w + " yanlış</span>" + (R.e ? '<span class="emp">○ ' + R.e + " boş</span>" : "") + "</div>" +
+      (R.neg ? '<div class="muted">Bu okulda ' + R.neg + " yanlış 1 doğruyu götürür. Netin: <b>" + String(R.net).replace(".", ",") + "</b> → puan = net ÷ soru sayısı × 100</div>" : "") +
       (R.m ? '<div class="muted">' + R.m + " soru iptal edildiği (ya da anahtarı olmadığı) için puana katılmadı</div>" : "") + "</div>" +
       (function () {
         // ders ders gruplanmış liste: { "Türkçe": [3,7], ... }
@@ -1138,7 +1141,13 @@
     }
     document.body.appendChild(box); setTimeout(function () { box.remove(); }, 4500);
   }
+  // Yandex Disk'in API adresi tarayıcıda anlamsız: okulun paylaşım klasörünü aç
+  function webUrl(u) {
+    var sc = (window.PAST_EXAMS || []).filter(function (x) { return x.web && String(u).indexOf(x.base) === 0; })[0];
+    return sc ? sc.web : u;
+  }
   function openUrl(u) {
+    u = webUrl(u);
     try { if (window.Android && Android.openUrl) { Android.openUrl(u); return; } } catch (e) { }
     window.open(u, "_blank", "noopener");
   }

@@ -22,6 +22,9 @@ final class PdfRenderer {
     static func isAllowed(_ url: URL?) -> Bool {
         guard let u = url, u.scheme == "https", let h = u.host?.lowercased() else { return false }
         return h == "meb.gov.tr" || h.hasSuffix(".meb.gov.tr") || h.hasSuffix(".meb.k12.tr") || h == "eba.gov.tr" || h.hasSuffix(".eba.gov.tr")
+            // Bazı okullar kitapçıklarını Google Drive ya da Yandex Disk'te paylaşıyor
+            || h == "drive.google.com" || h == "drive.usercontent.google.com"
+            || h == "cloud-api.yandex.net" || h == "downloader.disk.yandex.ru" || h.hasSuffix(".storage.yandex.net")
     }
 
     private static func safeId(_ id: String) -> Bool {
@@ -49,6 +52,22 @@ final class PdfRenderer {
         busy.insert(id)
         js("window.onPdfProgress&&onPdfProgress('\(id)','indir',-1)")
 
+        if remote.host == "cloud-api.yandex.net" {
+            // Yandex Disk paylaşımında indirme adresi geçicidir: API'den o anki adresi al
+            URLSession.shared.dataTask(with: remote) { [weak self] data, _, _ in
+                DispatchQueue.main.async {
+                    guard let self = self else { return }
+                    self.busy.remove(id)
+                    if let d = data, let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
+                       let href = j["href"] as? String, let u = URL(string: href), Self.isAllowed(u) {
+                        self.prepare(id: id, url: href)
+                    } else {
+                        self.js("window.onPdfError&&onPdfError('(id)')")
+                    }
+                }
+            }.resume()
+            return
+        }
         var req = URLRequest(url: remote)
         req.setValue("Mozilla/5.0 (iPhone) Puhu/1.0", forHTTPHeaderField: "User-Agent")
         req.timeoutInterval = 120

@@ -487,5 +487,318 @@ window.PAST_KEYS = {
     "ABCDA"
    ]
   ]
+ },
+ "zeynep_2025A": {
+  "A": [
+   [
+    "Türkçe",
+    "ABCBDACACDBCABDBADCD"
+   ],
+   [
+    "Matematik",
+    "CADBACBCDABCDABDCDBA"
+   ],
+   [
+    "Fen Bilimleri",
+    "CADBBCDCABACDDB"
+   ],
+   [
+    "Sosyal Bilgiler",
+    "BADCCABDCA"
+   ],
+   [
+    "Din Kültürü",
+    "CDBCA"
+   ],
+   [
+    "İngilizce",
+    "CABCD"
+   ]
+  ]
+ },
+ "zeynep_2025B": {
+  "B": [
+   [
+    "Türkçe",
+    "ADBCBDACACDBCABBDADC"
+   ],
+   [
+    "Matematik",
+    "DCDBACADBACBCDABCDAB"
+   ],
+   [
+    "Fen Bilimleri",
+    "DCABACDCDBCADBB"
+   ],
+   [
+    "Sosyal Bilgiler",
+    "BDCABADCCA"
+   ],
+   [
+    "Din Kültürü",
+    "DBCAC"
+   ],
+   [
+    "İngilizce",
+    "CDCAB"
+   ]
+  ]
+ },
+ "zeynep_2024A": {
+  "A": [
+   [
+    "Türkçe",
+    "CBACDAADCCBCDADBAACD"
+   ],
+   [
+    "Matematik",
+    "ADABBCDBADCCBBACDCCA"
+   ],
+   [
+    "Fen Bilimleri",
+    "ABDADCABACBCDBA"
+   ],
+   [
+    "Sosyal Bilgiler",
+    "CADABDACCB"
+   ],
+   [
+    "Din Kültürü",
+    "DABCB"
+   ],
+   [
+    "İngilizce",
+    "CCDAB"
+   ]
+  ]
+ },
+ "zeynep_2024B": {
+  "B": [
+   [
+    "Türkçe",
+    "CCDBACDAADCCBCDADBAA"
+   ],
+   [
+    "Matematik",
+    "CDBADCCBBACDCCAADABB"
+   ],
+   [
+    "Fen Bilimleri",
+    "CABACBCDBAABDAD"
+   ],
+   [
+    "Sosyal Bilgiler",
+    "ABDACCABCD"
+   ],
+   [
+    "Din Kültürü",
+    "ABCBD"
+   ],
+   [
+    "İngilizce",
+    "CDABC"
+   ]
+  ]
+ },
+ "zeynep_2023A": {
+  "A": [
+   [
+    "Türkçe",
+    "DBBACCADADCAABCDBCBC"
+   ],
+   [
+    "Matematik",
+    "DCAABADBCCADCACBCDCB"
+   ],
+   [
+    "Fen Bilimleri",
+    "ABADCCBDADBACBA"
+   ],
+   [
+    "Sosyal Bilgiler",
+    "DABCCDBCBA"
+   ],
+   [
+    "Din Kültürü",
+    "CDBAC"
+   ],
+   [
+    "İngilizce",
+    "DBACD"
+   ]
+  ]
+ },
+ "zeynep_2021A": {
+  "A": [
+   [
+    "Türkçe",
+    "ADABDDCCABDBCABADACB"
+   ],
+   [
+    "Matematik",
+    "CDABDCBBDACABDCCBCAD"
+   ],
+   [
+    "Fen Bilimleri",
+    "CADABDACDCBDDAB"
+   ],
+   [
+    "Sosyal Bilgiler",
+    "BACDCADCBB"
+   ],
+   [
+    "Din Kültürü",
+    "ACDBB"
+   ],
+   [
+    "İngilizce",
+    "CADAD"
+   ]
+  ],
+  "_note": "Okulun 2021 klasöründeki kitapçığın üzerinde 2020 yazıyor; anahtar aynı klasördeki resmî anahtardır."
+ },
+ "zeynep_2022A": {
+  "A": [
+   [
+    "Türkçe",
+    "BCADACADBACBCDCBAACB"
+   ],
+   [
+    "Matematik",
+    "CABDBCBDCCABBDBCDDBA"
+   ],
+   [
+    "Fen Bilimleri",
+    "CADABAABCBCCADA"
+   ],
+   [
+    "Sosyal Bilgiler",
+    "CDBBACCADB"
+   ],
+   [
+    "Din Kültürü",
+    "DBACD"
+   ],
+   [
+    "İngilizce",
+    "CCBAD"
+   ]
+  ],
+  "_note": "Okulun anahtarı ekran görüntüsü olarak yayımlanmış; resimden okundu. Şüpheli bir soru görürsen okulun anahtarına bak."
+ },
+ "kayseri_2025A": {
+  "_neg": 3,
+  "_note": "Bu sınavda 3 yanlış 1 doğruyu götürür; puanın netten hesaplanır. Boş bırakmak yanlıştan iyidir!",
+  "A": [
+   [
+    "Türkçe",
+    "CABDDBACCACAACCCDDCA"
+   ],
+   [
+    "Matematik",
+    "BCDADBCBCCDAABCADBCC"
+   ],
+   [
+    "Fen Bilimleri",
+    "CCBADCCBAB"
+   ],
+   [
+    "Sosyal Bilgiler",
+    "DCDAB"
+   ],
+   [
+    "Din Kültürü",
+    "BDBAC"
+   ]
+  ]
+ },
+ "kayseri_2024A": {
+  "_neg": 3,
+  "_note": "Bu sınavda 3 yanlış 1 doğruyu götürür; puanın netten hesaplanır. Boş bırakmak yanlıştan iyidir! Okulun anahtarı resim olarak yayımlanmış; resimden okundu.",
+  "A": [
+   [
+    "Türkçe",
+    "CCBADDCCCBDBCAB"
+   ],
+   [
+    "Matematik",
+    "ADBBDACBCCACCDA"
+   ],
+   [
+    "Fen Bilimleri",
+    "BBDBDDBBCDACBAB"
+   ],
+   [
+    "Sosyal Bilgiler",
+    "ACDBCDAABB"
+   ],
+   [
+    "Din Kültürü",
+    "CCBADBCACD"
+   ],
+   [
+    "Genel Yetenek",
+    "DCDAA"
+   ]
+  ]
+ },
+ "kayseri_2023B": {
+  "_neg": 3,
+  "_note": "Bu sınavda 3 yanlış 1 doğruyu götürür; puanın netten hesaplanır. Boş bırakmak yanlıştan iyidir!",
+  "B": [
+   [
+    "Türkçe",
+    "ADDCCBDDCCDABDC"
+   ],
+   [
+    "Matematik",
+    "BBCDCBADCBACAAD"
+   ],
+   [
+    "Fen Bilimleri",
+    "ADADCABACDBDCCB"
+   ],
+   [
+    "Sosyal Bilgiler",
+    "CADDAADCDC"
+   ],
+   [
+    "Din Kültürü",
+    "BDDCAABBAB"
+   ],
+   [
+    "Genel Yetenek",
+    "DACBB"
+   ]
+  ]
+ },
+ "kayseri_deneme1": {
+  "_note": "Okulun paylaştığı bir yayınevi denemesidir, resmî kabul sınavı değildir.",
+  "A": [
+   [
+    "Türkçe",
+    "DDCAABDBCABDBCC"
+   ],
+   [
+    "Matematik",
+    "BBCACDDDBACCABD"
+   ],
+   [
+    "Fen Bilimleri",
+    "CDDCBDBACBAADBD"
+   ],
+   [
+    "Sosyal Bilgiler",
+    "BCCDADABDC"
+   ],
+   [
+    "Din Kültürü",
+    "BBCADBCADD"
+   ],
+   [
+    "Genel Yetenek",
+    "CDCAB"
+   ]
+  ]
  }
 };

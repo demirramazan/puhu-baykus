@@ -382,8 +382,38 @@ public class MainActivity extends Activity {
             Uri u = Uri.parse(url);
             if (!"https".equals(u.getScheme()) || u.getHost() == null) return false;
             String h = u.getHost().toLowerCase(Locale.ROOT);
-            return h.equals("meb.gov.tr") || h.endsWith(".meb.gov.tr") || h.endsWith(".meb.k12.tr") || h.equals("eba.gov.tr") || h.endsWith(".eba.gov.tr");
+            return h.equals("meb.gov.tr") || h.endsWith(".meb.gov.tr") || h.endsWith(".meb.k12.tr") || h.equals("eba.gov.tr") || h.endsWith(".eba.gov.tr")
+                // Bazı okullar kitapçıklarını Google Drive ya da Yandex Disk'te paylaşıyor
+                || h.equals("drive.google.com") || h.equals("drive.usercontent.google.com")
+                || h.equals("cloud-api.yandex.net") || h.equals("downloader.disk.yandex.ru") || h.endsWith(".storage.yandex.net");
         } catch (Exception e) { return false; }
+    }
+
+    /** Yandex Disk paylaşımında indirme adresi geçicidir: API'den o anki adresi alır. */
+    static String resolveDownloadUrl(String url) throws IOException {
+        if (!url.startsWith("https://cloud-api.yandex.net/")) return url;
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setConnectTimeout(20000);
+        c.setReadTimeout(30000);
+        try {
+            if (c.getResponseCode() != 200) throw new IOException("HTTP " + c.getResponseCode());
+            String body = new String(readAll(c.getInputStream()), StandardCharsets.UTF_8);
+            String href = new org.json.JSONObject(body).optString("href", "");
+            if (!isPdfHostAllowed(href)) throw new IOException("izinsiz adres");
+            return href;
+        } catch (org.json.JSONException e) {
+            throw new IOException("yanıt okunamadı");
+        } finally {
+            c.disconnect();
+        }
+    }
+
+    private static byte[] readAll(InputStream in) throws IOException {
+        try (InputStream i = in; java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream()) {
+            byte[] b = new byte[8192]; int n; long t = 0;
+            while ((n = i.read(b)) > 0) { o.write(b, 0, n); if ((t += n) > 256 * 1024) throw new IOException("yanıt çok büyük"); }
+            return o.toByteArray();
+        }
     }
 
     /** Uygulama dışında (tarayıcıda) açılabilecek adresler. */
@@ -393,7 +423,7 @@ public class MainActivity extends Activity {
             Uri u = Uri.parse(url);
             if (!"https".equals(u.getScheme()) || u.getHost() == null) return false;
             String h = u.getHost().toLowerCase(Locale.ROOT);
-            return h.equals("www.ozlemcankurt.com.tr") || h.equals("ozlemcankurt.com.tr") || h.equals("www.tudem.com") || h.equals("tudem.com");
+            return h.equals("www.ozlemcankurt.com.tr") || h.equals("ozlemcankurt.com.tr") || h.equals("www.tudem.com") || h.equals("tudem.com") || h.equals("disk.yandex.com.tr");
         } catch (Exception e) { return false; }
     }
 
@@ -528,7 +558,7 @@ public class MainActivity extends Activity {
             if (!dir.exists() && !dir.mkdirs()) throw new IOException("klasör");
             File part = new File(dir, "doc.pdf.part");
 
-            HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+            HttpURLConnection c = (HttpURLConnection) new URL(resolveDownloadUrl(url)).openConnection();
             c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) Puhu/1.0");
             c.setConnectTimeout(20000);
             c.setReadTimeout(60000);

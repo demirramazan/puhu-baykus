@@ -202,7 +202,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     static func isExternalAllowed(_ url: URL) -> Bool {
         if PdfRenderer.isAllowed(url) { return true }
         guard url.scheme == "https", let h = url.host?.lowercased() else { return false }
-        return ["www.ozlemcankurt.com.tr", "ozlemcankurt.com.tr", "www.tudem.com", "tudem.com"].contains(h)
+        return ["www.ozlemcankurt.com.tr", "ozlemcankurt.com.tr", "www.tudem.com", "tudem.com", "disk.yandex.com.tr"].contains(h)
     }
 
     private func pushInsets() {
