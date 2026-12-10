@@ -1,7 +1,7 @@
 // Konu konu video dersler (YouTube video kimlikleri oEmbed ile doğrulanmıştır, Aralık 2026).
 // Anahtar = konu anahtarı (data-*.js içindeki "key"). v = video kimliği, t = başlık, a = kanal
 // Seçim: 4. sınıf düzeyine uygun, tanınmış eğitim kanallarından (Tonguç, İlkokul Destek Akademisi,
-// Setenay Öğretmen, Ms. Jasmin ELT, Diyanet Çocuk vb.) konu anlatımları; kısa/alakasız videolar yok.
+// Setenay Öğretmen, Ms. Jasmin ELT, vb.) konu anlatımları; kısa/alakasız videolar yok.
 window.TOPIC_VIDEOS = {
   t1: [
     { v: "12IiozluYXk", t: "Ana Duygu ve Ana Düşünce", a: "tonguç 4. SINIF" },
@@ -235,24 +235,8 @@ window.TOPIC_VIDEOS = {
     { v: "01JrmiUjtNw", t: "Günlük Hayattaki Dinî İfadeler", a: "tonguç 4. SINIF" },
     { v: "0EHDDlzjS3U", t: "Dilek ve Dualarda Kullanılan Dinî İfadeler", a: "tonguç 4. SINIF" }
   ],
-  d4: [
-    { v: "hU01Jv_RnYg", t: "Amentü Duası", a: "Diyanet Dijital" },
-    { v: "Tw0IS9qRLSg", t: "Kelime-i Şehadet ve Anlamı", a: "Diyanet Çocuk" }
-  ],
-  d5: [
-    { v: "7QDvrwvkUiI", t: "Peygamberimizin Çocuk Sevgisi", a: "TRT Diyanet Çocuk" },
-    { v: "4UlML_5XPfY", t: "Peygamber Nedir?", a: "Diyanet Çocuk" },
-    { v: "r4-Bo5o_5EE", t: "Salli Duası", a: "Diyanet Dijital" }
-  ],
   d6: [
-    { v: "iYCRLLqN6cw", t: "Sabırlı Olmak", a: "Diyanet Çocuk" },
-    { v: "rphj0ffVAJw", t: "Yardımseverlik", a: "Diyanet Çocuk" },
-    { v: "tWP_wLofLVo", t: "Din Güzel Ahlaktır", a: "tonguç 4. SINIF" },
-    { v: "F9k1aSKGz9w", t: "Fatiha Suresi ve Anlamı", a: "Diyanet Çocuk" }
-  ],
-  d7: [
-    { v: "g1AAOwgHAHk", t: "Rabbena Atina Duası", a: "Diyanet Dijital" },
-    { v: "dht6AfY_BjU", t: "Ev İşlerinde Yardımlaşma", a: "TRT Diyanet Çocuk" }
+    { v: "tWP_wLofLVo", t: "Din Güzel Ahlaktır", a: "tonguç 4. SINIF" }
   ],
   d2: [
     { v: "6FjBlCvfO78", t: "Hz. Muhammed'in Doğduğu Çevre ve Ailesi", a: "tonguç 4. SINIF" },

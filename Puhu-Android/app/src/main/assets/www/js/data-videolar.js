@@ -12,8 +12,7 @@ window.VIDEOS = [
       { t: "5. Sınıfa Hazırlık: Matematik", s: "mat", list: "PL6h141xPAyVm9XMxbGroi-cFD2IkFu07L" },
       { t: "5. Sınıfa Hazırlık: Türkçe", s: "tr", list: "PL6h141xPAyVlnw0CMX8juTC-HGUjzamnU" },
       { t: "5. Sınıfa Hazırlık: Fen Bilimleri", s: "fen", list: "PL6h141xPAyVkb7-WSkaPKtdA1VX46tqbp" },
-      { t: "5. Sınıfa Hazırlık: Sosyal Bilgiler", s: "sos", list: "PL6h141xPAyVlVIQ0gPaxL3-r53v7LD087" },
-      { t: "Mars Akademi · Tüm videolar", s: "gen", list: "UU6Yks5vydxn6eB1wCPXCWSA" }
+      { t: "5. Sınıfa Hazırlık: Sosyal Bilgiler", s: "sos", list: "PL6h141xPAyVlVIQ0gPaxL3-r53v7LD087" }
     ]
   },
   {
