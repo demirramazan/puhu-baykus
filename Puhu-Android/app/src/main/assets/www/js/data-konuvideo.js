@@ -1,7 +1,7 @@
 // Konu konu video dersler (YouTube video kimlikleri oEmbed ile doğrulanmıştır, Aralık 2026).
 // Anahtar = konu anahtarı (data-*.js içindeki "key"). v = video kimliği, t = başlık, a = kanal
 // Seçim: 4. sınıf düzeyine uygun, tanınmış eğitim kanallarından (Tonguç, İlkokul Destek Akademisi,
-// Setenay Öğretmen, Ms. Jasmin ELT, Çalışkan Okul, vb.) konu anlatımları; kısa/alakasız videolar yok.
+// Setenay Öğretmen, Ms. Jasmin ELT, Çalışkan Okul, Çalışkan Okul, vb.) konu anlatımları; kısa/alakasız videolar yok.
 window.TOPIC_VIDEOS = {
   t1: [
     { v: "12IiozluYXk", t: "Ana Duygu ve Ana Düşünce", a: "tonguç 4. SINIF" },
@@ -289,20 +289,31 @@ window.TOPIC_VIDEOS = {
     { v: "01JrmiUjtNw", t: "Günlük Hayattaki Dinî İfadeler", a: "tonguç 4. SINIF" },
     { v: "0EHDDlzjS3U", t: "Dilek ve Dualarda Kullanılan Dinî İfadeler", a: "tonguç 4. SINIF" },
     { v: "gFvNqqkOyTo", t: "Günlük Konuşmalarda Dinî İfadeler", a: "Çalışkan Okul" },
-    { v: "sXnjTeY_tYE", t: "Dilek ve Dualarda Geçen Dinî İfadeler", a: "Çalışkan Okul" }
+    { v: "sXnjTeY_tYE", t: "Dilek ve Dualarda Geçen Dinî İfadeler", a: "Çalışkan Okul" },
+    { v: "gZ4OUjFGGQE", t: "Günlük Hayattaki Dinî İfadeler (Ders Kitabı Anlatımı)", a: "ÖZGÜN AKADEMİ" }
+  ],
+  d4: [
+    { v: "iF9-4vSbWpE", t: "İslam'ı Tanıyalım (Ders Kitabı Anlatımı)", a: "ÖZGÜN AKADEMİ" }
+  ],
+  d5: [
+    { v: "ieFdFs4vZdo", t: "Hz. Muhammed'i Tanıyalım (Ders Kitabı Anlatımı)", a: "ÖZGÜN AKADEMİ" }
   ],
   d6: [
-    { v: "tWP_wLofLVo", t: "Din Güzel Ahlaktır", a: "tonguç 4. SINIF" }
+    { v: "tWP_wLofLVo", t: "Din Güzel Ahlaktır", a: "tonguç 4. SINIF" },
+    { v: "d_yPFHxO-5s", t: "Güzel Ahlak (Ders Kitabı Anlatımı)", a: "ÖZGÜN AKADEMİ" }
   ],
   d2: [
     { v: "6FjBlCvfO78", t: "Hz. Muhammed'in Doğduğu Çevre ve Ailesi", a: "tonguç 4. SINIF" },
     { v: "SorrPyZJY2o", t: "Hz. Muhammed'in Doğumu, Çocukluk ve Gençlik Yılları", a: "tonguç 4. SINIF" },
-    { v: "VQW-kb8BC-A", t: "Hz. Muhammed'in Mekke ve Medine Yılları", a: "tonguç 4. SINIF" }
+    { v: "VQW-kb8BC-A", t: "Hz. Muhammed'in Mekke ve Medine Yılları", a: "tonguç 4. SINIF" },
+    { v: "ieFdFs4vZdo", t: "Hz. Muhammed'i Tanıyalım (Ders Kitabı Anlatımı)", a: "ÖZGÜN AKADEMİ" }
   ],
   d3: [
     { v: "8cP9yfp3RTY", t: "Kur'an-ı Kerim'in Kavramları", a: "tonguç 4. SINIF" },
     { v: "ixGEErefqi4", t: "Fatiha Suresi ve Anlamı", a: "tonguç 4. SINIF" },
-    { v: "tWP_wLofLVo", t: "Din Güzel Ahlaktır", a: "tonguç 4. SINIF" }
+    { v: "tWP_wLofLVo", t: "Din Güzel Ahlaktır", a: "tonguç 4. SINIF" },
+    { v: "d_yPFHxO-5s", t: "Güzel Ahlak (Ders Kitabı Anlatımı)", a: "ÖZGÜN AKADEMİ" },
+    { v: "Y5j-fvsCE2Y", t: "Din ve Temizlik (Ders Kitabı Anlatımı)", a: "ÖZGÜN AKADEMİ" }
   ],
   l1: [
     { v: "2X8x7awr0e8", t: "Doğal Sayılarla Örüntü", a: "tonguç 4. SINIF" },
