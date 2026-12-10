@@ -251,14 +251,43 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     private func speak(_ text: String) {
         speech.stopSpeaking(at: .immediate)
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
-        let u = AVSpeechUtterance(string: text)
         let saved = UserDefaults.standard.string(forKey: "voice") ?? ""
-        u.voice = Self.turkishVoices.first(where: { $0.identifier == saved }) ?? Self.turkishVoices.first ?? AVSpeechSynthesisVoice(language: "tr-TR")
+        let tr = Self.turkishVoices.first(where: { $0.identifier == saved }) ?? Self.turkishVoices.first ?? AVSpeechSynthesisVoice(language: "tr-TR")
+        // İngilizce konularda ⟪ ⟫ arasındaki parçalar İngiliz aksanıyla okunur
+        let en = Self.englishVoice
         let r = UserDefaults.standard.object(forKey: "rate") as? Float ?? 0.95
-        u.rate = AVSpeechUtteranceDefaultSpeechRate * r
-        u.pitchMultiplier = 1.0
-        u.postUtteranceDelay = 0.1
-        speech.speak(u)
+        var parts: [(String, Bool)] = []
+        var rest = Substring(text)
+        while let a = rest.firstIndex(of: "⟪") {
+            parts.append((String(rest[..<a]), false))
+            let after = rest[rest.index(after: a)...]
+            if let b = after.firstIndex(of: "⟫") {
+                parts.append((String(after[..<b]), en != nil))
+                rest = after[after.index(after: b)...]
+            } else { rest = after; break }
+        }
+        parts.append((String(rest), false))
+        let items = parts.filter { $0.0.rangeOfCharacter(from: .alphanumerics) != nil }
+        firstUtt = nil; lastUtt = nil
+        for (i, p) in items.enumerated() {
+            let u = AVSpeechUtterance(string: p.0.trimmingCharacters(in: .whitespaces))
+            u.voice = p.1 ? en : tr
+            u.rate = AVSpeechUtteranceDefaultSpeechRate * r
+            u.pitchMultiplier = 1.0
+            u.postUtteranceDelay = i == items.count - 1 ? 0.1 : 0.02
+            if i == 0 { firstUtt = u }
+            if i == items.count - 1 { lastUtt = u }
+            speech.speak(u)
+        }
+    }
+    private var firstUtt: AVSpeechUtterance?
+    private var lastUtt: AVSpeechUtterance?
+
+    /// Cihazdaki en kaliteli İngiliz (en-GB) sesi; yoksa başka bir İngilizce ses.
+    private static var englishVoice: AVSpeechSynthesisVoice? {
+        let all = AVSpeechSynthesisVoice.speechVoices().filter { $0.language.hasPrefix("en") }
+            .sorted { $0.quality.rawValue > $1.quality.rawValue }
+        return all.first(where: { $0.language == "en-GB" }) ?? AVSpeechSynthesisVoice(language: "en-GB") ?? all.first
     }
 
     // MARK: - Sesli soru (konuşmayı yazıya çevirme)
@@ -363,13 +392,14 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
 
 // MARK: - Konuşma durumu ("Puhu Anlatıyor" ekranı konuşma bitince sonraki adıma geçer)
 extension WebViewController: AVSpeechSynthesizerDelegate {
+    // Metin birden çok parçaya (Türkçe / İngilizce) bölünebildiğinden ilk parçanın başı ve son parçanın sonu bildirilir
     func speechSynthesizer(_ s: AVSpeechSynthesizer, didStart u: AVSpeechUtterance) {
-        run("window.onTtsState&&onTtsState('start')")
+        if u === firstUtt { run("window.onTtsState&&onTtsState('start')") }
     }
     func speechSynthesizer(_ s: AVSpeechSynthesizer, didFinish u: AVSpeechUtterance) {
-        run("window.onTtsState&&onTtsState('done')")
+        if u === lastUtt { run("window.onTtsState&&onTtsState('done')") }
     }
     func speechSynthesizer(_ s: AVSpeechSynthesizer, didCancel u: AVSpeechUtterance) {
-        run("window.onTtsState&&onTtsState('stop')")
+        if u === lastUtt { run("window.onTtsState&&onTtsState('stop')") }
     }
 }

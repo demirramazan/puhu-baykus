@@ -32,7 +32,7 @@
     sentences(L.x).forEach(function (x) { segs.push({ k: "line", raw: x }); });
     if (L.ex) segs.push({ k: "ex", raw: L.ex, say: A.rnd(["Bir örnek verelim.", "Mesela şöyle:", "Gel, bir örnekle bakalım."]) + " " + L.ex });
     if (L.tip) segs.push({ k: "tip", raw: L.tip, say: A.rnd(["Küçük bir ipucu:", "Sana bir sır vereyim:", "Bunu sakın unutma:"]) + " " + L.tip });
-    return { emoji: emojiOf(L.h), src: S.emoji + " " + h(S.name) + " › " + h(Tp.name), segs: segs };
+    return { emoji: emojiOf(L.h), src: S.emoji + " " + h(S.name) + " › " + h(Tp.name), S: S, segs: segs };
   }
   // Puhu'ya Sor cevabının HTML'inden sahne çıkarır (başlık, cümleler, örnek, ipucu, işlem adımları)
   function htmlScene(html, q) {
@@ -63,7 +63,7 @@
     if (segs[0].k === "title") sc.emoji = emojiOf(segs[0].raw);
     return sc;
   }
-  function quizScene(S, Tp, P) {
+  function quizScene(S, Tp, P, intro) {
     if (!P) {
       var pool = [];
       if (Tp) pool = Tp.qs.map(function (x) { return { s: S, t: Tp, q: x }; });
@@ -74,7 +74,7 @@
     var raw = P.raw;
     return {
       src: S.emoji + " " + h(S.name) + " › " + h(Tp.name), S: S, T: Tp,
-      segs: [{ k: "quiz", P: P, ans: null, say: "Anladın mı? Hadi bir soru soralım! " + (raw.p ? raw.p + ". " : "") + raw.q + ". " + P.opts.map(function (o, j) { return "ABCD"[j] + ") " + o.x; }).join(". ") }]
+      segs: [{ k: "quiz", P: P, ans: null, say: (intro || "Anladın mı? Hadi bir soru soralım!") + " " + (raw.p ? raw.p + ". " : "") + raw.q + ". " + P.opts.map(function (o, j) { return "ABCD"[j] + ") " + o.x; }).join(". ") }]
     };
   }
   // Soru bekleme / sohbet sahnesi: Puhu ile çocuk arasında kısa bir konuşma akışı (log) tutulur
@@ -210,7 +210,7 @@
     var silent = false;
     try { silent = !!(window.Android && Android.ttsOk && !Android.ttsOk()); } catch (e) { }
     if (silent) { if (!warned) { warned = true; A.toast("Telefonunda Türkçe ses yok; Puhu yazarak anlatacak 📝"); } }
-    else A.speak(text);
+    else A.speak(text, isEn());
     var est = Math.max(1500, plain(text).length * 64 / (A.st().rate || 0.95));
     timer = setTimeout(finished, T.evt && !silent ? est * 2.5 + 4000 : est + 600);
   }
@@ -225,6 +225,8 @@
     if (s === "start") { T.evt = true; return; }
     if (s === "done") { T.evt = true; if (Date.now() - T.t0 < 300) return; finished(); }
   };
+  // İngilizce konularda İngilizce kelimeler İngiliz aksanıyla okunur
+  function isEn() { if (!T) return false; var p = pos(), sc = p && T.scenes[p.sc]; return !!((sc && sc.S && sc.S.key === "ing") || (T.topic && T.topic.s === "ing")); }
   function next() { if (T.i < T.flat.length - 1) { T.i++; play(); } }
   function pause() { if (!T) return; T.paused = true; T.wait = false; clearTimeout(timer); A.stopSpeak(); mood(""); A.render(); }
   function scrollBoard() { setTimeout(function () { var b = document.getElementById("board"); if (b) b.scrollTop = b.scrollHeight; }, 30); }
@@ -390,7 +392,7 @@
     talkTopic: function (d) { topicSession(d.s, d.t, d.i); },
     talkDoc: function (d) { var S = A.subj(d.s), Tp = A.topic(d.s, d.t); start([lessonScene(S, Tp, Tp.lesson[+d.i], true), askScene(endText(true))], { s: d.s, t: d.t }); T.sec = +d.i; },
     talkTips: function (d) { examTips({ s: d.s, t: d.t }); },
-    talkQuiz: function (d) { var S = d.s ? A.subj(d.s) : null, Tp = d.t ? A.topic(d.s, d.t) : null, z = quizScene(S, Tp); if (z) start([z, quizAgain(d.s ? { s: d.s, t: d.t } : {})], d.s ? { s: d.s, t: d.t } : null); },
+    talkQuiz: function (d) { var S = d.s ? A.subj(d.s) : null, Tp = d.t ? A.topic(d.s, d.t) : null, z = quizScene(S, Tp, null, A.rnd(["Bir soru daha geliyor!", "Sıradaki soru!", "Hazır mısın? İşte yeni soru!", "Hadi bakalım, bu soruyu da bil!"])); if (z) start([z, quizAgain(d.s ? { s: d.s, t: d.t } : {})], d.s ? { s: d.s, t: d.t } : null); },
     talkReply: function (d) {
       var s = seg(); if (!s || !s.conv) return;
       var R = puhuReply(d.r); s.log.push({ p: 0, t: R.me }, { p: 1, t: R.t }); s.opts = R.opts || (R.then ? [] : null);

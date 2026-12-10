@@ -123,8 +123,10 @@
   }
   // Ekrandaki metni kulağa doğal gelecek şekilde okunuşa çevirir (sembol, birim, kısaltma, kesir).
   var UNIT_W = { km: "kilometre", cm: "santimetre", mm: "milimetre", m: "metre", kg: "kilogram", g: "gram", mL: "mililitre", ml: "mililitre", L: "litre", sn: "saniye", dk: "dakika", TL: "lira" };
-  function speechText(html) {
-    return plain(html)
+  function speechText(html, en) {
+    // İngilizce metinde "I" (ben) Roma rakamı sanılmasın
+    var t = en ? plain(html).replace(/\bI(?=['’\s])/g, "\u0001") : plain(html);
+    return t
       .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, " ve ").replace(/&quot;/g, "")
       .replace(/\(s\.a\.v\.?\)/gi, " sallallahu aleyhi ve sellem ").replace(/\bHz\./g, "Hazreti").replace(/T\.C\./g, "Te Ce")
       .replace(/\bvb\./g, "ve benzeri").replace(/\börn\./gi, "örneğin").replace(/\bs\.\s?(\d)/g, "sayfa $1")
@@ -145,25 +147,105 @@
       // Parantez içleri kısa bir duraklamayla okunsun
       .replace(/\s*\(([^()]{1,120})\)/g, ", $1,")
       .replace(/\s+([.,!?;:])/g, "$1").replace(/([,;:])\s*(?=[,.!?])/g, "").replace(/([?!])\s*\./g, "$1").replace(/\.\s*\./g, ".")
-      .replace(/,{2,}/g, ",").replace(/^[\s.,]+/, "").replace(/\s+/g, " ").trim();
+      .replace(/,{2,}/g, ",").replace(/^[\s.,]+/, "").replace(/\s+/g, " ").replace(/\u0001/g, "I").trim();
   }
   var spTok = 0;
-  function speak(text) {
-    var t = speechText(text);
+  // ---------- İngilizce okuma ----------
+  // İngilizce konularda İngilizce kelimeler İngiliz aksanıyla, Türkçe açıklamalar Türkçe sesle okunur.
+  // İngilizce parçalar ⟪ ⟫ işaretleriyle sarılır; telefon tarafı her parçayı kendi diliyle seslendirir.
+  var EN_W = {}, EN_AMB = { a: 1, an: 1, on: 1, o: 1, i: 1, pilot: 1, bot: 1, ten: 1, me: 1, bus: 1 };
+  ("a an the and or but not no yes of to in on at for with from by up down out off about into over under after before " +
+   "i me my mine you your yours he him his she her hers it its we us our they them their this that these those there here " +
+   "what where when who whose which why how many much some any all every very too also please thanks thank sorry hello hi bye goodbye " +
+   "am is are was were be been do does did don't doesn't didn't can can't cannot could will won't would should must have has had haven't hasn't " +
+   "i'm you're he's she's it's we're they're isn't aren't i've let's what's where's o'clock ok okay " +
+   "get got go goes going went come comes came make makes take takes give like likes love loves want wants need needs know think see look " +
+   "listen speak say tell ask answer read write draw paint cut fold mix stick colour color count open close sit stand run walk jump swim fly climb " +
+   "dance sing play plays playing ride drive cook eat drink sleep wake help helps work works wash brush wear put sharpen borrow lend clean " +
+   "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty " +
+   "thirty forty fourty fifty sixty seventy eighty ninety hundred thousand first second third " +
+   "monday tuesday wednesday thursday friday saturday sunday day days week weekend today tomorrow yesterday morning afternoon evening night time " +
+   "january february march april may june july august september october november december month year years old " +
+   "red blue yellow green orange purple pink white black brown grey gray colours colors " +
+   "big small little long short tall fast slow strong weak brave clever kind funny happy sad angry tired hungry thirsty sick ill fine good bad nice " +
+   "beautiful cute ugly new hot cold warm cool sunny rainy snowy windy cloudy stormy foggy weather curly straight blond fat thin young " +
+   "classroom school class lesson teacher student pupil friend friends book books pen pencil eraser rubber ruler bag notebook desk chair door window board " +
+   "paper scissors glue crayon sharpener homework rules quiet " +
+   "family mother father mom mum dad sister brother grandmother grandfather grandma grandpa baby uncle aunt cousin people man woman boy girl child children " +
+   "doctor teacher farmer cook vet nurse driver firefighter police officer policeman chef dentist singer dancer pilot engineer waiter jobs job " +
+   "apple apples banana orange cake bread milk water juice tea egg eggs cheese chicken fish meat rice soup salad pizza sandwich food drinks breakfast lunch dinner " +
+   "t shirt shirt trousers skirt dress jacket coat boots shoes socks hat cap gloves scarf shorts sunglasses swimsuit clothes umbrella " +
+   "cat dog bird birds horse cow sheep duck rabbit mouse lion tiger elephant monkey bear snake frog animal animals " +
+   "head eyes eye ears nose mouth hair hand hands arm leg legs foot feet face teeth " +
+   "house home room kitchen bedroom bathroom garden park hospital bed table car plane train bus bike bicycle street city country countries " +
+   "turkey turkish germany german england english france french italy italian japan japanese russia russian spain spanish america american " +
+   "china chinese nationality nationalities name hobby hobbies free fun chess football basketball tennis volleyball games game toys toy " +
+   "science experiment trees tree flower flowers sun moon star sky rain snow wind world music art sport picture photo " +
+   "routines daily dressed homework adjectives numbers true false right wrong").split(" ").forEach(function (w) { if (w) EN_W[w] = 1; });
+  var WRD = /[A-Za-zÇĞİÖŞÜçğıöşüâîû]+(?:['’][A-Za-zçğıöşü]+)*/g;
+  function enMark(t) {
+    var toks = [], last = 0, m;
+    function push(x, c) { if (x) toks.push({ x: x, c: c }); }
+    WRD.lastIndex = 0;
+    while ((m = WRD.exec(t))) {
+      push(t.slice(last, m.index), "n"); last = m.index + m[0].length;
+      var w = m[0], k = w.toLowerCase().replace(/’/g, "'"), base = k.split("'")[0];
+      if (/[çğıöşüâîû]/.test(k)) push(w, "t");
+      else if (EN_W[k]) push(w, EN_AMB[k] ? "a" : "e");
+      else if (k.indexOf("'") > 0 && EN_W[base] && !EN_AMB[base]) { push(w.slice(0, base.length), "e"); push(w.slice(base.length + 1), "t"); }
+      else push(w, "t");
+    }
+    push(t.slice(last), "n");
+    // İki dilde de olan kısa kelimeler ("a", "on", "o") araya noktalama girmeden bitişen İngilizce kelime varsa İngilizce sayılır
+    function sp(x) { return x && x.c === "n" && /^[\s'-]+$/.test(x.x); }
+    toks.forEach(function (o, i) {
+      if (o.c !== "a") return;
+      var l = sp(toks[i - 1]) ? toks[i - 2] : null, r = sp(toks[i + 1]) ? toks[i + 2] : null;
+      o.c = (l && l.c === "e") || (r && (r.c === "e" || r.c === "a")) ? "e" : "t";
+    });
+    var out = "", inEn = false;
+    toks.forEach(function (o, i) {
+      if (o.c === "e") { if (!inEn) { out += "⟪"; inEn = true; } out += o.x; return; }
+      if (o.c === "n" && inEn) {
+        var nx = null; for (var j = i + 1; j < toks.length; j++) if (toks[j].c !== "n") { nx = toks[j].c; break; }
+        if (nx === "e" && !/[→=:;]/.test(o.x)) { out += o.x; return; }
+        var p = o.x.match(/^[?.!,]*/)[0]; out += p + "⟫" + o.x.slice(p.length); inEn = false; return;
+      }
+      if (inEn) { out += "⟫"; inEn = false; }
+      out += o.x;
+    });
+    if (inEn) out += "⟫";
+    return out.replace(/⟪⟫/g, "");
+  }
+  function enSegs(t) {
+    var a = [], re = /⟪([^⟫]*)⟫/g, last = 0, m;
+    while ((m = re.exec(t))) { if (m.index > last) a.push({ en: false, t: t.slice(last, m.index) }); a.push({ en: true, t: m[1] }); last = m.index + m[0].length; }
+    if (last < t.length) a.push({ en: false, t: t.slice(last) });
+    return a.filter(function (s) { return /[A-Za-z0-9ÇĞİÖŞÜçğıöşü]/.test(s.t); });
+  }
+  function speak(text, en) {
+    if (en === undefined) { var c = cur(); en = !!(c && c.s === "ing"); }
+    var t = speechText(text, en);
     if (!t) return;
+    if (en) t = enMark(t);
     try { if (window.Android && Android.speak) { if (Android.ttsOk && !Android.ttsOk()) toast("Telefonunda Türkçe ses paketi bulunamadı 😕"); Android.speak(t); return; } } catch (e) { }
     if ("speechSynthesis" in window) {
       speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(t); u.lang = "tr-TR"; u.rate = st.rate || 0.95; u.pitch = 1;
-      var tv = speechSynthesis.getVoices().filter(function (x) { return /^tr/i.test(x.lang); });
+      var all = speechSynthesis.getVoices();
+      var tv = all.filter(function (x) { return /^tr/i.test(x.lang); });
       var v = tv.filter(function (x) { return x.name === st.voice; })[0] || tv.filter(function (x) { return /natural|online|google|enhanced|premium/i.test(x.name); })[0] || tv[0];
-      if (v) u.voice = v;
+      var ev = all.filter(function (x) { return /^en[-_]GB/i.test(x.lang); }), eb = ev.filter(function (x) { return /natural|online|google|enhanced|premium/i.test(x.name); })[0] || ev[0];
+      var segs = enSegs(t);
       // Konuşmanın bittiği "Puhu Anlatıyor" ekranına bildirilir (yalnızca en son başlatılan konuşma için)
       var tok = ++spTok;
-      u.onstart = function () { if (tok === spTok && window.onTtsState) onTtsState("start"); };
-      u.onend = function () { if (tok === spTok && window.onTtsState) onTtsState("done"); };
-      u.onerror = function (e) { if (tok === spTok && window.onTtsState) onTtsState(e && /interrupt|cancel/.test(e.error) ? "stop" : "done"); };
-      speechSynthesis.speak(u);
+      segs.forEach(function (s, i) {
+        var u = new SpeechSynthesisUtterance(s.t); u.rate = st.rate || 0.95; u.pitch = 1;
+        if (s.en) { u.lang = "en-GB"; if (eb) u.voice = eb; } else { u.lang = "tr-TR"; if (v) u.voice = v; }
+        if (i === 0) u.onstart = function () { if (tok === spTok && window.onTtsState) onTtsState("start"); };
+        if (i === segs.length - 1) u.onend = function () { if (tok === spTok && window.onTtsState) onTtsState("done"); };
+        u.onerror = function (e) { if (tok === spTok && window.onTtsState) onTtsState(e && /interrupt|cancel/.test(e.error) ? "stop" : "done"); };
+        speechSynthesis.speak(u);
+      });
     } else toast("Sesli okuma bu cihazda desteklenmiyor");
   }
   function stopSpeak() { try { if (window.Android && Android.stop) Android.stop(); else if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch (e) { } }
@@ -1432,7 +1514,7 @@
     st: function () { return st; }, save: save, go: go, back: back, cur: cur, render: render, header: header, owl: owl,
     h: h, fmt: fmt, shuffle: shuffle, rnd: rnd, mmss: mmss, sfx: sfx, confetti: confetti, toast: toast,
     subj: subj, topic: topic, SUBJ: SUBJ, ORDER: ORDER, prep: prep, starsHtml: starsHtml, confirmModal: confirmModal,
-    closeModal: closeModal, touchStreak: touchStreak, addWrong: addWrong, speak: speak, stopSpeak: stopSpeak,
+    closeModal: closeModal, touchStreak: touchStreak, addWrong: addWrong, speak: speak, stopSpeak: stopSpeak, enText: function (x) { return enMark(speechText(x, true)); },
     register: function (views, acts) { var k; for (k in views) EXTRA_VIEWS[k] = views[k]; for (k in acts) ACT[k] = acts[k]; },
     onLeave: {}
   };

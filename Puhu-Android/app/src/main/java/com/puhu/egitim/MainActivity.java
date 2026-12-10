@@ -262,25 +262,68 @@ public class MainActivity extends Activity {
         });
     }
 
-    /** Uzun metinleri cümle sınırlarından bölerek sıraya ekler (TTS motorlarının uzunluk sınırı vardır). */
+    /** İngilizce parçalar için cihazdaki en iyi İngiliz (en-GB) sesi; yoksa başka bir İngilizce ses. */
+    private android.speech.tts.Voice englishVoice() {
+        try {
+            boolean online = isOnline();
+            android.speech.tts.Voice best = null; int bestScore = Integer.MIN_VALUE;
+            for (android.speech.tts.Voice v : tts.getVoices()) {
+                Locale l = v.getLocale();
+                if (!"en".equals(l.getLanguage())) continue;
+                // İnternetli İngiliz sesleri dil paketi indirilmemiş olsa da çalışır (yoksa telefondaki İngilizce sese düşer)
+                boolean missing = v.getFeatures() != null && v.getFeatures().contains("notInstalled");
+                if (missing && !(online && v.isNetworkConnectionRequired())) continue;
+                int s = v.getQuality() + ("GB".equals(l.getCountry()) ? 1000 : 0) + (v.isNetworkConnectionRequired() ? (online ? 60 : -5000) : 0);
+                if (s > bestScore) { bestScore = s; best = v; }
+            }
+            return best;
+        } catch (Exception e) { return null; }
+    }
+
+    /**
+     * Uzun metinleri cümle sınırlarından bölerek sıraya ekler (TTS motorlarının uzunluk sınırı vardır).
+     * ⟪ ⟫ arasındaki parçalar İngilizce sesle, geri kalanı Türkçe sesle okunur. Her konuşma isteği o anki
+     * sesi kendi parametresi olarak taşıdığından sırada bekleyen parçalar seslerini korur.
+     */
     private void speakChunks(String text) {
         if (tts == null || text == null) return;
-        String[] parts = text.split("(?<=[.!?…:;])\\s+");
-        StringBuilder buf = new StringBuilder(); int n = 0;
         tts.stop();
         // Ses "Otomatik" ise internet durumuna göre en doğal sesi yeniden seç (internet gidip gelebilir)
         if (prefs.getString("voice", "").isEmpty()) pickVoice("");
+        android.speech.tts.Voice tr = tts.getVoice();
+        android.speech.tts.Voice en = text.indexOf('⟪') >= 0 ? englishVoice() : null;
+        if (en == null) text = text.replace("⟪", "").replace("⟫", "");
+        // [ingilizce mi, metin] parçaları
+        java.util.List<Object[]> items = new java.util.ArrayList<>();
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("⟪([^⟫]*)⟫").matcher(text);
+        int last = 0;
+        while (m.find()) {
+            addChunks(items, text.substring(last, m.start()), false);
+            addChunks(items, m.group(1), true);
+            last = m.end();
+        }
+        addChunks(items, text.substring(last), false);
+        if (items.isEmpty()) return;
+        lastUtt = "p" + items.size();
+        boolean curEn = false;
+        for (int i = 0; i < items.size(); i++) {
+            boolean isEn = (Boolean) items.get(i)[0];
+            if (isEn != curEn) { try { tts.setVoice(isEn ? en : tr); } catch (Exception ignored) { } curEn = isEn; }
+            tts.speak((String) items.get(i)[1], i == 0 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, null, "p" + (i + 1));
+        }
+        if (curEn && tr != null) { try { tts.setVoice(tr); } catch (Exception ignored) { } }
+    }
+
+    private void addChunks(java.util.List<Object[]> items, String text, boolean en) {
+        if (text == null || !text.matches("(?s).*[\\p{L}\\p{N}].*")) return;
         // Parçalar uzun tutulur: her parça arasında küçük bir duraklama olduğundan az parça = daha akıcı okuma
         int max = Math.min(TextToSpeech.getMaxSpeechInputLength() - 100, 900);
-        for (String p : parts) {
-            if (buf.length() + p.length() > max && buf.length() > 0) {
-                n++; lastUtt = "p" + n;
-                tts.speak(buf.toString(), n == 1 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, null, lastUtt);
-                buf.setLength(0);
-            }
+        StringBuilder buf = new StringBuilder();
+        for (String p : text.trim().split("(?<=[.!?…:;])\\s+")) {
+            if (buf.length() + p.length() > max && buf.length() > 0) { items.add(new Object[]{en, buf.toString()}); buf.setLength(0); }
             buf.append(p).append(' ');
         }
-        if (buf.length() > 0) { n++; lastUtt = "p" + n; tts.speak(buf.toString(), n == 1 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, null, lastUtt); }
+        if (buf.length() > 0) items.add(new Object[]{en, buf.toString()});
     }
 
     // ---------- Sesli soru (konuşmayı yazıya çevirme) ----------
