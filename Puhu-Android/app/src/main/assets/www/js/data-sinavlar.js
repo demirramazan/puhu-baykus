@@ -90,13 +90,9 @@ window.PAST_EXAMS = [
     years: [
       { y: "6 Haziran 2026 · A kitapçığı", id: "2026A", q: "2026_06/6a266e77f19de311437551_F202606_ORTAK_DBAKIR_ERKEK_A_renkli.pdf", a: "2026_06/6a266e77c2f5f005649673_WhatsApp_Image_2026-06-06_at_175338.jpeg", min: 90 },
       { y: "24 Mayıs 2025 · A kitapçığı", id: "2025A", q: "2026_06/6a1ed892939a9277069917_2025.pdf", min: 90 },
-      { y: "2024", id: "2024", q: "2026_04/69d40e6eb4c48832556667_2024.pdf", min: 90 },
-      { y: "2023", id: "2023", q: "2026_04/69d40e5e852a6627092265_2023.pdf", min: 90 },
-      { y: "2020 (hafız İHO sınavı)", id: "2020", q: "2026_04/69d40e510fb84378499091_2020.pdf", min: 100 },
       { y: "2019 (hafız İHO sınavı) · A kitapçığı", id: "2019A", q: "2026_04/69d40e3f38f55452080278_2019.pdf", min: 100 },
       { y: "2018 (Konya hafız İHO sınavı)", id: "2018", q: "2026_04/69d40e2e90355332253568_2018.pdf", min: 100 },
-      { y: "2017 (Konya hafız İHO sınavı) · A kitapçığı", id: "2017A", q: "2026_04/69d40e22e2274191101448_2017.pdf", min: 100 },
-      { y: "2016 (Konya hafız İHO sınavı)", id: "2016", q: "2026_04/69d40e10547a2124569139_2016.pdf", min: 100 }
+      { y: "2017 (Konya hafız İHO sınavı) · A kitapçığı", id: "2017A", q: "2026_04/69d40e22e2274191101448_2017.pdf", min: 100 }
     ]
   },
   {

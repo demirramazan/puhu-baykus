@@ -100,5 +100,43 @@ window.EXTRA = (window.EXTRA || []).concat([
   ] },
   { s: "din", t: "d6", qs: [
     { q: "\"…Şüphesiz namaz hayâsızlıktan ve kötülükten alıkoyar…\" anlamındaki ayet, ibadetlerin hangi yönünü vurgular?", o: ["İnsanın ahlakını güzelleştirmesini", "Vücudu güçlendirmesini", "Zengin olmayı sağlamasını", "Uykuyu düzenlemesini"], e: "İbadetler insanı kötü davranışlardan uzaklaştırır, ahlakını güzelleştirir." }
+  ] },
+
+  // ===== Video derslerle birlikte çalışmak için (Selin Öğretmen konu anlatımlarındaki soru tiplerine benzer, özgün) =====
+  { s: "mat", t: "m1", qs: [
+    { q: "586 042 sayısındaki 8 rakamının basamak değeri kaçtır?", o: ["80 000", "8 000", "800", "8"], e: "8 on binler basamağındadır: 8 × 10 000 = 80 000." },
+    { q: "Binler bölüğündeki rakamları 4, 0, 7; birler bölüğündeki rakamları 1, 9, 5 olan sayı hangisidir?", o: ["407 195", "195 407", "470 195", "40 795"], e: "Önce binler bölüğü (407), sonra birler bölüğü (195) yazılır: 407 195." },
+    { q: "Okunuşu \"altı yüz yedi bin kırk\" olan sayı hangisidir?", o: ["607 040", "670 040", "607 400", "600 740"], e: "Altı yüz yedi bin → 607 000; kırk → 40. Toplam 607 040." },
+    { q: "Aşağıdaki sayılardan hangisi en büyüktür?", o: ["309 100", "309 010", "290 999", "300 910"], e: "Basamak sayıları eşit; soldan karşılaştırılır. 309 100'ün yüzler basamağı (1) 309 010'dakinden (0) büyüktür." },
+    { q: "Bir sayı en yakın yüzlüğe yuvarlanınca 4 700 oluyor. Bu sayı aşağıdakilerden hangisi olabilir?", o: ["4 652", "4 649", "4 751", "4 760"], e: "4 650 ile 4 749 arasındaki sayılar 4 700'e yuvarlanır." },
+    { q: "En yakın onluğa yuvarlandığında 380 olan en büyük doğal sayı kaçtır?", o: ["384", "385", "389", "375"], e: "375–384 arası sayılar 380'e yuvarlanır; 385 ise 390'a yuvarlanır." },
+    { q: "5, 12, 19, 26, … örüntüsünün 8. terimi kaçtır?", o: ["54", "47", "61", "56"], e: "Kural: 7'şer artıyor. 8. terim = 5 + 7 × 7 = 54." },
+    { q: "İlk terimi 2 olan ve her adımda bir önceki terimin 3 katı alınarak oluşturulan örüntünün 4. terimi kaçtır?", o: ["54", "18", "162", "24"], e: "2, 6, 18, 54." }
+  ] },
+  { s: "mat", t: "m4", qs: [
+    { q: "Bölen 8, bölüm 46, kalan 5 olan bölme işleminde bölünen kaçtır?", o: ["373", "368", "378", "59"], e: "Bölünen = bölen × bölüm + kalan = 8 × 46 + 5 = 373." },
+    { q: "Bölenin 9 olduğu bir bölme işleminde kalan en çok kaç olabilir?", o: ["8", "9", "7", "0"], e: "Kalan her zaman bölenden küçüktür: en çok 8." },
+    { q: "345 çikolata 6'lık paketlere konulacak. Bütün çikolataların paketlenmesi için en az kaç paket gerekir?", o: ["58", "57", "56", "59"], e: "345 ÷ 6 = 57, kalan 3. Artan 3 çikolata için bir paket daha gerekir: 58." }
+  ] },
+  { s: "mat", t: "m5", qs: [
+    { q: "Aşağıdakilerden hangisi bileşik kesirdir?", o: ["7/5", "3/8", "5/9", "1/2"], e: "Payı paydasından büyük ya da eşit olan kesir bileşik kesirdir: 7 > 5." },
+    { q: "2 tam 3/4 kesrinin bileşik kesir olarak yazılışı hangisidir?", o: ["11/4", "9/4", "5/4", "23/4"], e: "2 × 4 + 3 = 11 → 11/4." },
+    { q: "Payı 5 olan bir basit kesrin paydası en az kaç olabilir?", o: ["6", "5", "4", "10"], e: "Basit kesirde pay paydadan küçüktür; payda en az 6 olur." }
+  ] },
+  { s: "fen", t: "f1", qs: [
+    { q: "Ayrışmış kaya parçaları ile çürümüş bitki ve hayvan kalıntılarından oluşan, yer kabuğunun en üstündeki katman hangisidir?", o: ["Toprak", "Magma", "Fosil", "Maden"], e: "Toprak, canlıların yaşamını sürdürdüğü yer kabuğunun üst katmanıdır." },
+    { q: "Dünya'nın kendi ekseni etrafında dönmesinin sonucu hangisidir?", o: ["Gece ile gündüzün oluşması", "Mevsimlerin oluşması", "Bir yılın 365 gün olması", "Depremlerin oluşması"], e: "Dönme hareketi 24 saatte tamamlanır; gece ve gündüz oluşur." }
+  ] },
+  { s: "fen", t: "f2", qs: [
+    { q: "Vücudumuzun büyümesi ve onarımı için gereken protein bakımından en zengin besin hangisidir?", o: ["Yumurta", "Bal", "Tereyağı", "Elma"], e: "Yumurta, et, süt ve baklagiller proteince zengindir." },
+    { q: "Elif kahvaltıda peynir, ekmek, zeytin ve domates yedi. Ekmekten en çok hangi besin öğesini almıştır?", o: ["Karbonhidrat", "Protein", "Vitamin", "Su"], e: "Ekmek, makarna, pirinç gibi tahıllar karbonhidrat bakımından zengindir; vücuda enerji verir." }
+  ] },
+  { s: "fen", t: "f3", qs: [
+    { q: "Aşağıdakilerin hangisinde kuvvet duran bir cismi harekete geçirmiştir?", o: ["Penaltı noktasında duran topa vurulması", "Yuvarlanan topun ayakla durdurulması", "Kaleye giden topun kafayla yön değiştirmesi", "Hamurun ezilerek yassılması"], e: "Duran top, vurulunca hareket etmeye başlar." },
+    { q: "Bisikletle hızla giden Can frene basıyor. Can kuvvetin hangi etkisinden yararlanmıştır?", o: ["Yavaşlatma", "Hızlandırma", "Şekil değiştirme", "Hareket ettirme"], e: "Fren, hareket eden bisikleti yavaşlatır." }
+  ] },
+  { s: "fen", t: "f4", qs: [
+    { q: "Aşağıdaki maddelerden hangisi suyu emer?", o: ["Pamuk", "Cam", "Plastik", "Metal kaşık"], e: "Pamuk, sünger, kâğıt havlu gibi maddeler suyu emer." },
+    { q: "Aşağıdaki eşyalardan hangisi kırılgan bir maddeden yapılmıştır?", o: ["Porselen tabak", "Lastik eldiven", "Yün kazak", "Tahta cetvel"], e: "Porselen ve cam darbe alınca kolayca kırılır." }
   ] }
 ]);

@@ -1,7 +1,7 @@
 // Konu konu video dersler (YouTube video kimlikleri oEmbed ile doğrulanmıştır, Aralık 2026).
 // Anahtar = konu anahtarı (data-*.js içindeki "key"). v = video kimliği, t = başlık, a = kanal
 // Seçim: 4. sınıf düzeyine uygun, tanınmış eğitim kanallarından (Tonguç, İlkokul Destek Akademisi,
-// Setenay Öğretmen, Ms. Jasmin ELT, Çalışkan Okul, Çalışkan Okul, vb.) konu anlatımları; kısa/alakasız videolar yok.
+// Setenay Öğretmen, Ms. Jasmin ELT, Çalışkan Okul, Selin Öğretmen vb.) konu anlatımları; kısa/alakasız videolar yok.
 window.TOPIC_VIDEOS = {
   t1: [
     { v: "12IiozluYXk", t: "Ana Duygu ve Ana Düşünce", a: "tonguç 4. SINIF" },
@@ -68,7 +68,12 @@ window.TOPIC_VIDEOS = {
     { v: "xuZ3a8-7v80", t: "4, 5 ve 6 Basamaklı Doğal Sayılar", a: "Çalışkan Okul" },
     { v: "FpJydTkeA4w", t: "Bölükler, Basamaklar ve Basamak Değerleri", a: "Çalışkan Okul" },
     { v: "3Zc3_YV1Tq8", t: "En Yakın Onluğa ve Yüzlüğe Yuvarlama (Kısa)", a: "Çalışkan Okul" },
-    { v: "wmNpidS9Ois", t: "Doğal Sayıları Sıralama", a: "Çalışkan Okul" }
+    { v: "wmNpidS9Ois", t: "Doğal Sayıları Sıralama", a: "Çalışkan Okul" },
+    { v: "u8xZfu2VDJc", t: "Basamak Adı ve Basamak Değeri (Selin Öğretmen)", a: "Selin Öğretmen" },
+    { v: "aJNhlR6K9r8", t: "4, 5 ve 6 Basamaklı Sayıların Okunuşu ve Yazılışı (Selin Öğretmen)", a: "Selin Öğretmen" },
+    { v: "c8nSpM-NT-4", t: "Doğal Sayıları Karşılaştırma ve Sıralama (Selin Öğretmen)", a: "Selin Öğretmen" },
+    { v: "vlVAlQVkDCk", t: "Doğal Sayıları Yuvarlama (Selin Öğretmen)", a: "Selin Öğretmen" },
+    { v: "3KeDn5V8FU0", t: "Sayı Örüntüleri (Selin Öğretmen)", a: "Selin Öğretmen" }
   ],
   m2: [
     { v: "gORUj5m-1_A", t: "Doğal Sayılarla Toplama ve Çıkarma", a: "tonguç 4. SINIF" },
@@ -93,14 +98,16 @@ window.TOPIC_VIDEOS = {
     { v: "DufgNI-PKdc", t: "Bölme İşlemi", a: "tonguç 4. SINIF" },
     { v: "ybxcPP2WyNc", t: "Bölme İşlemi (Setenay Öğretmen)", a: "Setenay Öğretmen" },
     { v: "6sMW8-ZlKf0", t: "Bölme İşlemi Problemleri", a: "İlkokul Destek Akademisi" },
-    { v: "tr31JAQ0N3U", t: "Bölme İşlemi Problemleri (Setenay Öğretmen)", a: "Setenay Öğretmen" }
+    { v: "tr31JAQ0N3U", t: "Bölme İşlemi Problemleri (Setenay Öğretmen)", a: "Setenay Öğretmen" },
+    { v: "TLLdfjhiEU0", t: "Bölme İşlemi (Selin Öğretmen)", a: "Selin Öğretmen" }
   ],
   m5: [
     { v: "ucZVHGeNV1k", t: "Kesirler", a: "tonguç 4. SINIF" },
     { v: "0I1DqF45Q4Q", t: "Basit, Bileşik ve Tam Sayılı Kesirler", a: "Setenay Öğretmen" },
     { v: "SUJIeW4NX2w", t: "Kesirlerle İşlemler", a: "tonguç 4. SINIF" },
     { v: "FVEmXpvlMtY", t: "Kesirler ve Kesir Çeşitleri", a: "Çalışkan Okul" },
-    { v: "VehJhydt5yE", t: "Kesir Problemleri", a: "Çalışkan Okul" }
+    { v: "VehJhydt5yE", t: "Kesir Problemleri", a: "Çalışkan Okul" },
+    { v: "lm-NWjcrh5w", t: "Basit, Bileşik ve Tam Sayılı Kesirler (Selin Öğretmen)", a: "Selin Öğretmen" }
   ],
   m6: [
     { v: "oRwaZKDSflA", t: "Zaman Ölçme", a: "tonguç 4. SINIF" },
@@ -154,7 +161,8 @@ window.TOPIC_VIDEOS = {
     { v: "xzFYjnDoPEg", t: "Dünya'nın Hareketleri", a: "İlkokul Destek Akademisi" },
     { v: "mn3_gq5VmII", t: "Dönme ve Dolanma Hareketi", a: "Çalışkan Okul" },
     { v: "O5y9Bj9v5aU", t: "Fosiller Nasıl Oluşur?", a: "Çalışkan Okul" },
-    { v: "ECKV67lgkf0", t: "Madenler", a: "Çalışkan Okul" }
+    { v: "ECKV67lgkf0", t: "Madenler", a: "Çalışkan Okul" },
+    { v: "rgwg1cVnnsM", t: "Yer Kabuğu ve Dünyamızın Hareketleri (Selin Öğretmen)", a: "Selin Öğretmen" }
   ],
   f2: [
     { v: "LJ8L1hF2DDc", t: "Besinler ve Özellikleri", a: "tonguç 4. SINIF" },
@@ -162,20 +170,23 @@ window.TOPIC_VIDEOS = {
     { v: "4kPHemwh74o", t: "Besinler ve Özellikleri (Çalışkan Okul)", a: "Çalışkan Okul" },
     { v: "aN5UzR-xniA", t: "Sağlıklı Yaşam İçin Besinlerin Önemi", a: "Çalışkan Okul" },
     { v: "4xBOs6C32sQ", t: "Beslenme ve Sağlık", a: "Çalışkan Okul" },
-    { v: "JWKGaORNdzw", t: "Sigaranın Zararları", a: "Çalışkan Okul" }
+    { v: "JWKGaORNdzw", t: "Sigaranın Zararları", a: "Çalışkan Okul" },
+    { v: "oH-r0sjpW-8", t: "Besinler ve Özellikleri (Selin Öğretmen)", a: "Selin Öğretmen" }
   ],
   f3: [
     { v: "mHcP3jQs4DY", t: "Kuvvetin Etkileri", a: "tonguç 4. SINIF" },
     { v: "ceENj_viZVE", t: "Kuvvetin Cisimler Üzerindeki Etkileri", a: "İlkokul Destek Akademisi" },
     { v: "U4_mt1oMt8s", t: "Kuvvetin Etkileri (Esra Demir İnal)", a: "Esra DEMİR İNAL" },
     { v: "EA0EFfB_13c", t: "Mıknatıs ve Etkileri", a: "tonguç 4. SINIF" },
-    { v: "ThSDZ45OnIY", t: "Kuvvetin Yön Değiştirici Etkisi", a: "Çalışkan Okul" }
+    { v: "ThSDZ45OnIY", t: "Kuvvetin Yön Değiştirici Etkisi", a: "Çalışkan Okul" },
+    { v: "KD9Gq7mLgaQ", t: "Kuvvetin Etkileri (Selin Öğretmen)", a: "Selin Öğretmen" }
   ],
   f4: [
     { v: "U0XIK0hKohk", t: "Maddeyi Niteleyen ve Ölçülebilir Özellikler", a: "tonguç 4. SINIF" },
     { v: "lQTk_LbWeLc", t: "Maddenin Halleri", a: "tonguç 4. SINIF" },
     { v: "aD7EHg4NPHI", t: "Saf Madde ve Karışım", a: "tonguç 4. SINIF" },
-    { v: "Vq0fZnbRLb8", t: "Maddenin Isı ile Etkileşimi", a: "tonguç 4. SINIF" }
+    { v: "Vq0fZnbRLb8", t: "Maddenin Isı ile Etkileşimi", a: "tonguç 4. SINIF" },
+    { v: "EpqfY0m9U24", t: "Maddenin Özellikleri (Selin Öğretmen)", a: "Selin Öğretmen" }
   ],
   f5: [
     { v: "lp5PJjAIAIU", t: "Aydınlatma Teknolojileri ve Uygun Aydınlatma", a: "tonguç 4. SINIF" },
