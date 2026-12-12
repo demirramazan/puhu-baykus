@@ -73,5 +73,41 @@ window.PAST_EXAMS = [
       { y: "2023 · B kitapçığı", id: "2023B", q: "%2F2022-2023%20%C4%B0HO%20SINAV%20SORULARI.pdf", a: "%2F2022_2023_cevap%20anahtari.pdf", min: 110 },
       { y: "4. sınıf deneme sınavı (yayınevi denemesi)", id: "deneme1", q: "%2F4%20SINIF%20DENEME%20SINAVI%20%201.pdf", a: "%2Fdeneme%201%20in%20CEVAP%20ANAHTARI.pdf", min: 110 }
     ]
+  },
+  {
+    id: "bursa", school: "Uludağ Anadolu İmam Hatip Lisesi (Hafızlık Proje Ortaokulu)", city: "Bursa / Kestel",
+    page: "https://uludagaihl.meb.k12.tr/icerikler/2025sinavsorulari_16360134.html",
+    base: "https://uludagaihl.meb.k12.tr/meb_iys_dosyalar/16/17/768153/",
+    years: [
+      { y: "24 Mayıs 2025 · A kitapçığı", id: "2025A", q: "dosyalar/2025_05/25023419_24mayiskitapcikbursalara.adetsb.pdf", a: "resimler/2025_05/25024308_2025bursahafizihocanahtar5dersli.jpg", min: 90 },
+      { y: "24 Mayıs 2025 · B kitapçığı", id: "2025B", q: "dosyalar/2025_05/25023442_24mayiskitapcikbursalarb.adetsb.pdf", a: "resimler/2025_05/25024308_2025bursahafizihocanahtar5dersli.jpg", min: 90 }
+    ]
+  },
+  {
+    id: "diyarbakir", school: "Diyarbakır Hafız İmam Hatip Ortaokulu", city: "Diyarbakır / Bağlar",
+    page: "https://diyarbakirhafiziho.meb.k12.tr/icerikler/gecmisyillardacikmissecmesinavsorulari_12550699.html",
+    base: "https://diyarbakirhafiziho.meb.k12.tr/meb_iys_dosyalar/21/15/767123/dosyalar/",
+    years: [
+      { y: "6 Haziran 2026 · A kitapçığı", id: "2026A", q: "2026_06/6a266e77f19de311437551_F202606_ORTAK_DBAKIR_ERKEK_A_renkli.pdf", a: "2026_06/6a266e77c2f5f005649673_WhatsApp_Image_2026-06-06_at_175338.jpeg", min: 90 },
+      { y: "24 Mayıs 2025 · A kitapçığı", id: "2025A", q: "2026_06/6a1ed892939a9277069917_2025.pdf", min: 90 },
+      { y: "2024", id: "2024", q: "2026_04/69d40e6eb4c48832556667_2024.pdf", min: 90 },
+      { y: "2023", id: "2023", q: "2026_04/69d40e5e852a6627092265_2023.pdf", min: 90 },
+      { y: "2020 (hafız İHO sınavı)", id: "2020", q: "2026_04/69d40e510fb84378499091_2020.pdf", min: 100 },
+      { y: "2019 (hafız İHO sınavı) · A kitapçığı", id: "2019A", q: "2026_04/69d40e3f38f55452080278_2019.pdf", min: 100 },
+      { y: "2018 (Konya hafız İHO sınavı)", id: "2018", q: "2026_04/69d40e2e90355332253568_2018.pdf", min: 100 },
+      { y: "2017 (Konya hafız İHO sınavı) · A kitapçığı", id: "2017A", q: "2026_04/69d40e22e2274191101448_2017.pdf", min: 100 },
+      { y: "2016 (Konya hafız İHO sınavı)", id: "2016", q: "2026_04/69d40e10547a2124569139_2016.pdf", min: 100 }
+    ]
+  },
+  {
+    id: "sivas", school: "Sivas Proje İmam Hatip Ortaokulları ortak seçme sınavı", city: "Sivas (İl Millî Eğitim, Ölçme Değerlendirme Merkezi)",
+    page: "https://sivasodm.meb.gov.tr/www/proje-imam-hatip-ortaokullarina-ogrenci-secme-sinavi-cikmis-sorulari/icerik/182",
+    base: "https://sivasodm.meb.gov.tr/meb_iys_dosyalar/2025_05/",
+    years: [
+      { y: "2024 · A kitapçığı", id: "2024", q: "13184029_2024.pdf", min: 100 },
+      { y: "2023 · A kitapçığı", id: "2023", q: "13184005_2023.pdf", min: 100 },
+      { y: "2022 · A kitapçığı", id: "2022", q: "13183940_2022.pdf", min: 100 },
+      { y: "2021 · A kitapçığı", id: "2021", q: "13183900_2021.pdf", min: 100 }
+    ]
   }
 ];

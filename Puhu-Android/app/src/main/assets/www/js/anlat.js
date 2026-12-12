@@ -151,7 +151,9 @@
       { k: "step", raw: "2️⃣ Bildiklerini hatırla, yanlış şıkları ele.", say: "İkinci adım: bildiklerini hatırla ve yanlış şıkları ele." },
       { k: "ans", raw: q.o[0], say: "Üçüncü adım: cevabı seç. Doğru cevap " + q.o[0] + "." },
       { k: "why", raw: q.e, say: "Çünkü " + q.e }] });
-    scenes.push(askScene("Başka sorun var mı" + (nm() ? " " + nm() : "") + "? İstersen seni bir soruyla deneyeyim."));
+    var end = askScene("Başka sorun var mı" + (nm() ? " " + nm() : "") + "? İstersen seni bir soruyla deneyeyim.");
+    end.segs[0].opts = [{ l: "✅ Beni bir soruyla dene", act: "talkQuiz", d: top }, { l: "🙋 Başka sorum var", act: "talkReply", d: { r: "other" } }];
+    scenes.push(end);
     start(scenes, top);
   }
   function puhuReply(code) {
@@ -288,8 +290,16 @@
     var a = (r.acts || []).filter(function (x) { return x.d && x.d.s && x.d.t; })[0];
     return a ? { s: a.d.s, t: a.d.t } : null;
   }
+  // "Beni bir soruyla dene", "soru sor", (soru teklif edildiyse) "evet / olur" gibi istekler: konudan soru sorulur
+  var QUIZ_RE = /(soru(yla|lar|dan)?\s*(sor|dene|ver|çöz)|beni\s*(bir\s*)?(soru(yla)?\s*)?dene|test\s*(et|yap)|deneyelim|deneyeyim|soru\s*daha)/i;
+  var YES_RE = /^(evet|olur|tamam|hadi|isterim|dene|sor|tabii|tabi|elbette)\b/i;
+  var quizAct = null;
   function ask(q) {
     q = String(q || "").trim(); if (!q) return;
+    if (T && quizAct && q.length < 60) {
+      var cs = T.flat.length ? seg() : null, offered = cs && /soru/i.test((cs.raw || "") + " " + ((cs.log || []).slice(-1)[0] || {}).t);
+      if (QUIZ_RE.test(q) || (offered && YES_RE.test(q))) { quizAct(T.topic || {}); return; }
+    }
     if (!T) T = session([askScene("")]);
     pause(); T.thinking = q; A.render(); mood("think");
     setTimeout(function () {
@@ -444,7 +454,7 @@
     talkTopic: function (d) { topicSession(d.s, d.t, d.i); },
     talkDoc: function (d) { var S = A.subj(d.s), Tp = A.topic(d.s, d.t); start([lessonScene(S, Tp, Tp.lesson[+d.i], true), askScene(endText(true))], { s: d.s, t: d.t }); T.sec = +d.i; },
     talkTips: function (d) { examTips({ s: d.s, t: d.t }); },
-    talkQuiz: function (d) { var S = d.s ? A.subj(d.s) : null, Tp = d.t ? A.topic(d.s, d.t) : null, z = quizScene(S, Tp, null, A.rnd(["Bir soru daha geliyor!", "Sıradaki soru!", "Hazır mısın? İşte yeni soru!", "Hadi bakalım, bu soruyu da bil!"])); if (z) start([z, quizAgain(d.s ? { s: d.s, t: d.t } : {})], d.s ? { s: d.s, t: d.t } : null); },
+    talkQuiz: quizAct = function (d) { var S = d.s ? A.subj(d.s) : null, Tp = d.t ? A.topic(d.s, d.t) : null, z = quizScene(S, Tp, null, A.rnd(["Bir soru daha geliyor!", "Sıradaki soru!", "Hazır mısın? İşte yeni soru!", "Hadi bakalım, bu soruyu da bil!"])); if (z) start([z, quizAgain(d.s ? { s: d.s, t: d.t } : {})], d.s ? { s: d.s, t: d.t } : null); },
     talkReply: function (d) {
       var s = seg(); if (!s || !s.conv) return;
       var R = puhuReply(d.r); s.log.push({ p: 0, t: R.me }, { p: 1, t: R.t }); s.opts = R.opts || (R.then ? [] : null);

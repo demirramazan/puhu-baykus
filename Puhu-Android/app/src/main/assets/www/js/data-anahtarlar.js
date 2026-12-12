@@ -800,5 +800,268 @@ window.PAST_KEYS = {
     "CDCAB"
    ]
   ]
+ },
+ "bursa_2025A": {
+  "A": [
+   [
+    "Türkçe",
+    "ABCBDACACDBCABD"
+   ],
+   [
+    "Matematik",
+    "CADBACBCDABCDABDCDBA"
+   ],
+   [
+    "Fen Bilimleri",
+    "CADBBCDCABACDDB"
+   ],
+   [
+    "Sosyal Bilgiler",
+    "BADCC"
+   ],
+   [
+    "Din Kültürü",
+    "CDBCA"
+   ]
+  ]
+ },
+ "bursa_2025B": {
+  "B": [
+   [
+    "Türkçe",
+    "ADBCDACAACDBCAB"
+   ],
+   [
+    "Matematik",
+    "DCDBACADBACBCDABCDAB"
+   ],
+   [
+    "Fen Bilimleri",
+    "DCABACDCDBCADBB"
+   ],
+   [
+    "Sosyal Bilgiler",
+    "DCCBA"
+   ],
+   [
+    "Din Kültürü",
+    "DBCAC"
+   ]
+  ]
+ },
+ "diyarbakir_2026A": {
+  "_neg": 3,
+  "_note": "Bu sınavda 3 yanlış 1 doğruyu götürür; puanın netten hesaplanır. Boş bırakmak yanlıştan iyidir!",
+  "A": [
+   [
+    "Türkçe",
+    "DBACBACDCABDACD"
+   ],
+   [
+    "Matematik",
+    "ACDDBABBCBDACCA"
+   ],
+   [
+    "Fen Bilimleri",
+    "DCCBAACADA"
+   ],
+   [
+    "Sosyal Bilgiler",
+    "DABBCABDDC"
+   ],
+   [
+    "Din Kültürü",
+    "DABDCBDCAB"
+   ]
+  ]
+ },
+ "diyarbakir_2025A": {
+  "_neg": 3,
+  "_note": "Bu sınavda 3 yanlış 1 doğruyu götürür; puanın netten hesaplanır. Boş bırakmak yanlıştan iyidir!",
+  "A": [
+   [
+    "Türkçe",
+    "ABCBDACACDBCABD"
+   ],
+   [
+    "Matematik",
+    "CADBACBCDABCDAB"
+   ],
+   [
+    "Fen Bilimleri",
+    "CADBBCDCAB"
+   ],
+   [
+    "Sosyal Bilgiler",
+    "BADCCABDCA"
+   ],
+   [
+    "Din Kültürü",
+    "CDBCADACBA"
+   ]
+  ]
+ },
+ "diyarbakir_2019A": {
+  "_note": "1. bölümün 18. sorusunda bütün şıklar doğru sayılmıştır (iptal).",
+  "A": [
+   [
+    "1. Bölüm",
+    "CCADBADDCACDBAACAXACCBCABDACDABCDACADBBA"
+   ],
+   [
+    "2. Bölüm",
+    "DDBCADBABCDCADBCADBDBABDCAABDABCDCABCBDC"
+   ]
+  ]
+ },
+ "diyarbakir_2018": {
+  "A": [
+   [
+    "1. Bölüm",
+    "ABDACDCBBDCCBDADACBCCADCBADDACCABDCBDCAA"
+   ],
+   [
+    "2. Bölüm",
+    "CABCCBDBABBDADCBCDBADADCBCBADCADBDCBBCAC"
+   ]
+  ],
+  "B": [
+   [
+    "1. Bölüm",
+    "CBBDABDACDACBCCCBDADADDACCADCBBDCAACABDC"
+   ],
+   [
+    "2. Bölüm",
+    "CBDBABBDADCBCDBADACABCDCADBDCBBCACDCBCBA"
+   ]
+  ]
+ },
+ "diyarbakir_2017A": {
+  "A": [
+   [
+    "1. Bölüm",
+    "BABDCADBACBACADCCABBADACCADCDCCBDACABBDA"
+   ],
+   [
+    "2. Bölüm",
+    "BDBADCBCBABDDBCABDDAABBCDADCBABCABDADBCA"
+   ]
+  ]
+ },
+ "sivas_2024": {
+  "_note": "Bu sınavda yanlışlar doğruları götürmez. Cevap anahtarı kitapçığın son sayfasındadır.",
+  "A": [
+   [
+    "Türkçe",
+    "ADBDACBADC"
+   ],
+   [
+    "Matematik",
+    "CADBCCDBAD"
+   ],
+   [
+    "Din Kültürü",
+    "DCBCBDABDA"
+   ],
+   [
+    "Fen Bilimleri",
+    "DBDCABADCB"
+   ],
+   [
+    "Sosyal Bilgiler",
+    "CBCADADBCD"
+   ],
+   [
+    "İngilizce / Genel Kültür",
+    "ABCADBCBDC"
+   ]
+  ]
+ },
+ "sivas_2023": {
+  "_note": "Bu sınavda yanlışlar doğruları götürmez. Cevap anahtarı kitapçığın son sayfasındadır.",
+  "A": [
+   [
+    "Türkçe",
+    "CCDABADBDA"
+   ],
+   [
+    "Matematik",
+    "DBABDAACBC"
+   ],
+   [
+    "Din Kültürü",
+    "DACDBCBCDA"
+   ],
+   [
+    "Fen Bilimleri",
+    "CBCBCACDAC"
+   ],
+   [
+    "Sosyal Bilgiler",
+    "ACDBDCBCBA"
+   ],
+   [
+    "İngilizce / Genel Kültür",
+    "DBCCAABACC"
+   ]
+  ]
+ },
+ "sivas_2022": {
+  "_note": "Bu sınavda yanlışlar doğruları götürmez. Cevap anahtarı kitapçığın son sayfasındadır.",
+  "A": [
+   [
+    "Türkçe",
+    "BADBABCDCD"
+   ],
+   [
+    "Matematik",
+    "ADACDABBDC"
+   ],
+   [
+    "Din Kültürü",
+    "BACDCDABBD"
+   ],
+   [
+    "Fen Bilimleri",
+    "BACDDACCBB"
+   ],
+   [
+    "Sosyal Bilgiler",
+    "BDCACDBBBC"
+   ],
+   [
+    "İngilizce / Genel Kültür",
+    "BCACDABCBD"
+   ]
+  ]
+ },
+ "sivas_2021": {
+  "_note": "Bu sınavda yanlışlar doğruları götürmez. Cevap anahtarı kitapçığın son sayfasındadır.",
+  "A": [
+   [
+    "Türkçe",
+    "DACBBCDCCB"
+   ],
+   [
+    "Matematik",
+    "CABACDBAAC"
+   ],
+   [
+    "Din Kültürü",
+    "CDCADABDCB"
+   ],
+   [
+    "Fen Bilimleri",
+    "ADDBDBDCCD"
+   ],
+   [
+    "Sosyal Bilgiler",
+    "ABDBDDCBAA"
+   ],
+   [
+    "İngilizce / Genel Kültür",
+    "BCBDCCDBCA"
+   ]
+  ]
  }
 };

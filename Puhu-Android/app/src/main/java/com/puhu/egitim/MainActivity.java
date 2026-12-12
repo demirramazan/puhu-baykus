@@ -453,6 +453,16 @@ public class MainActivity extends Activity {
     }
 
     // ---------- Güvenlik: yalnızca bilinen eğitim sitelerine izin ver ----------
+    private HttpURLConnection openPdf(String url, String cookie) throws IOException {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) Puhu/1.0");
+        if (cookie != null) c.setRequestProperty("Cookie", cookie);
+        c.setConnectTimeout(20000);
+        c.setReadTimeout(60000);
+        c.setInstanceFollowRedirects(true);
+        return c;
+    }
+
     private static final long MAX_PDF_BYTES = 160L * 1024 * 1024;
 
     /** Kitapçık/kitap indirilebilecek adresler: MEB, EBA ve okul siteleri (yalnızca https). */
@@ -639,12 +649,20 @@ public class MainActivity extends Activity {
             if (!dir.exists() && !dir.mkdirs()) throw new IOException("klasör");
             File part = new File(dir, "doc.pdf.part");
 
-            HttpURLConnection c = (HttpURLConnection) new URL(resolveDownloadUrl(url)).openConnection();
-            c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) Puhu/1.0");
-            c.setConnectTimeout(20000);
-            c.setReadTimeout(60000);
-            c.setInstanceFollowRedirects(true);
+            String dl = resolveDownloadUrl(url);
+            HttpURLConnection c = openPdf(dl, null);
             int code = c.getResponseCode();
+            // Bazı okul siteleri ilk istekte çerez isteyen kısa bir kontrol sayfası döndürür; çerezle bir kez daha denenir
+            String ct = c.getContentType();
+            if (code == 200 && ct != null && ct.contains("html")) {
+                String body;
+                try (InputStream in = c.getInputStream()) { byte[] b = new byte[4096]; int n0 = in.read(b); body = n0 > 0 ? new String(b, 0, n0, StandardCharsets.UTF_8) : ""; }
+                c.disconnect();
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("document\\.cookie=\"([A-Za-z0-9_-]+=[A-Za-z0-9]+)").matcher(body);
+                if (!m.find()) throw new IOException("kitapçık yerine sayfa geldi");
+                c = openPdf(dl, m.group(1));
+                code = c.getResponseCode();
+            }
             if (code != 200) throw new IOException("HTTP " + code);
             // Yönlendirme sonrası adres de izinli olmalı
             if (!isPdfHostAllowed(c.getURL().toString())) throw new IOException("izinsiz adres");
