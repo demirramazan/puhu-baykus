@@ -192,6 +192,7 @@
   function play() {
     clearTimeout(timer);
     if (!T || !onTalk()) return;
+    if (hidden) { T.sus = true; T.paused = false; return; }
     T.paused = false;
     var s = seg();
     // Her cümlede farklı bir hareket: tahtayı göster, başını eğ, başını salla, kanatlarını aç
@@ -220,6 +221,12 @@
     var cb = T.cb; T.cb = null;
     if (cb && !T.paused) timer = setTimeout(function () { if (!T || T.paused) return; if (!onTalk()) { T.paused = true; return; } cb(); }, T.gap);
   }
+  // Ekran kapanınca anlatım duraklar, açılınca o cümleden devam eder
+  var hidden = false;
+  function appPause() { hidden = true; if (T && !T.paused && T.wait && onTalk()) { T.sus = true; T.wait = false; clearTimeout(timer); A.stopSpeak(); mood(""); } }
+  function appResume() { hidden = false; if (T && T.sus) { T.sus = false; if (onTalk() && !T.paused) setTimeout(function () { if (T && !T.paused && !T.wait && onTalk()) play(); }, 600); } }
+  window.onAppPause = appPause; window.onAppResume = appResume;
+  document.addEventListener("visibilitychange", function () { if (document.hidden) appPause(); else appResume(); });
   window.onTtsState = function (s) {
     if (!T) return;
     if (s === "start") { T.evt = true; return; }

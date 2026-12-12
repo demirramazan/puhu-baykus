@@ -257,7 +257,8 @@ public class MainActivity extends Activity {
         tts.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener() {
             @Override public void onStart(String id) { if ("p1".equals(id)) callJs("window.onTtsState&&onTtsState('start')"); }
             @Override public void onDone(String id) { if (id != null && id.equals(lastUtt)) callJs("window.onTtsState&&onTtsState('done')"); }
-            @Override public void onError(String id) { callJs("window.onTtsState&&onTtsState('done')"); }
+            @Override public void onError(String id) { onTtsError(id); }
+            @Override public void onError(String id, int code) { onTtsError(id); }
             @Override public void onStop(String id, boolean interrupted) { if (id != null && id.equals(lastUtt)) callJs("window.onTtsState&&onTtsState('stop')"); }
         });
     }
@@ -285,9 +286,50 @@ public class MainActivity extends Activity {
      * ⟪ ⟫ arasındaki parçalar İngilizce sesle, geri kalanı Türkçe sesle okunur. Her konuşma isteği o anki
      * sesi kendi parametresi olarak taşıdığından sırada bekleyen parçalar seslerini korur.
      */
+    /** Sıradaki parçalar: internet sesi hata verirse kalan parçalar telefondaki sesle yeniden okunur. */
+    private volatile java.util.List<Object[]> curItems = null;
+    private volatile android.speech.tts.Voice curEnVoice = null;
+    private volatile boolean fellBack = false;
+    private void onTtsError(String id) {
+        int n = 0;
+        try { n = Integer.parseInt(id.substring(1)); } catch (Exception ignored) { }
+        java.util.List<Object[]> items = curItems;
+        android.speech.tts.Voice v = tts != null ? tts.getVoice() : null;
+        if (items != null && n >= 1 && n <= items.size() && !fellBack && v != null && v.isNetworkConnectionRequired()) {
+            fellBack = true; final int from = n - 1;
+            runOnUiThread(() -> {
+                try {
+                    android.speech.tts.Voice local = null; int best = Integer.MIN_VALUE;
+                    for (android.speech.tts.Voice x : tts.getVoices()) {
+                        if (!"tr".equals(x.getLocale().getLanguage()) || x.isNetworkConnectionRequired()) continue;
+                        if (x.getFeatures() != null && x.getFeatures().contains("notInstalled")) continue;
+                        if (x.getQuality() > best) { best = x.getQuality(); local = x; }
+                    }
+                    if (local != null) tts.setVoice(local);
+                    playItems(items, from, local, null);
+                } catch (Exception e) { callJs("window.onTtsState&&onTtsState('done')"); }
+            });
+            return;
+        }
+        // Ara parçalardaki hata sırayı bozmasın; yalnızca son parça bitişi bildirir
+        if (id != null && id.equals(lastUtt)) callJs("window.onTtsState&&onTtsState('done')");
+    }
+
+    private void playItems(java.util.List<Object[]> items, int from, android.speech.tts.Voice tr, android.speech.tts.Voice en) {
+        lastUtt = "p" + items.size();
+        boolean curEn = false;
+        for (int i = from; i < items.size(); i++) {
+            boolean isEn = (Boolean) items.get(i)[0];
+            if (isEn != curEn && (isEn ? en : tr) != null) { try { tts.setVoice(isEn ? en : tr); } catch (Exception ignored) { } curEn = isEn; }
+            tts.speak((String) items.get(i)[1], i == from ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, null, "p" + (i + 1));
+        }
+        if (curEn && tr != null) { try { tts.setVoice(tr); } catch (Exception ignored) { } }
+    }
+
     private void speakChunks(String text) {
         if (tts == null || text == null) return;
         tts.stop();
+        fellBack = false;
         // Ses "Otomatik" ise internet durumuna göre en doğal sesi yeniden seç (internet gidip gelebilir)
         if (prefs.getString("voice", "").isEmpty()) pickVoice("");
         android.speech.tts.Voice tr = tts.getVoice();
@@ -304,14 +346,8 @@ public class MainActivity extends Activity {
         }
         addChunks(items, text.substring(last), false);
         if (items.isEmpty()) return;
-        lastUtt = "p" + items.size();
-        boolean curEn = false;
-        for (int i = 0; i < items.size(); i++) {
-            boolean isEn = (Boolean) items.get(i)[0];
-            if (isEn != curEn) { try { tts.setVoice(isEn ? en : tr); } catch (Exception ignored) { } curEn = isEn; }
-            tts.speak((String) items.get(i)[1], i == 0 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, null, "p" + (i + 1));
-        }
-        if (curEn && tr != null) { try { tts.setVoice(tr); } catch (Exception ignored) { } }
+        curItems = items; curEnVoice = en;
+        playItems(items, 0, tr, en);
     }
 
     private void addChunks(java.util.List<Object[]> items, String text, boolean en) {
@@ -481,6 +517,8 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        // Ekran kapanınca / uygulamadan çıkınca anlatım duraklar; dönünce kaldığı yerden sürer
+        if (web != null) web.evaluateJavascript("window.onAppPause&&onAppPause()", null);
         if (tts != null) tts.stop();
         if (web != null) web.onPause();
         super.onPause();
@@ -489,7 +527,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (web != null) web.onResume();
+        if (web != null) { web.onResume(); web.evaluateJavascript("window.onAppResume&&onAppResume()", null); }
         // Sayfa ilk kontrolü başlattıysa, uygulamaya her dönüşte indirilmiş güncelleme var mı bak
         if (updates != null) checkForUpdate();
     }

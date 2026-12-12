@@ -124,9 +124,28 @@
     var tens = { 10: "'da", 20: "'de", 30: "'da", 40: "'ta", 50: "'de", 60: "'ta", 70: "'te", 80: "'de", 90: "'da" };
     return tens[n % 100] || "'de";
   }
+  // Kesirler akıcı okunsun: "3/4'ünü" → "dörtte üçünü" (ek, paya ses uyumuyla bitişik eklenir)
+  var NUM_W = ["sıfır", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz", "on"];
+  function harm(word, suf) {
+    var lv = (word.match(/[aeıioöuü](?=[^aeıioöuü]*$)/) || ["e"])[0];
+    var hi = { a: "ı", ı: "ı", o: "u", u: "u", e: "i", i: "i", ö: "ü", ü: "ü" }[lv], lo = /[aıou]/.test(lv) ? "a" : "e";
+    return suf.replace(/[aeıioöuü]/g, function (v) { return /[ıiuü]/.test(v) ? hi : lo; });
+  }
+  function fracSay(a, b, suf) {
+    var den = +b <= 10 ? NUM_W[+b] + fracSuffix(b).slice(1) : b + fracSuffix(b);
+    var num = +a <= 10 ? NUM_W[+a] : a;
+    if (suf) {
+      var raw = suf; suf = suf.toLowerCase().replace(/^s(?=[aeıioöuü])/, "");
+      if (+a <= 10) {
+        if (/[aeıioöuü]$/.test(num)) num += harm(num, "s" + suf);
+        else { if (num === "dört") num = "dörd"; num += harm(num, suf); }
+      } else num += "'" + raw;
+    }
+    return " " + den + " " + num + " ";
+  }
   function plain(html) {
     return String(html)
-      .replace(/\[\[(\d+)\/(\d+)\]\]/g, function (m, a, b) { return " " + b + fracSuffix(b) + " " + a + " "; })
+      .replace(/\[\[(\d+)\/(\d+)\]\](?:['’]([a-zçğıöşü]+))?/gi, function (m, a, b, x) { return fracSay(a, b, x); })
       .replace(/<br\s*\/?>/gi, ". ").replace(/<\/(td|th|li|tr)>/gi, ", ").replace(/<[^>]+>/g, " ")
       .replace(/&nbsp;/g, " ").replace(/[→•·]/g, ", ")
       .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, " ")
@@ -142,7 +161,7 @@
       .replace(/\(s\.a\.v\.?\)/gi, " sallallahu aleyhi ve sellem ").replace(/\bHz\./g, "Hazreti").replace(/T\.C\./g, "Te Ce")
       .replace(/\bvb\./g, "ve benzeri").replace(/\börn\./gi, "örneğin").replace(/\bs\.\s?(\d)/g, "sayfa $1")
       .replace(/\bTBMM\b/g, "Te Be Me Me").replace(/\bTSE\b/g, "Te Se E").replace(/\bTDK\b/g, "Te De Ka").replace(/\bKKTC\b/g, "Ka Ka Te Ce").replace(/\bLED\b/g, "led")
-      .replace(/(\d+)\s*\/\s*(\d+)/g, function (m, a, b) { return " " + b + fracSuffix(b) + " " + a + " "; })
+      .replace(/(\d+)\s*\/\s*(\d+)(?:['’]([a-zçğıöşü]+))?/gi, function (m, a, b, x) { return fracSay(a, b, x); })
       .replace(/%\s?(\d+)/g, "yüzde $1")
       .replace(/(\d)\s*°C/g, "$1 derece").replace(/(\d)\s*°/g, "$1 derece").replace(/₺/g, " lira")
       .replace(/(\d)\s*(km|cm|mm|kg|mL|ml|sn|dk|TL|m|g|L)(?![a-zA-ZçğıöşüÇĞİÖŞÜ])/g, function (m, d, u) { return d + " " + UNIT_W[u]; })
