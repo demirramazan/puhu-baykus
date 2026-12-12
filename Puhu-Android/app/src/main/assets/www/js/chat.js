@@ -560,6 +560,7 @@
       var m = LOG[+d.m]; if (!m || !m.quiz || m.quiz.ans !== null) return;
       var j = +d.j, ok = m.quiz.P.opts[j].c, st = A.st(); m.quiz.ans = j; st.answered++;
       if (ok) { st.correct++; st.stars++; A.touchStreak(); A.sfx.ok(); } else { A.sfx.bad(); A.addWrong(m.quiz.P.raw, { k: "chat", t: "💬 Puhu'ya Sor" }); }
+      A.logAct(m.quiz.P.raw.s, 1, ok ? 1 : 0, ok ? 1 : 0);
       A.save(); A.render();
     }
   });

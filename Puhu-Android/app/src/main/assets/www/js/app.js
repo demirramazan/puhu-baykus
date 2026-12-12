@@ -8,7 +8,11 @@
   (window.EXTRA || []).forEach(function (x) {
     var S = null; SUBJ.forEach(function (s) { if (s.key === x.s) S = s; });
     if (!S) return;
-    if (x.topic) { S.topics.push(x.topic); return; }
+    if (x.topic) {
+      var bi = -1; if (x.before) S.topics.forEach(function (t, i) { if (t.key === x.before) bi = i; });
+      if (bi >= 0) S.topics.splice(bi, 0, x.topic); else S.topics.push(x.topic);
+      return;
+    }
     S.topics.forEach(function (t) {
       if (t.key !== x.t) return;
       if (x.lesson) t.lesson = t.lesson.concat(x.lesson);
@@ -34,10 +38,16 @@
   var BADGES = [
     { min: 0, e: "🐣", name: "Minik Kaşif" },
     { min: 30, e: "🔍", name: "Meraklı Öğrenci" },
+    { min: 60, e: "📚", name: "Kitap Kurdu" },
     { min: 100, e: "🎯", name: "Bilgi Avcısı" },
+    { min: 175, e: "🧩", name: "Soru Çözücü" },
     { min: 250, e: "🚀", name: "Süper Öğrenci" },
+    { min: 375, e: "💡", name: "Parlak Zihin" },
     { min: 500, e: "🧠", name: "Dâhi Beyin" },
-    { min: 1000, e: "🦉", name: "Usta Puhu" }
+    { min: 750, e: "🌟", name: "Bilge Baykuş" },
+    { min: 1000, e: "🦉", name: "Usta Puhu" },
+    { min: 1500, e: "👑", name: "Efsane Puhu" },
+    { min: 2000, e: "🏆", name: "Yıldız Şampiyonu" }
   ];
   var PRAISE = ["Harika! 🎉", "Süpersin! ⭐", "Bravo! 👏", "Doğru cevap! 🥳", "Mükemmel! 🌟", "Aferin sana! 💯"];
   var ENCOURAGE = ["Olsun, birlikte öğrenelim 💪", "Az kaldı! Açıklamayı oku 📖", "Hata yapmak öğrenmenin parçası 🌱", "Bir dahakine kesin bilirsin! 🙌"];
@@ -65,6 +75,7 @@
     var y = new Date(); y.setDate(y.getDate() - 1);
     var ys = y.getFullYear() + "-" + (y.getMonth() + 1) + "-" + y.getDate();
     st.streak.count = st.streak.last === ys ? st.streak.count + 1 : 1; st.streak.last = t;
+    st.streak.best = Math.max(st.streak.best || 0, st.streak.count);
   }
 
   function owl(size, cls) {
@@ -279,7 +290,7 @@
 
   function render(scrollTop) {
     var c = cur(), html = "";
-    var V = { home: vHome, onboard: vOnboard, subject: vSubject, topic: vTopic, quiz: vQuiz, result: vResult, review: vReview, wrong: vWrong, exams: vExams, past: vPast, videos: vVideos, player: vPlayer, pastSetup: vPastSetup, pastExam: vPastExam, pastKey: vPastKey, pastResult: vPastResult, pdfView: vPdfView, pastWait: vPastWait, mebBooks: vMebBooks, mebBook: vMebBook, lessons: vLessons, kavram: vKavram, settings: vSettings, about: vAbout };
+    var V = { home: vHome, onboard: vOnboard, subject: vSubject, topic: vTopic, quiz: vQuiz, result: vResult, review: vReview, wrong: vWrong, exams: vExams, past: vPast, videos: vVideos, player: vPlayer, pastSetup: vPastSetup, pastExam: vPastExam, pastKey: vPastKey, pastResult: vPastResult, pdfView: vPdfView, pastWait: vPastWait, mebBooks: vMebBooks, mebBook: vMebBook, lessons: vLessons, kavram: vKavram, settings: vSettings, about: vAbout, progress: vProgress };
     html = (V[c.name] || EXTRA_VIEWS[c.name] || vHome)(c);
     $app.innerHTML = html;
     document.documentElement.classList.toggle("big", !!st.big);
@@ -313,6 +324,7 @@
       '<div class="pills"><span class="pill">⭐ ' + st.stars + ' yıldız</span><span class="pill">' + b.e + " " + b.name + "</span>" +
       (st.streak.count > 1 ? '<span class="pill">🔥 ' + st.streak.count + " gün üst üste</span>" : "") + "</div>" +
       (nb ? '<div class="lvl"><div class="lvl-bar"><i style="width:' + prog + '%"></i></div><small>' + nb.e + " " + nb.name + " rozetine " + (nb.min - st.stars) + " yıldız kaldı</small></div>" : "") +
+      '<button class="hero-prog" data-act="progress">📈 Gelişimim · 🏅 Rozetlerim (' + achList().filter(function (a) { return (st.ach || {})[a.id]; }).length + ") ›</button>" +
       "</section>" +
       '<main class="wrap">' +
       '<div class="big-actions">' +
@@ -565,7 +577,10 @@
       st.stars += c; st.answered += n - e; st.correct += c; touchStreak();
       st.exams.unshift({ d: Date.now(), title: Q.title, c: c, w: w, e: e, n: n, pct: pct });
       st.exams = st.exams.slice(0, 30);
+      ORDER.forEach(function (k) { var b = by[k]; if (b) logAct(k, b.c + b.w, b.c, b.c, 0.0001); });
+      logAct(null, 0, 0, 0, Q.result.time / 60);
     }
+    if (Q.mode === "practice") checkAch();
     save();
     go({ name: "result" }, true);
     if (pct >= 70) { confetti(); sfx.win(); }
@@ -839,7 +854,7 @@
     var P = pastById(id);
     st.exams.unshift({ d: Date.now(), title: P.sc.school.split(" (")[0] + " " + P.y.y, c: c, w: w, e: e, n: tot, pct: pct });
     st.exams = st.exams.slice(0, 30);
-    st.stars += c; touchStreak(); save();
+    st.stars += c; touchStreak(); logAct(null, 0, 0, c); save();
   }
   function vPastWait(c) {
     var P = pastById(c.pid), S = pastState(c.pid);
@@ -1178,12 +1193,115 @@
       '<div class="card set"><button class="setrow" data-act="toggleSound"><span>🔔 Ses efektleri</span><span class="sw ' + (st.sound ? "on" : "") + '"><i></i></span></button>' +
       '<button class="setrow" data-act="toggleBig"><span>🔠 Büyük yazı</span><span class="sw ' + (st.big ? "on" : "") + '"><i></i></span></button>' +
       "</div>" + voiceCard() +
+      '<button class="wide-btn" style="--c:#5B3FD9" data-act="progress">📈 Gelişimim ve Rozetlerim</button>' +
       '<div class="card"><h3 class="ct">📈 İstatistikler</h3><p>Toplam yıldız: <b>' + st.stars + "</b><br>Çözülen soru: <b>" + st.answered + "</b><br>Doğru cevap: <b>" + st.correct + "</b>" + (st.answered ? " (%" + Math.round(st.correct / st.answered * 100) + ")" : "") + "<br>Çözülen deneme: <b>" + st.exams.length + "</b></p></div>" +
       '<div class="card set"><button class="setrow" data-act="changePin"><span>🔒 Yönetici (veli) şifresi</span><span class="muted">' + (st.pin ? "Değiştir ›" : "Oluştur ›") + "</span></button>" +
       (st.pin ? '<button class="setrow" data-act="changePinQ"><span>🔑 Şifre hatırlatma sorusu</span><span class="muted">' + (st.pinA ? "Değiştir ›" : "Ekle ›") + "</span></button>" : "") +
       (Date.now() < adminUntil ? '<button class="setrow" data-act="adminLock"><span>🔓 Yönetici modu açık</span><span class="muted">Kilitle ›</span></button>' : "") + "</div>" +
       '<p class="muted center">Yönetici şifresi; geçmiş sınavların cevap anahtarlarını, doğru cevapları ve sıfırlama işlemlerini çocuktan korur. Şifreyi unutursan <b>hatırlatma sorusuyla</b> yeni şifre belirleyebilirsin.</p>' +
       '<button class="link danger" data-act="reset">🗑️ Tüm ilerlemeyi sıfırla (yönetici)</button></main>';
+  }
+
+  // ---------- Gelişim kaydı, başarı rozetleri ----------
+  // Her gün kaç soru çözüldü, kaçı doğru, kaç yıldız kazanıldı, kaç dakika çalışıldı (son 90 gün)
+  function dayKey(d) { return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+  function logAct(s, q, c, stars, min) {
+    st.days = st.days || {};
+    var t = today(), d = st.days[t] = st.days[t] || { q: 0, c: 0, s: 0, m: 0 };
+    d.q += q || 0; d.c += c || 0; d.s += stars || 0;
+    var now = Date.now(), gap = now - (st.lastAct || 0);
+    if (min) d.m += min; else if (gap > 0 && gap < 180000) d.m += gap / 60000;
+    st.lastAct = now;
+    if (s && q) { st.subj = st.subj || {}; var b = st.subj[s] = st.subj[s] || { q: 0, c: 0 }; b.q += q; b.c += c || 0; }
+    var keys = Object.keys(st.days); if (keys.length > 90) { var lim = new Date(); lim.setDate(lim.getDate() - 90); keys.forEach(function (k) { var p = k.split("-"); if (new Date(+p[0], +p[1] - 1, +p[2]) < lim) delete st.days[k]; }); }
+    checkAch();
+  }
+  function bestDay(f) { var m = 0; for (var k in (st.days || {})) m = Math.max(m, f(st.days[k])); return m; }
+  function totalMin() { var m = 0; for (var k in (st.days || {})) m += st.days[k].m || 0; return Math.round(m); }
+  function achList() {
+    var played = Object.keys(st.topics).length, allT = SUBJ.reduce(function (a, s) { return a + s.topics.length; }, 0);
+    var perfect = Object.keys(st.topics).filter(function (k) { return st.topics[k].best >= 100; }).length;
+    var best = Math.max(st.streak.best || 0, st.streak.count || 0);
+    var pastN = Object.keys(st.past || {}).filter(function (k) { return st.past[k] && st.past[k].hist && st.past[k].hist.length; }).length;
+    var A = [
+      { id: "ilk", e: "👣", name: "İlk Adım", desc: "İlk sorunu çöz", ok: st.answered >= 1 },
+      { id: "q100", e: "💯", name: "Yüz Soru", desc: "100 soru çöz", ok: st.answered >= 100 },
+      { id: "q500", e: "🦖", name: "Soru Canavarı", desc: "500 soru çöz", ok: st.answered >= 500 },
+      { id: "q1000", e: "🏔️", name: "Bin Soru Zirvesi", desc: "1000 soru çöz", ok: st.answered >= 1000 },
+      { id: "gun30", e: "🦸", name: "Günün Kahramanı", desc: "Bir günde 30 soru çöz", ok: bestDay(function (d) { return d.q; }) >= 30 },
+      { id: "s3", e: "🔥", name: "Ateş Başladı", desc: "3 gün üst üste çalış", ok: best >= 3 },
+      { id: "s7", e: "📅", name: "Haftalık Seri", desc: "7 gün üst üste çalış", ok: best >= 7 },
+      { id: "s14", e: "💪", name: "İki Hafta Azim", desc: "14 gün üst üste çalış", ok: best >= 14 },
+      { id: "s30", e: "🌙", name: "Ay Boyu Çalışkan", desc: "30 gün üst üste çalış", ok: best >= 30 },
+      { id: "dk300", e: "⏱️", name: "5 Saatlik Emek", desc: "Toplam 5 saat çalış", ok: totalMin() >= 300 },
+      { id: "kusur", e: "🌟", name: "Kusursuz", desc: "Bir konu testinde hepsini doğru yap", ok: perfect >= 1 },
+      { id: "kusur5", e: "💎", name: "Elmas Zihin", desc: "5 konu testinde tam puan al", ok: perfect >= 5 },
+      { id: "kasif", e: "🧭", name: "Konu Kâşifi", desc: "10 farklı konunun testini çöz", ok: played >= 10 },
+      { id: "harita", e: "🗺️", name: "Hepsini Gezdim", desc: "Bütün konuların testini çöz", ok: played >= allT },
+      { id: "den1", e: "📝", name: "İlk Deneme", desc: "Bir deneme sınavını bitir", ok: st.exams.length >= 1 },
+      { id: "den5", e: "🏆", name: "Deneme Ustası", desc: "5 deneme sınavını bitir", ok: st.exams.length >= 5 },
+      { id: "den80", e: "🥇", name: "Sınav Yıldızı", desc: "Bir denemede %80 ve üstü yap", ok: st.exams.some(function (x) { return x.pct >= 80; }) },
+      { id: "gecmis", e: "📂", name: "Gerçek Sınav", desc: "Geçmiş yıllardan bir sınav çöz", ok: pastN >= 1 },
+      { id: "hata10", e: "🎯", name: "Hata Avcısı", desc: "Yanlışlarından 10 tanesini düzelt", ok: (st.fixed || 0) >= 10 }
+    ];
+    SUBJ.forEach(function (s) { A.push({ id: "usta_" + s.key, e: s.emoji, name: s.name + " Ustası", desc: s.name + " konularında %70 ilerleme", ok: subjProgress(s) >= 70 }); });
+    return A;
+  }
+  function checkAch() {
+    initAch();
+    var fresh = achList().filter(function (a) { if (a.ok && !st.ach[a.id]) { st.ach[a.id] = today(); return true; } return false; });
+    var b = badge(); if (st.lvl && st.lvl !== b.name) fresh.push({ e: b.e, name: b.name + " seviyesi" }); st.lvl = b.name;
+    if (fresh.length) setTimeout(function () { toast("🏅 Yeni rozet: " + fresh.map(function (a) { return a.e + " " + a.name; }).join(", ")); confetti(); }, 400);
+  }
+
+  var progSel = null;
+  // İlk açılışta, daha önce hak edilmiş rozetler kutlama yapılmadan işaretlenir
+  function initAch() { if (st.ach) return; st.ach = {}; achList().forEach(function (a) { if (a.ok) st.ach[a.id] = today(); }); st.lvl = badge().name; save(); }
+  function vProgress() {
+    initAch();
+    var days = [], max = 1, now = new Date();
+    for (var i = 13; i >= 0; i--) { var d = new Date(now); d.setDate(now.getDate() - i); var r = (st.days || {})[dayKey(d)] || { q: 0, c: 0, s: 0, m: 0 }; days.push({ d: d, r: r }); max = Math.max(max, r.q); }
+    var week = days.slice(7), wq = 0, wc = 0, wm = 0; week.forEach(function (x) { wq += x.r.q; wc += x.r.c; wm += x.r.m || 0; });
+    var acc = st.answered ? Math.round(st.correct / st.answered * 100) : 0, best = Math.max(st.streak.best || 0, st.streak.count || 0);
+    var GN = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
+    // Son 14 gün: çözülen soru sayısı (tek seri; dokununca günün ayrıntısı)
+    var W = 340, H = 150, pad = 22, bw = (W - 8) / 14, top = max <= 5 ? 5 : Math.ceil(max / 5) * 5;
+    var bars = days.map(function (x, i) {
+      var hh = x.r.q ? Math.max(4, (H - pad - 18) * x.r.q / top) : 0, xx = 4 + i * bw + 3, yy = H - pad - hh, sel = progSel === i, isT = i === 13;
+      return '<g class="pbar" data-act="progDay" data-i="' + i + '">' +
+        '<rect x="' + (4 + i * bw) + '" y="0" width="' + bw + '" height="' + H + '" fill="transparent"/>' +
+        (hh ? '<path d="M' + xx + "," + (H - pad) + "V" + (yy + 4) + "Q" + xx + "," + yy + " " + (xx + 4) + "," + yy + "H" + (xx + bw - 10) + "Q" + (xx + bw - 6) + "," + yy + " " + (xx + bw - 6) + "," + (yy + 4) + "V" + (H - pad) + 'Z" fill="' + (sel ? "#3B24A8" : "#7B61F0") + '"/>' : "") +
+        '<text x="' + (4 + i * bw + bw / 2) + '" y="' + (H - 6) + '" text-anchor="middle" class="ax' + (isT ? " b" : "") + '">' + (i % 2 ? (isT ? "Bugün" : x.d.getDate() + " " + GN[x.d.getDay()]) : "") + "</text></g>";
+    }).join("");
+    var grid = [0.5, 1].map(function (f) { var y = H - pad - (H - pad - 18) * f; return '<line x1="4" x2="' + (W - 4) + '" y1="' + y + '" y2="' + y + '" class="gl"/><text x="' + (W - 4) + '" y="' + (y - 3) + '" text-anchor="end" class="ax">' + Math.round(top * f) + "</text>"; }).join("");
+    var sel = progSel != null ? days[progSel] : days[13], sr = sel.r;
+    var selTxt = "<b>" + (progSel == null || progSel === 13 ? "Bugün" : sel.d.getDate() + " " + ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"][sel.d.getMonth()]) + ":</b> " +
+      (sr.q ? sr.q + " soru · " + sr.c + " doğru (%" + Math.round(sr.c / sr.q * 100) + ") · ⭐ " + sr.s + " · ⏱️ " + Math.round(sr.m || 0) + " dk" : (sr.s ? "⭐ " + sr.s + " yıldız" : "Bu gün çalışma yok"));
+    // Seviye yolu
+    var b = badge(), nb = nextBadge(), li = BADGES.indexOf(b);
+    var path = BADGES.map(function (x, i) { return '<div class="lv ' + (i < li ? "done" : i === li ? "cur" : "") + '"><span>' + x.e + "</span><small>" + h(x.name) + "</small><em>" + x.min + "⭐</em></div>"; }).join("");
+    var prog = nb ? Math.round((st.stars - b.min) / (nb.min - b.min) * 100) : 100;
+    // Dersler: konu ilerlemesi ve doğruluk
+    var subjRows = SUBJ.map(function (s) {
+      var p = subjProgress(s), x = (st.subj || {})[s.key], a = x && x.q ? Math.round(x.c / x.q * 100) : null;
+      return '<div class="srow"><span class="sn">' + s.emoji + " " + h(s.name) + '</span><div class="spb"><i style="width:' + p + "%;background:" + s.color + '"></i></div><span class="sv">%' + p + "</span>" +
+        '<small class="sa">' + (a == null ? "henüz soru yok" : x.q + " soru · %" + a + " doğru") + "</small></div>";
+    }).join("");
+    var ach = achList(), got = ach.filter(function (a) { return (st.ach || {})[a.id]; }).length;
+    var grid2 = ach.map(function (a) { var on = (st.ach || {})[a.id]; return '<div class="ach ' + (on ? "on" : "") + '"><span>' + a.e + "</span><b>" + h(a.name) + "</b><small>" + (on ? "✔ Kazanıldı" : h(a.desc)) + "</small></div>"; }).join("");
+    return header("📈 Gelişimim", "#5B3FD9") + '<main class="wrap prog">' +
+      '<div class="tiles"><div class="tile"><b>' + st.answered + "</b><small>çözülen soru</small></div>" +
+      '<div class="tile"><b>%' + acc + "</b><small>doğruluk</small></div>" +
+      '<div class="tile"><b>🔥 ' + st.streak.count + "</b><small>günlük seri (en iyi " + best + ")</small></div>" +
+      '<div class="tile"><b>' + Math.round(wm) + " dk</b><small>bu hafta çalışma</small></div></div>" +
+      '<div class="card"><h3 class="ct">📊 Son 14 gün: çözülen soru</h3>' +
+      '<svg class="pchart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Son 14 günde çözülen soru sayısı">' + grid + '<line x1="4" x2="' + (W - 4) + '" y1="' + (H - pad) + '" y2="' + (H - pad) + '" class="bl"/>' + bars + "</svg>" +
+      '<p class="psel">' + selTxt + "</p>" +
+      '<p class="muted">Bu hafta: <b>' + wq + "</b> soru, <b>" + wc + "</b> doğru" + (wq ? " (%" + Math.round(wc / wq * 100) + ")" : "") + ". Bir güne dokunarak ayrıntısını görebilirsin.</p></div>" +
+      '<div class="card"><h3 class="ct">🏁 Seviye yolum</h3><div class="lvpath">' + path + "</div>" +
+      (nb ? '<div class="lvl"><div class="lvl-bar"><i style="width:' + prog + '%"></i></div><small>' + nb.e + " " + h(nb.name) + " seviyesine " + (nb.min - st.stars) + " yıldız kaldı</small></div>" : "<p>En yüksek seviyedesin! 🎉</p>") + "</div>" +
+      '<div class="card"><h3 class="ct">📚 Derslerim</h3><p class="muted">Çubuk: konu testlerindeki ilerleme · Alt satır: çözdüğün sorulardaki doğruluk</p>' + subjRows + "</div>" +
+      '<div class="card"><h3 class="ct">🏅 Rozetlerim (' + got + "/" + ach.length + ')</h3><div class="achs">' + grid2 + "</div></div></main>";
   }
 
   function vAbout() {
@@ -1370,6 +1488,8 @@
       if (x && window.Android && Android.playVideo) Android.playVideo(embedUrl(x.it), x.it.t);
     },
     settings: function () { go({ name: "settings" }); },
+    progress: function () { progSel = null; go({ name: "progress" }); },
+    progDay: function (d) { progSel = +d.i; render(); },
     about: function () { go({ name: "about" }); },
     // Ebeveyn kapısı: uygulamadan çıkıp tarayıcı açan bağlantılar için önce bir büyüğün onayı
     open: function (d) {
@@ -1444,8 +1564,9 @@
       var j = +d.j, c = Q.qs[Q.i], ok = c.opts[j].c;
       Q.ans[Q.i] = j; Q.msg[Q.i] = ok ? rnd(PRAISE) : rnd(ENCOURAGE);
       st.answered++; touchStreak();
-      if (ok) { st.correct++; st.stars++; sfx.ok(); if (Q.mode === "wrong") removeWrong(c.raw); }
+      if (ok) { st.correct++; st.stars++; sfx.ok(); if (Q.mode === "wrong") { removeWrong(c.raw); st.fixed = (st.fixed || 0) + 1; } }
       else { sfx.bad(); if (Q.mode !== "wrong") addWrong(c.raw, quizSrc(Q)); }
+      logAct(c.raw.s, 1, ok ? 1 : 0, ok ? 1 : 0);
       save(); render();
       var fb = document.getElementById("fb"); if (fb && fb.scrollIntoView) fb.scrollIntoView({ behavior: "smooth", block: "center" });
     },
@@ -1514,7 +1635,7 @@
     st: function () { return st; }, save: save, go: go, back: back, cur: cur, render: render, header: header, owl: owl,
     h: h, fmt: fmt, shuffle: shuffle, rnd: rnd, mmss: mmss, sfx: sfx, confetti: confetti, toast: toast,
     subj: subj, topic: topic, SUBJ: SUBJ, ORDER: ORDER, prep: prep, starsHtml: starsHtml, confirmModal: confirmModal,
-    closeModal: closeModal, touchStreak: touchStreak, addWrong: addWrong, speak: speak, stopSpeak: stopSpeak, enText: function (x) { return enMark(speechText(x, true)); },
+    closeModal: closeModal, touchStreak: touchStreak, addWrong: addWrong, logAct: logAct, speak: speak, stopSpeak: stopSpeak, enText: function (x) { return enMark(speechText(x, true)); },
     register: function (views, acts) { var k; for (k in views) EXTRA_VIEWS[k] = views[k]; for (k in acts) ACT[k] = acts[k]; },
     onLeave: {}
   };

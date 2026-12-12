@@ -416,6 +416,7 @@
       var s = seg(); if (!s || s.k !== "quiz" || s.ans != null) return;
       var j = +d.j, P = s.P, ok = P.opts[j].c, st = A.st(), raw = P.raw; s.ans = j; st.answered++;
       if (ok) { st.correct++; st.stars++; A.touchStreak(); A.sfx.ok(); } else { A.sfx.bad(); A.addWrong(raw, { k: "chat", t: "🎬 Puhu Anlatıyor" }); }
+      A.logAct(raw.s, 1, ok ? 1 : 0, ok ? 1 : 0);
       A.save(); A.render(); scrollBoard();
       var right = P.opts.filter(function (o) { return o.c; })[0];
       var el = document.querySelector(".talk"), fx = ok ? "happy" : "sad";
