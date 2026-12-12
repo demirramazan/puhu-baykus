@@ -198,6 +198,7 @@
     // Her cümlede farklı bir hareket: tahtayı göster, başını eğ, başını salla, kanatlarını aç
     T.g = s.k === "ask" ? "wave" : s.k === "quiz" ? "g2" : s.k === "title" ? "g4" : A.rnd(["g1", "g2", "g3", "g4", "g1"].filter(function (x) { return x !== T.g; }));
     A.render(); scrollBoard();
+    if (s.k !== "quiz" && s.k !== "ask") writeNow(s.say || s.raw);
     say(s.say || s.raw, function () {
       if (s.k === "quiz" && s.ans == null) return; // çocuğun cevabını bekle
       if (s.k === "ask") return;
@@ -223,7 +224,7 @@
   }
   // Ekran kapanınca anlatım duraklar, açılınca o cümleden devam eder
   var hidden = false;
-  function appPause() { hidden = true; if (T && !T.paused && T.wait && onTalk()) { T.sus = true; T.wait = false; clearTimeout(timer); A.stopSpeak(); mood(""); } }
+  function appPause() { hidden = true; stopWrite(); if (T && !T.paused && T.wait && onTalk()) { T.sus = true; T.wait = false; clearTimeout(timer); A.stopSpeak(); mood(""); } }
   function appResume() { hidden = false; if (T && T.sus) { T.sus = false; if (onTalk() && !T.paused) setTimeout(function () { if (T && !T.paused && !T.wait && onTalk()) play(); }, 600); } }
   window.onAppPause = appPause; window.onAppResume = appResume;
   document.addEventListener("visibilitychange", function () { if (document.hidden) appPause(); else appResume(); });
@@ -235,7 +236,51 @@
   // İngilizce konularda İngilizce kelimeler İngiliz aksanıyla okunur
   function isEn() { if (!T) return false; var p = pos(), sc = p && T.scenes[p.sc]; return !!((sc && sc.S && sc.S.key === "ing") || (T.topic && T.topic.s === "ing")); }
   function next() { if (T.i < T.flat.length - 1) { T.i++; play(); } }
-  function pause() { if (!T) return; T.paused = true; T.wait = false; clearTimeout(timer); A.stopSpeak(); mood(""); A.render(); }
+  function pause() { if (!T) return; stopWrite(); T.paused = true; T.wait = false; clearTimeout(timer); A.stopSpeak(); mood(""); A.render(); }
+  // ---------- kalemle yazma ----------
+  // Tahtadaki yeni satır, kalemin ucuyla birlikte harf harf yazılır; hızı konuşmanın süresine göre ayarlanır.
+  var wr = null;
+  function stopWrite() {
+    if (!wr) return;
+    var w = wr; wr = null; clearInterval(w.iv);
+    w.nodes.forEach(function (o) { o.node.nodeValue = o.full; });
+    if (w.pen.parentNode) w.pen.parentNode.removeChild(w.pen);
+    w.el.classList.remove("writing");
+  }
+  function writeNow(text) {
+    stopWrite();
+    var b = document.getElementById("board"); if (!b) return;
+    var el = b.querySelector(".now"); if (!el) return;
+    var tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), nodes = [], n, total = 0;
+    while ((n = tw.nextNode())) { if (!n.nodeValue.length) continue; nodes.push({ node: n, full: n.nodeValue }); total += n.nodeValue.length; n.nodeValue = ""; }
+    if (!total) return;
+    el.classList.add("writing");
+    var pen = document.createElement("span"); pen.className = "pen"; pen.setAttribute("aria-hidden", "true"); pen.textContent = "✏️"; b.appendChild(pen);
+    var est = Math.max(1200, plain(text || "").length * 64 / (A.st().rate || 0.95));
+    var step = Math.max(14, Math.min(85, est * 0.8 / total)), per = 1;
+    if (step < 32) { per = Math.ceil(32 / step); step = step * per; }
+    var ni = 0, ci = 0;
+    function place(node, len) {
+      if (!len || !node.parentNode) return;
+      var r = document.createRange(); r.setStart(node, len - 1); r.setEnd(node, len);
+      var rc = r.getBoundingClientRect(), bc = b.getBoundingClientRect();
+      if (!rc.width && !rc.height) return;
+      pen.style.left = (rc.right - bc.left - b.clientLeft + b.scrollLeft) + "px";
+      pen.style.top = (rc.bottom - bc.top - b.clientTop + b.scrollTop) + "px";
+      if (rc.bottom > bc.bottom - 24) b.scrollTop += rc.bottom - bc.bottom + 40;
+    }
+    function tick() {
+      var o = null;
+      for (var k = 0; k < per; k++) {
+        if (ni >= nodes.length) { stopWrite(); return; }
+        o = nodes[ni]; ci++; o.node.nodeValue = o.full.slice(0, ci);
+        if (ci >= o.full.length) { ni++; ci = 0; }
+      }
+      if (o) place(o.node, o.node.nodeValue.length);
+    }
+    wr = { el: el, nodes: nodes, pen: pen, iv: setInterval(tick, step) };
+    tick();
+  }
   function scrollBoard() { setTimeout(function () { var b = document.getElementById("board"); if (b) b.scrollTop = b.scrollHeight; }, 30); }
 
   // ---------- soru sorma ----------
