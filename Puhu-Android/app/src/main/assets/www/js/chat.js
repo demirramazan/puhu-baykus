@@ -447,7 +447,7 @@
   }
 
   // ---------- görünüm ----------
-  var SUGG = ["Mıknatıs nedir?", "Dünya'nın katmanları", "125 × 4", "456 ÷ 7", "3 km kaç metre?", "2 saat 15 dakika kaç dakika?", "3/8 + 2/8", "347'yi en yakın onluğa yuvarla", "Sıfat nedir?", "Ana fikir nasıl bulunur?", "Atatürk nerede doğdu?", "Besinler nelerdir?", "Cesur kelimesinin zıt anlamlısı", "Elma İngilizcesi", "Bana fen sorusu sor", "Bir bilmece sor"];
+  var SUGG = ["Mıknatıs nedir?", "Dünya'nın katmanları", "125 × 4", "456 ÷ 7", "3 km kaç metre?", "2 saat 15 dakika kaç dakika?", "3/8 + 2/8", "347'yi en yakın onluğa yuvarla", "Sıfat nedir?", "Ana fikir nasıl bulunur?", "Besinler nelerdir?", "Cesur kelimesinin zıt anlamlısı", "Elma İngilizcesi", "Bana fen sorusu sor", "Bir bilmece sor"];
   function actsHtml(acts, mi) {
     if (!acts || !acts.length) return "";
     return '<div class="msg-acts">' + acts.map(function (a) {
