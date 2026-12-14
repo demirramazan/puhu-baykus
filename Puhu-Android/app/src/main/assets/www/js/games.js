@@ -26,7 +26,12 @@
       tile("mkStart", "🛒", "Market Kasası", "Tam parayla öde, para üstünü hesapla", bs("mk"), "#06A77D") +
       tile("speedStart", "⚡", "Hız Yarışı", "60 saniyede kaç işlem?", g.speed.best ? "🏆 " + g.speed.best : "", "#EF476F") +
       "</div>" +
+      '<h2 class="sec">🔬 Fen Atölyesi</h2><div class="gtiles">' +
+      tile("mlHome", "🧪", "Mini Laboratuvar", "Tahmin et, deneyi yap, sonucu gör", bs("ml") || "Yeni! 🆕", "#3A0CA3") +
+      tile("tbHome", "🥗", "Sağlıklı Tabak", "Siparişe göre dengeli tabak hazırla", bs("tb") || "Yeni! 🆕", "#2B9348") +
+      "</div>" +
       '<h2 class="sec">🔤 Kelime ve Hafıza</h2><div class="gtiles">' +
+      tile("ctHome", "🚂", "Cümle Treni", "Kelime vagonlarını diz, cümleyi kur", bs("ct") || "Yeni! 🆕", "#D62828") +
       tile("cwHome", "🧩", "Kare Bulmaca", "İpuçlarından kelimeleri bul", cwDone ? "✔ " + cwDone : "", "#118AB2") +
       tile("wsHome", "🔎", "Kelime Avı", "Harflerin arasına saklanan kelimeleri avla", "", "#2A9D8F") +
       tile("anHome", "🔤", "Harf Karıştır", "Karışık harflerden kelimeyi oluştur", "", "#E76F51") +
