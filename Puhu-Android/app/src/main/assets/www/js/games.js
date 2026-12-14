@@ -18,6 +18,7 @@
     return A.header("🎮 Oyunlarla Öğren", COLOR) + '<main class="wrap">' +
       '<div class="hero-mini">' + A.owl(70, "bounce") + "<p>Oyna, öğren, yıldız topla! Her oyunda kazandığın yıldızlar rozetlerine eklenir. ⭐</p></div>" +
       card("advHome", "🗺️", "Bilgi Macerası", "Bölüm bölüm ilerle, 3 canın var. Bölümü geç, yenisi açılsın!", advStars ? "⭐ " + advStars + " yıldız topladın" : "", "#7B2CBF") +
+      card("kcHome", "🔐", "Kaçış Odası", "Puhu'nun kütüphanesinde kilitli kaldın! Bulmacaları çöz, 5 kilidi aç.", g.best && g.best.kc ? "En iyi: " + "★".repeat(g.best.kc) : "Yeni! 🆕", "#264653") +
       '<h2 class="sec">🔢 Matematik Atölyesi</h2><div class="gtiles">' +
       tile("pzStart", "🍕", "Kesir Pizzacısı", "Siparişe göre pizza hazırla, kesirleri öğren", bs("pz"), "#E63946") +
       tile("clStart", "⏰", "Saat Ustası", "Saati oku, kur, süre hesapla", bs("cl"), "#3A86FF") +

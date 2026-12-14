@@ -350,7 +350,7 @@
       '<button class="big-btn" style="--c:#118AB2" data-act="lessons"><span class="e">📖</span><b>Konu Anlatımları</b><small>Tüm dersler · kavram sözlüğü</small></button>' +
       '<button class="big-btn" style="--c:#EF476F" data-act="exams"><span class="e">🏆</span><b>Deneme Sınavı</b><small>Proje okulu & bursluluk</small></button>' +
       "</div>" +
-      '<button class="wide-btn games-btn" data-act="games">🎮 Oyunlarla Öğren<small>11 oyun: Pizza Kesirleri · Saat · Market · Kelime Avı · Hafıza…</small></button>' +
+      '<button class="wide-btn games-btn" data-act="games">🎮 Oyunlarla Öğren<small>12 oyun: Kaçış Odası · Pizza Kesirleri · Saat · Market · Kelime Avı…</small></button>' +
       '<button class="chat-btn" data-act="chat"><span class="e">🦉</span><span><b>💬 Puhu\'ya Sor</b><small>Yaz ya da konuş; Puhu ister yazarak ister tahtada anlatarak cevaplasın!</small></span></button>' +
       '<div class="big-actions mt">' +
       '<button class="big-btn" style="--c:#E63946" data-act="videos"><span class="e">🎬</span><b>Video Dersler</b><small>Konu anlatımı & soru çözümü</small></button>' +
@@ -1268,7 +1268,8 @@
       { id: "den5", e: "🏆", name: "Deneme Ustası", desc: "5 deneme sınavını bitir", ok: st.exams.length >= 5 },
       { id: "den80", e: "🥇", name: "Sınav Yıldızı", desc: "Bir denemede %80 ve üstü yap", ok: st.exams.some(function (x) { return x.pct >= 80; }) },
       { id: "gecmis", e: "📂", name: "Gerçek Sınav", desc: "Geçmiş yıllardan bir sınav çöz", ok: pastN >= 1 },
-      { id: "hata10", e: "🎯", name: "Hata Avcısı", desc: "Yanlışlarından 10 tanesini düzelt", ok: (st.fixed || 0) >= 10 }
+      { id: "hata10", e: "🎯", name: "Hata Avcısı", desc: "Yanlışlarından 10 tanesini düzelt", ok: (st.fixed || 0) >= 10 },
+      { id: "kacis", e: "🔐", name: "Kaçış Ustası", desc: "Kaçış Odası'ndan 3 yıldızla kaç", ok: ((st.game || {}).best || {}).kc >= 3 }
     ];
     SUBJ.forEach(function (s) { A.push({ id: "usta_" + s.key, e: s.emoji, name: s.name + " Ustası", desc: s.name + " konularında %70 ilerleme", ok: subjProgress(s) >= 70 }); });
     return A;
@@ -1661,7 +1662,7 @@
     st: function () { return st; }, save: save, go: go, back: back, cur: cur, render: render, header: header, owl: owl,
     h: h, fmt: fmt, shuffle: shuffle, rnd: rnd, mmss: mmss, sfx: sfx, confetti: confetti, toast: toast,
     subj: subj, topic: topic, SUBJ: SUBJ, ORDER: ORDER, prep: prep, starsHtml: starsHtml, confirmModal: confirmModal,
-    closeModal: closeModal, touchStreak: touchStreak, addWrong: addWrong, logAct: logAct, speak: speak, stopSpeak: stopSpeak, enText: function (x) { return enMark(speechText(x, true)); },
+    closeModal: closeModal, touchStreak: touchStreak, checkAch: checkAch, addWrong: addWrong, logAct: logAct, speak: speak, stopSpeak: stopSpeak, enText: function (x) { return enMark(speechText(x, true)); },
     register: function (views, acts) { var k; for (k in views) EXTRA_VIEWS[k] = views[k]; for (k in acts) ACT[k] = acts[k]; },
     onLeave: {}
   };
