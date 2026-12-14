@@ -727,9 +727,16 @@
     pdfStatus[id] = { state: "loading", phase: phase, pct: pct };
     var el = document.getElementById("pdfmsg-" + id);
     if (el) el.textContent = (phase === "indir" ? "Kitapçık indiriliyor" : "Sayfalar hazırlanıyor") + (pct >= 0 ? " %" + pct : "") + "…";
+    // İndirme bitti ama "hazır" haberi gelmediyse birkaç saniye sonra telefondan yeniden iste (inen dosya hemen bulunur)
+    if (pct >= 100) setTimeout(function () {
+      var s2 = pdfStatus[id];
+      if (s2 && s2.state === "loading" && s2.pct >= 100) { delete pdfStatus[id]; if (pdfShown(id)) render(); }
+    }, 6000);
   };
-  window.onPdfReady = function (id, n, ratio) { pdfStatus[id] = { state: "ready", n: n, ratio: ratio || 1414 }; var c = cur(); if (c && (c.pid === id || c.vid === id)) render(); };
-  window.onPdfError = function (id) { pdfStatus[id] = { state: "error" }; var c = cur(); if (c && (c.pid === id || c.vid === id)) render(); };
+  // Bu kitapçığı bekleyen ekran açıksa hemen yenilenir (kimlik farklı olsa bile: kitap denemeleri vb.)
+  function pdfShown(id) { var c = cur(); return !!(document.getElementById("pdfmsg-" + id) || (c && (c.pid === id || c.vid === id))); }
+  window.onPdfReady = function (id, n, ratio) { pdfStatus[id] = { state: "ready", n: n, ratio: ratio || 1414 }; if (pdfShown(id)) render(); };
+  window.onPdfError = function (id) { pdfStatus[id] = { state: "error" }; if (pdfShown(id)) render(); };
   function ensurePdf(id, url) {
     var s = pdfStatus[id];
     if (s && (s.state === "loading" || s.state === "ready")) return;

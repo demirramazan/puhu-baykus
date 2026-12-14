@@ -105,5 +105,29 @@ window.PAST_EXAMS = [
       { y: "2022 · A kitapçığı", id: "2022", q: "13183940_2022.pdf", min: 100 },
       { y: "2021 · A kitapçığı", id: "2021", q: "13183900_2021.pdf", min: 100 }
     ]
+  },
+  {
+    id: "asimnesli", school: "Asımın Nesli İmam Hatip Ortaokulu · 4. sınıflar değerlendirme sınavı", city: "Aydın",
+    page: "https://asiminnesliaihl.meb.k12.tr/",
+    base: "https://asiminnesliaihl.meb.k12.tr/meb_iys_dosyalar/09/11/761372/dosyalar/",
+    years: [
+      { y: "1 Haziran 2025 · B kitapçığı", id: "2025B", q: "2025_06/01125958_4.siniflardegerlendirmesinavi2025_b.pdf", min: 120 }
+    ]
+  },
+  {
+    id: "korfezim", school: "Özel Körfezim Eğitim Kurumları · 4. sınıf okula kabul sınavı", city: "Özel okul",
+    page: "https://ozelkorfezim.com.tr/",
+    base: "https://ozelkorfezim.com.tr/wp-content/uploads/",
+    years: [
+      { y: "2024-2025 öğretim yılı", id: "2025", q: "2025/01/4.Sinif-OKULA-KABUL-SINAVI-sorulari.pdf", min: 90 }
+    ]
+  },
+  {
+    id: "abcokul", school: "ABC Okulları · 4. sınıf öğrenci kabul ve bursluluk sınavı", city: "Özel okul",
+    page: "https://abc.k12.tr/",
+    base: "https://oss.abc.k12.tr/upload/dokumanlar/",
+    years: [
+      { y: "2022 · A kitapçığı", id: "2022A", q: "2022%20soru%20kitap/4.%20s%c4%b1n%c4%b1f%20A.pdf?AspxAutoDetectCookieSupport=1", min: 60 }
+    ]
   }
 ];

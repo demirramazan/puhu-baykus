@@ -474,6 +474,8 @@ public class MainActivity extends Activity {
             return h.equals("meb.gov.tr") || h.endsWith(".meb.gov.tr") || h.endsWith(".meb.k12.tr") || h.equals("eba.gov.tr") || h.endsWith(".eba.gov.tr")
                 // Bazı okullar kitapçıklarını Google Drive ya da Yandex Disk'te paylaşıyor
                 || h.equals("drive.google.com") || h.equals("drive.usercontent.google.com")
+                // Özel okulların kendi sitelerindeki sınav kitapçıkları
+                || h.equals("oss.abc.k12.tr") || h.equals("ozelkorfezim.com.tr")
                 || h.equals("cloud-api.yandex.net") || h.equals("downloader.disk.yandex.ru") || h.endsWith(".storage.yandex.net");
         } catch (Exception e) { return false; }
     }

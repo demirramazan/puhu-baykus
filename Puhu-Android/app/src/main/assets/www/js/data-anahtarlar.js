@@ -1063,5 +1063,80 @@ window.PAST_KEYS = {
     "BCBDCCDBCA"
    ]
   ]
+ },
+ "asimnesli_2025B": {
+  "_by": "puhu",
+  "_neg": 3,
+  "_note": "Okul cevap anahtarı yayımlamadı; bu anahtar Puhu'nun kendi çözümüdür, resmî değildir. Bir soruya itirazın varsa öğretmenine danış. Bu sınavda 3 yanlış 1 doğruyu götürür.",
+  "B": [
+   [
+    "Türkçe",
+    "ADDACACBDAADBBCBDCCBCBBDA"
+   ],
+   [
+    "Matematik",
+    "BDCBABCCBDADCDBDCDCABABAA"
+   ],
+   [
+    "Fen Bilimleri",
+    "DCABBCAADBCDCBA"
+   ],
+   [
+    "Sosyal Bilgiler",
+    "ABBBDCDDABABADC"
+   ]
+  ]
+ },
+ "korfezim_2025": {
+  "_by": "puhu",
+  "_note": "Okul cevap anahtarı yayımlamadı; bu anahtar Puhu'nun kendi çözümüdür, resmî değildir. Bir soruya itirazın varsa öğretmenine danış. Yanlışlar doğruları götürmez.",
+  "A": [
+   [
+    "Türkçe",
+    "DCABABDDBACD"
+   ],
+   [
+    "Sosyal Bilgiler",
+    "CBCBACDCBCAD"
+   ],
+   [
+    "Din Kültürü",
+    "CCCDBDACBCCB"
+   ],
+   [
+    "İngilizce",
+    "DBBABCDCADBA"
+   ],
+   [
+    "Matematik",
+    "DDACCBABACDB"
+   ],
+   [
+    "Fen Bilimleri",
+    "BABDAABCDCCC"
+   ]
+  ]
+ },
+ "abcokul_2022A": {
+  "_by": "puhu",
+  "_note": "Okul cevap anahtarı yayımlamadı; bu anahtar Puhu'nun kendi çözümüdür, resmî değildir. Bir soruya itirazın varsa öğretmenine danış. Yanlışlar doğruları götürmez.",
+  "A": [
+   [
+    "Türkçe",
+    "BDAACDDBAC"
+   ],
+   [
+    "Matematik",
+    "ACDDCBCBCA"
+   ],
+   [
+    "Fen Bilimleri",
+    "ACDADCBBCD"
+   ],
+   [
+    "Sosyal Bilgiler",
+    "CDBBCDABAC"
+   ]
+  ]
  }
 };

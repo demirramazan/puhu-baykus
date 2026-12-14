@@ -24,6 +24,8 @@ final class PdfRenderer {
         return h == "meb.gov.tr" || h.hasSuffix(".meb.gov.tr") || h.hasSuffix(".meb.k12.tr") || h == "eba.gov.tr" || h.hasSuffix(".eba.gov.tr")
             // Bazı okullar kitapçıklarını Google Drive ya da Yandex Disk'te paylaşıyor
             || h == "drive.google.com" || h == "drive.usercontent.google.com"
+            // Özel okulların kendi sitelerindeki sınav kitapçıkları
+            || h == "oss.abc.k12.tr" || h == "ozelkorfezim.com.tr"
             || h == "cloud-api.yandex.net" || h == "downloader.disk.yandex.ru" || h.hasSuffix(".storage.yandex.net")
     }
 

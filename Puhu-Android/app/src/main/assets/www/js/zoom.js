@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   var MIN = 1, MAX = 5, STEP = 1.5;
-  var ov = null, img, lbl, list = [], idx = 0;
+  var ov = null, img, lbl, sheetBtn, list = [], idx = 0;
   var s = 1, x = 0, y = 0;            // ölçek ve kaydırma (px)
   var pts = {}, start = null, lastTap = 0, moved = false;
 
@@ -18,6 +18,10 @@
     top.appendChild(btn("−", "Küçült", function () { zoomAt(s / STEP); }));
     top.appendChild(btn("+", "Büyüt", function () { zoomAt(s * STEP); }));
     top.appendChild(btn("⤢", "Sığdır", function () { set(1, 0, 0, true); }));
+    // Sınav sırasında tam ekrandan çıkmadan cevap kâğıdını açıp işaretleme
+    sheetBtn = btn("📋", "Cevap kâğıdı", function () { var b = document.querySelector('.pbar-bottom [data-act="sheetToggle"]'); if (b) b.click(); });
+    sheetBtn.classList.add("pz-sheet");
+    top.appendChild(sheetBtn);
     top.appendChild(btn("✕", "Kapat", close));
     var stage = el("div", "pz-stage");
     img = el("img", "pz-img"); img.alt = ""; img.draggable = false;
@@ -127,6 +131,7 @@
     var wrap = target.closest(".pages") || target.parentNode;
     list = Array.prototype.slice.call(wrap.querySelectorAll("img.pg"));
     pts = {}; start = null;
+    sheetBtn.style.display = document.getElementById("sheet") ? "" : "none";
     ov.classList.add("open");
     document.documentElement.classList.add("pz-lock");
     show(Math.max(0, list.indexOf(target)));
