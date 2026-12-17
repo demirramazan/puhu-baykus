@@ -308,6 +308,7 @@
   window.appBack = back;
 
   function render(scrollTop) {
+    vwFlush();
     var c = cur(), html = "";
     var V = { home: vHome, onboard: vOnboard, subject: vSubject, topic: vTopic, quiz: vQuiz, result: vResult, review: vReview, wrong: vWrong, exams: vExams, past: vPast, videos: vVideos, player: vPlayer, pastSetup: vPastSetup, pastExam: vPastExam, pastKey: vPastKey, pastResult: vPastResult, pdfView: vPdfView, pastWait: vPastWait, mebBooks: vMebBooks, mebBook: vMebBook, lessons: vLessons, kavram: vKavram, settings: vSettings, about: vAbout, progress: vProgress };
     html = (V[c.name] || EXTRA_VIEWS[c.name] || vHome)(c);
@@ -317,6 +318,7 @@
     var col = head ? getComputedStyle(head).getPropertyValue("--c").trim() : "";
     document.documentElement.style.setProperty("--sbc", col || "#5B3FD9");
     if (scrollTop) window.scrollTo(0, 0);
+    vwAttach();
   }
 
   function header(title, color, right) {
@@ -375,12 +377,85 @@
     if (r[what]) return false; r[what] = Date.now(); save(); return true;
   }
   function vidId(it) { return it.list ? "l:" + it.list : "y:" + it.v; }
-  function isWatched(id) { return !!(st.watched || {})[id]; }
-  function setWatched(id, on) { st.watched = st.watched || {}; if (on) st.watched[id] = st.watched[id] || Date.now(); else delete st.watched[id]; save(); }
+  // İzleme kaydı: st.watched[id] = { t: ilk açılış, last: son izleme, n: kaç kez açıldı, sec: toplam izlenen saniye, dur: video süresi, max: en ileri konum }
+  function watchInfo(id) { var r = (st.watched || {})[id]; return r == null ? null : typeof r === "number" ? { t: r, sec: 0 } : r; }
+  function isWatched(id) { return !!watchInfo(id); }
+  function watchRec(id) { st.watched = st.watched || {}; var r = watchInfo(id); if (r) st.watched[id] = r; return r; }
+  function fmtDur(sec) {
+    sec = Math.round(sec || 0); if (sec < 60) return sec + " sn";
+    var m = Math.floor(sec / 60), s = sec % 60; if (m >= 60) return Math.floor(m / 60) + " sa " + (m % 60) + " dk";
+    return m + " dk" + (s && m < 10 ? " " + s + " sn" : "");
+  }
+  // Video açıldı (oynatma başladı): ilk kez ise "izlendi" kaydı açılır
+  function watchStart(id) {
+    st.watched = st.watched || {}; var r = watchRec(id), first = !r;
+    if (first) r = st.watched[id] = { t: Date.now(), sec: 0, n: 0 };
+    r.n = (r.n || 0) + 1; r.last = Date.now(); save();
+    if (first) toast("🎬 Video izlendi olarak kaydedildi");
+    return r;
+  }
+  function watchLine(id) {
+    var r = watchInfo(id);
+    if (!r) return '<span class="wstat">▶ Oynatınca "izlendi" olarak kaydedilir</span>';
+    return '<span class="wstat on">✅ İzlendi' + (r.sec >= 1 ? " · ⏱️ " + fmtDur(r.sec) + " izledin" : "") + (r.sec >= 1 && r.dur ? " (video " + fmtDur(r.dur).replace(/ \d+ sn$/, "") + ")" : "") +
+      (r.n > 1 ? " · " + r.n + ". kez" : "") + '</span><small class="muted">🔁 İstediğin kadar tekrar izleyebilirsin</small>';
+  }
+  // YouTube oynatıcısı (enablejsapi=1) oynatma durumunu ve konumu postMessage ile bildirir; buradan süre hesaplanır
+  var VW = null;
+  // Oynatılan süre gerçek zamanla ölçülür (oynatıcı "oynuyor" dediği sürece); arabellek, duraklatma ve arka plan sayılmaz
+  function vwTick() {
+    if (!VW || !VW.playing || !VW.since) return;
+    var now = Date.now(), d = (now - VW.since) / 1000; VW.since = now;
+    if (d > 0 && d < 20) VW.acc += d;
+    // Gerçekten oynadığı (konum ilerlediği) anlaşılınca "izlendi" kaydı açılır
+    if (!VW.started && VW.acc >= 1 && VW.pos != null && VW.pos0 != null && VW.pos - VW.pos0 >= 0.5) { VW.started = true; watchStart(VW.id); }
+  }
+  function vwFlush() {
+    if (!VW) return;
+    vwTick();
+    if (!VW.started) return;
+    var r = watchRec(VW.id); if (!r) return;
+    var a = VW.acc; VW.acc = 0; r.sec = (r.sec || 0) + a;
+    if (VW.dur) r.dur = Math.round(VW.dur);
+    r.last = Date.now();
+    if (a > 0) logAct(null, 0, 0, 0, a / 60);
+    save();
+    var el = document.querySelector('[data-wid="' + VW.id + '"]'); if (el) el.innerHTML = watchLine(VW.id);
+  }
+  function vwAttach() {
+    vwFlush();
+    var f = document.querySelector(".player iframe[data-vid]");
+    if (!f) { if (VW) clearInterval(VW.iv); VW = null; return; }
+    if (VW && VW.f === f) return;
+    if (VW) clearInterval(VW.iv);
+    VW = { id: f.getAttribute("data-vid"), f: f, pos: null, pos0: null, playing: false, since: 0, acc: 0, started: false };
+    var me = VW;
+    me.iv = setInterval(function () { if (VW !== me) return clearInterval(me.iv); vwTick(); if (me.started && me.acc >= 10) vwFlush(); }, 2000);
+    var hello = function () { try { f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*"); } catch (e) { } };
+    f.addEventListener("load", function () { hello(); setTimeout(hello, 700); setTimeout(hello, 2000); });
+  }
+  window.addEventListener("message", function (ev) {
+    if (!VW || ev.source !== VW.f.contentWindow || !/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(ev.origin || "")) return;
+    var m; try { m = typeof ev.data === "string" ? JSON.parse(ev.data) : ev.data; } catch (e) { return; }
+    if (!m || m.info == null) return;
+    var i = m.event === "onStateChange" ? { playerState: m.info } : m.info;
+    if (typeof i !== "object") return;
+    if (i.duration) VW.dur = i.duration;
+    if (typeof i.currentTime === "number") { VW.pos = i.currentTime; if (VW.playing && VW.pos0 == null) VW.pos0 = VW.pos; }
+    if (i.playerState != null) {
+      var pl = i.playerState === 1 && !document.hidden;
+      if (pl && !VW.playing) { VW.playing = true; VW.since = Date.now(); VW.pos0 = VW.pos; }
+      else if (!pl && VW.playing) { vwTick(); VW.playing = false; VW.since = 0; vwFlush(); }
+    }
+    vwTick();
+  });
+  document.addEventListener("visibilitychange", function () { if (!VW) return; if (document.hidden) { vwTick(); VW.playing = false; VW.since = 0; vwFlush(); } });
+  function ytParams() { return "&enablejsapi=1&origin=" + encodeURIComponent(location.origin); }
   function topicStatus(s, t) {
     var k = s.key + "." + t.key, r = (st.study || {})[k] || {}, tr = st.topics[k], vids = (window.TOPIC_VIDEOS || {})[t.key] || [];
     return { read: !!r.r, readAt: r.r || 0, test: !!tr, best: tr ? tr.best : null, plays: tr ? tr.plays : 0, hasTest: !!(t.qs.length || t.gen),
-      hasVid: vids.length > 0, vids: vids.length, watched: vids.filter(function (v) { return isWatched(vidId(v)); }).length };
+      hasVid: vids.length > 0, vids: vids.length, watched: vids.filter(function (v) { return isWatched(vidId(v)); }).length,
+      wsec: vids.reduce(function (a, v) { var w = watchInfo(vidId(v)); return a + (w && w.sec || 0); }, 0) };
   }
   function statusIcons(ts) {
     return '<span class="sdone"><i class="' + (ts.read ? "on" : "") + '">📖</i>' + (ts.hasTest ? '<i class="' + (ts.test ? "on" : "") + '">✏️</i>' : "") +
@@ -405,17 +480,16 @@
     var body;
     if (tab === "video" && vids.length) {
       var vi = Math.min(c.vi || 0, vids.length - 1), V0 = vids[vi];
-      var src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(V0.v) + "?rel=0&playsinline=1&modestbranding=1&iv_load_policy=3&hl=tr";
+      var src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(V0.v) + "?rel=0&playsinline=1&modestbranding=1&iv_load_policy=3&hl=tr" + ytParams();
       body = (window.__IOS__
         ? '<div class="player ios rounded" style="--c:' + s.color + '"><button class="ios-play" data-act="tvPlay" data-i="' + vi + '"><span>▶</span><b>' + h(V0.t) + "</b></button></div>"
-        : '<div class="player rounded"><iframe src="' + h(src) + '" title="' + h(V0.t) + '" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>') +
+        : '<div class="player rounded"><iframe data-vid="' + h(vidId(V0)) + '" src="' + h(src) + '" title="' + h(V0.t) + '" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>') +
         '<div class="card vnow"><b>▶ ' + h(V0.t) + '</b><small class="muted">' + h(V0.a) + "</small>" +
-        (isWatched(vidId(V0)) ? '<button class="done-tg on" data-act="watchTg" data-id="' + h(vidId(V0)) + '">✅ İzlendi<small>Geri almak için dokun</small></button>'
-          : '<button class="done-tg" data-act="watchTg" data-id="' + h(vidId(V0)) + '">☑️ İzledim, işaretle</button>') + "</div>" +
+        '<div class="wline" data-wid="' + h(vidId(V0)) + '">' + watchLine(vidId(V0)) + "</div></div>" +
         '<div class="list">' + vids.map(function (v, i) {
-          return '<button class="topic vid' + (i === vi ? " on" : "") + '" style="--c:' + s.color + '" data-act="tvSel" data-i="' + i + '"><span class="num">' + (i === vi ? "🔊" : "▶") + '</span><span class="tt"><b>' + h(v.t) + "</b><small>" + h(v.a) + (isWatched(vidId(v)) ? " · ✅ izlendi" : "") + '</small></span></button>';
+          return '<button class="topic vid' + (i === vi ? " on" : "") + '" style="--c:' + s.color + '" data-act="tvSel" data-i="' + i + '"><span class="num">' + (i === vi ? "🔊" : "▶") + '</span><span class="tt"><b>' + h(v.t) + "</b><small>" + h(v.a) + (isWatched(vidId(v)) ? " · ✅ " + (watchInfo(vidId(v)).sec >= 1 ? fmtDur(watchInfo(vidId(v)).sec) : "izlendi") : "") + '</small></span></button>';
         }).join("") + "</div>" +
-        '<button class="wide-btn" style="--c:' + s.color + '" data-act="tab" data-tab="test" data-wv="' + h(vidId(V0)) + '">Videoyu izledim, test çözelim! ✏️</button>' +
+        '<button class="wide-btn" style="--c:' + s.color + '" data-act="tab" data-tab="test">Videodan sonra test çözelim! ✏️</button>' +
         '<p class="muted center">Videolar ilgili YouTube kanallarına aittir; uygulamanın içinde oynatılır.</p>';
     } else if (tab === "ders") {
       body = '<div class="lesson"><button class="talk-cta" style="--c:' + s.color + '" data-act="talkTopic" data-s="' + s.key + '" data-t="' + t.key + '" data-i="0">' + owl(46) + '<span><b>🎬 Puhu anlatsın</b><small>Tahtada konuşarak anlatır, sonunda soru sorar</small></span><i>▶</i></button>' + t.lesson.map(function (L, i) {
@@ -1186,7 +1260,7 @@
         return '<h2 class="sec">' + h(G.ch.name) + (G.ch.note ? ' <small class="muted">· ' + h(G.ch.note) + "</small>" : "") + '</h2><div class="list">' +
           G.xs.map(function (x) {
             var S = vs(x.it.s);
-            return '<button class="topic vid" style="--c:' + S.color + '" data-act="play" data-id="' + x.id + '"><span class="num">▶</span><span class="tt"><b>' + h(x.it.t) + "</b><small>" + S.emoji + " " + S.name + (x.it.list ? " · oynatma listesi" : "") + (isWatched(vidId(x.it)) ? " · ✅ izlendi" : "") + '</small></span><span class="go">›</span></button>';
+            return '<button class="topic vid" style="--c:' + S.color + '" data-act="play" data-id="' + x.id + '"><span class="num">▶</span><span class="tt"><b>' + h(x.it.t) + "</b><small>" + S.emoji + " " + S.name + (x.it.list ? " · oynatma listesi" : "") + (isWatched(vidId(x.it)) ? " · ✅ " + (watchInfo(vidId(x.it)).sec >= 1 ? fmtDur(watchInfo(vidId(x.it)).sec) : "izlendi") : "") + '</small></span><span class="go">›</span></button>';
           }).join("") + "</div>";
       }).join("") +
       (list.length ? "" : '<div class="empty">' + owl(100) + "<p>Bu derste henüz video yok.</p></div>") +
@@ -1199,11 +1273,10 @@
     var more = videoItems().filter(function (y) { return y.it.s === x.it.s && y.id !== x.id; }).slice(0, 8);
     var playerHtml = window.__IOS__
       ? '<div class="player ios" style="--c:' + S.color + '"><button class="ios-play" data-act="iosPlay" data-id="' + x.id + '"><span>▶</span><b>Videoyu Oynat</b></button></div>'
-      : '<div class="player"><iframe src="' + h(embedUrl(x.it)) + '" title="' + h(x.it.t) + '" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>';
+      : '<div class="player"><iframe data-vid="' + h(vidId(x.it)) + '" src="' + h(embedUrl(x.it) + ytParams()) + '" title="' + h(x.it.t) + '" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>';
     return header(h(x.it.t), S.color) + playerHtml +
       '<main class="wrap"><div class="card"><h3 class="ct">' + h(x.it.t) + '</h3><p class="muted">' + h(x.ch.name) + " · " + S.emoji + " " + S.name + "</p>" +
-      (isWatched(vidId(x.it)) ? '<button class="done-tg on" data-act="watchTg" data-id="' + h(vidId(x.it)) + '">✅ İzlendi<small>Geri almak için dokun</small></button>'
-        : '<button class="done-tg" data-act="watchTg" data-id="' + h(vidId(x.it)) + '">☑️ İzledim, işaretle</button>') +
+      '<div class="wline" data-wid="' + h(vidId(x.it)) + '">' + watchLine(vidId(x.it)) + "</div>" +
       (x.it.s && subj(x.it.s) ? '<button class="wide-btn" style="--c:' + S.color + '" data-act="subject" data-s="' + x.it.s + '">✏️ ' + S.name + " konularına git, test çöz</button>" : "") + "</div>" +
       (more.length ? '<h2 class="sec">Diğer ' + S.name + ' videoları</h2><div class="list">' + more.map(function (y) {
         return '<button class="topic vid" style="--c:' + S.color + '" data-act="play" data-id="' + y.id + '" data-r="1"><span class="num">▶</span><span class="tt"><b>' + h(y.it.t) + "</b><small>" + h(y.ch.name) + '</small></span><span class="go">›</span></button>';
@@ -1417,7 +1490,6 @@
     tab: function (d) {
       var c = cur();
       if (d.read && markStudy(c.s, c.t, "r")) toast("📖 Konu anlatımı okundu olarak işaretlendi");
-      if (d.wv && !isWatched(d.wv)) { setWatched(d.wv, true); toast("🎬 Video izlendi olarak işaretlendi"); }
       c.tab = d.tab; stopSpeak(); render(true);
     },
     markRead: function () {
@@ -1426,7 +1498,7 @@
       if (r.r) { delete r.r; toast("İşaret kaldırıldı"); } else { r.r = Date.now(); toast("📖 Aferin! Konu anlatımı okundu"); sfx.ok && sfx.ok(); }
       save(); render();
     },
-    watchTg: function (d) { var on = !isWatched(d.id); setWatched(d.id, on); toast(on ? "🎬 Aferin! Video izlendi" : "İşaret kaldırıldı"); render(); },
+
     exams: function () { go({ name: "exams" }); },
     wrong: function () { go({ name: "wrong" }); },
     past: function () { go({ name: "past" }); },
@@ -1549,10 +1621,12 @@
     },
     tvPlay: function (d) {
       var c = cur(), t = topic(c.s, c.t), v = ((window.TOPIC_VIDEOS || {})[t.key] || [])[+d.i];
+      if (v) { watchStart(vidId(v)); var wl = document.querySelector('[data-wid="' + vidId(v) + '"]'); if (wl) wl.innerHTML = watchLine(vidId(v)); }
       if (v && window.Android && Android.playVideo) Android.playVideo("https://www.youtube-nocookie.com/embed/" + encodeURIComponent(v.v) + "?rel=0&playsinline=1&modestbranding=1&iv_load_policy=3&hl=tr", v.t);
     },
     iosPlay: function (d) {
       var x = videoItems().filter(function (y) { return y.id === d.id; })[0];
+      if (x) { watchStart(vidId(x.it)); var wl = document.querySelector('[data-wid="' + vidId(x.it) + '"]'); if (wl) wl.innerHTML = watchLine(vidId(x.it)); }
       if (x && window.Android && Android.playVideo) Android.playVideo(embedUrl(x.it), x.it.t);
     },
     settings: function () { go({ name: "settings" }); },
@@ -1703,7 +1777,7 @@
     st: function () { return st; }, save: save, go: go, back: back, cur: cur, render: render, header: header, owl: owl,
     h: h, fmt: fmt, shuffle: shuffle, rnd: rnd, mmss: mmss, sfx: sfx, confetti: confetti, toast: toast,
     subj: subj, topic: topic, SUBJ: SUBJ, ORDER: ORDER, prep: prep, starsHtml: starsHtml, confirmModal: confirmModal,
-    closeModal: closeModal, touchStreak: touchStreak, checkAch: checkAch, markStudy: markStudy, topicStatus: topicStatus, isWatched: isWatched, vidId: vidId, addWrong: addWrong, logAct: logAct, speak: speak, stopSpeak: stopSpeak, enText: function (x) { return enMark(speechText(x, true)); },
+    closeModal: closeModal, touchStreak: touchStreak, checkAch: checkAch, markStudy: markStudy, topicStatus: topicStatus, isWatched: isWatched, fmtDur: fmtDur, vidId: vidId, addWrong: addWrong, logAct: logAct, speak: speak, stopSpeak: stopSpeak, enText: function (x) { return enMark(speechText(x, true)); },
     register: function (views, acts) { var k; for (k in views) EXTRA_VIEWS[k] = views[k]; for (k in acts) ACT[k] = acts[k]; },
     onLeave: {}
   };

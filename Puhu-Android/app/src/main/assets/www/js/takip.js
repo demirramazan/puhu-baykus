@@ -42,8 +42,9 @@
   function vTrack(c) {
     var st = A.st(), h = A.h, f = c.f || "all";
     var all = A.SUBJ.map(function (S) { return { S: S, st: subjStats(S) }; });
-    var R = 0, N = 0, Tt = 0, TN = 0, V = 0, VN = 0;
+    var R = 0, N = 0, Tt = 0, TN = 0, V = 0, VN = 0, VS = 0;
     all.forEach(function (o) { R += o.st.r; N += o.st.n; Tt += o.st.t; TN += o.st.tn; V += o.st.v; VN += o.st.vn; });
+    for (var wk in (st.watched || {})) { var w = st.watched[wk]; if (w && w.sec) VS += w.sec; }
     var ex = st.exams || [], nx = nextStep(all);
 
     var chips = '<div class="chips filt"><button class="chip big ' + (f === "all" ? "on" : "") + '" style="--c:#2B9348" data-act="trackF" data-f="all">Tümü</button>' +
@@ -62,7 +63,7 @@
             '<span class="tn">' + (full ? "🌟 " : "") + h(T.name) + "</span>" +
             cell(s.read, s.read ? tarih(s.readAt) : "") +
             cell(s.test, s.test ? "%" + s.best : "", !s.hasTest) +
-            cell(s.watched, s.vids > 1 && s.watched ? s.watched + "/" + s.vids : "", !s.hasVid) + "</button>";
+            cell(s.watched, s.watched ? (s.wsec >= 1 ? A.fmtDur(s.wsec).replace(/ \d+ sn$/, "") : "") + (s.vids > 1 ? (s.wsec >= 1 ? " · " : "") + s.watched + "/" + s.vids : "") : "", !s.hasVid) + "</button>";
         }).join("") + "</div></div>";
     }).join("");
 
@@ -76,12 +77,12 @@
     return A.header("📋 Çalışma Takibim", "#2B9348") + '<main class="wrap prog">' +
       '<div class="tiles"><div class="tile"><b>📖 ' + R + "/" + N + "</b><small>konu anlatımı okundu</small></div>" +
       '<div class="tile"><b>✏️ ' + Tt + "/" + TN + "</b><small>konu testi çözüldü</small></div>" +
-      '<div class="tile"><b>🎬 ' + V + "/" + VN + "</b><small>konu videosu izlendi</small></div>" +
+      '<div class="tile"><b>🎬 ' + V + "/" + VN + "</b><small>konu videosu izlendi" + (VS >= 60 ? " · ⏱️ " + A.fmtDur(VS) : "") + "</small></div>" +
       '<div class="tile"><b>📝 ' + ex.length + "</b><small>deneme yapıldı</small></div></div>" +
       (nx ? '<button class="trk-next" style="--c:' + nx.S.color + '" data-act="trackGo" data-s="' + nx.S.key + '" data-t="' + nx.T.key + '" data-tab="' + nx.tab + '">' + A.owl(46) +
         "<span><small>Sıradaki adım</small><b>" + nx.S.emoji + " " + h(nx.T.name) + ": " + nx.txt + "</b></span><i>›</i></button>"
         : '<div class="info">🎉 Tüm konuları okudun, testlerini çözdün ve videolarını izledin. Harikasın!</div>') +
-      '<div class="info">💡 Konu anlatımının sonundaki <b>"Okudum"</b>, videonun altındaki <b>"İzledim"</b> düğmesiyle işaretle. Testi bitirince ✏️ kendiliğinden işaretlenir; Puhu konuyu anlatıp bitirince 📖 de işaretlenir.</div>' +
+      '<div class="info">💡 📖 Konu anlatımının sonundaki <b>"Okudum"</b> düğmesiyle ya da Puhu konuyu anlatıp bitirince işaretlenir. ✏️ Testi bitirince, 🎬 videoyu oynatınca kendiliğinden işaretlenir; izlediğin süre de kaydedilir.</div>' +
       chips + cards + exCard + "</main>";
   }
 

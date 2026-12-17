@@ -972,3 +972,6 @@ html.pz-lock .sheet{z-index:210;height:55vh}
 .trk-e b{font-size:.9rem;line-height:1.2}
 .trk-e small{grid-column:2;color:var(--muted);font-size:.75rem}
 .trk-e em{grid-row:1/3;grid-column:3;font-style:normal;font-weight:900;font-size:1.05rem;color:#EF476F}
+.wline{display:flex;flex-direction:column;gap:2px;margin-top:8px}
+.wstat{font-weight:800;font-size:.9rem;color:var(--muted)}
+.wstat.on{color:#1B8A3A}
