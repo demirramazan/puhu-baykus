@@ -237,7 +237,14 @@
   };
   // İngilizce konularda İngilizce kelimeler İngiliz aksanıyla okunur
   function isEn() { if (!T) return false; var p = pos(), sc = p && T.scenes[p.sc]; return !!((sc && sc.S && sc.S.key === "ing") || (T.topic && T.topic.s === "ing")); }
-  function next() { if (T.i < T.flat.length - 1) { T.i++; play(); } }
+  function next() {
+    if (T.i < T.flat.length - 1) {
+      T.i++;
+      // Puhu konu anlatımını bitirdiyse konu "okundu" sayılır
+      var tp = T.topic; if (tp && tp.nl != null && !tp.mk && T.flat[T.i].sc >= tp.nl) { tp.mk = 1; if (A.markStudy && A.markStudy(tp.s, tp.t, "r")) A.toast("📖 Konu anlatımı okundu olarak işaretlendi"); }
+      play();
+    }
+  }
   function pause() { if (!T) return; stopWrite(); T.paused = true; T.wait = false; clearTimeout(timer); A.stopSpeak(); mood(""); A.render(); }
   // ---------- kalemle yazma ----------
   // Tahtadaki yeni satır, kalemin ucuyla birlikte harf harf yazılır; hızı konuşmanın süresine göre ayarlanır.
@@ -432,9 +439,9 @@
   function topicSession(sk, tk, from) {
     var S = A.subj(sk), Tp = A.topic(sk, tk), scenes = [];
     Tp.lesson.slice(+from || 0).forEach(function (L, k) { scenes.push(lessonScene(S, Tp, L, k === 0)); });
-    var z = quizScene(S, Tp); if (z) scenes.push(z);
+    var nl = scenes.length, z = quizScene(S, Tp); if (z) scenes.push(z);
     scenes.push(askScene(endText(true)));
-    start(scenes, { s: sk, t: tk });
+    start(scenes, { s: sk, t: tk, nl: nl });
   }
   function toggleSlow() {
     var st = A.st(), r = st.rate || 0.95;

@@ -344,6 +344,7 @@
       (st.streak.count > 1 ? '<span class="pill">🔥 ' + st.streak.count + " gün üst üste</span>" : "") + "</div>" +
       (nb ? '<div class="lvl"><div class="lvl-bar"><i style="width:' + prog + '%"></i></div><small>' + nb.e + " " + nb.name + " rozetine " + (nb.min - st.stars) + " yıldız kaldı</small></div>" : "") +
       '<button class="hero-prog" data-act="progress">📈 Gelişimim · 🏅 Rozetlerim (' + achList().filter(function (a) { return (st.ach || {})[a.id]; }).length + ") ›</button>" +
+      '<button class="hero-prog" data-act="track">📋 Çalışma Takibim ›</button>' +
       "</section>" +
       '<main class="wrap">' +
       '<div class="big-actions">' +
@@ -368,21 +369,39 @@
       '<div class="foot"><button class="link" data-act="settings">⚙️ Ayarlar</button><button class="link" data-act="about">ℹ️ Hakkında</button></div></main>';
   }
 
+  // ----- Çalışma takibi: konu anlatımı okundu, test çözüldü, video izlendi -----
+  function markStudy(s, t, what) {
+    st.study = st.study || {}; var k = s + "." + t, r = st.study[k] = st.study[k] || {};
+    if (r[what]) return false; r[what] = Date.now(); save(); return true;
+  }
+  function vidId(it) { return it.list ? "l:" + it.list : "y:" + it.v; }
+  function isWatched(id) { return !!(st.watched || {})[id]; }
+  function setWatched(id, on) { st.watched = st.watched || {}; if (on) st.watched[id] = st.watched[id] || Date.now(); else delete st.watched[id]; save(); }
+  function topicStatus(s, t) {
+    var k = s.key + "." + t.key, r = (st.study || {})[k] || {}, tr = st.topics[k], vids = (window.TOPIC_VIDEOS || {})[t.key] || [];
+    return { read: !!r.r, readAt: r.r || 0, test: !!tr, best: tr ? tr.best : null, plays: tr ? tr.plays : 0, hasTest: !!(t.qs.length || t.gen),
+      hasVid: vids.length > 0, vids: vids.length, watched: vids.filter(function (v) { return isWatched(vidId(v)); }).length };
+  }
+  function statusIcons(ts) {
+    return '<span class="sdone"><i class="' + (ts.read ? "on" : "") + '">📖</i>' + (ts.hasTest ? '<i class="' + (ts.test ? "on" : "") + '">✏️</i>' : "") +
+      (ts.hasVid ? '<i class="' + (ts.watched ? "on" : "") + '">🎬</i>' : "") + "</span>";
+  }
+
   function vSubject(c) {
     var s = subj(c.s);
     return header(s.emoji + " " + s.name, s.color) + '<main class="wrap">' +
       '<div class="row2"><button class="wide-btn" style="--c:' + s.color + '" data-act="mixQuiz" data-s="' + s.key + '">🎲 Karışık Test<small>10 soru</small></button>' +
       '<button class="wide-btn ghost" style="--c:' + s.color + '" data-act="subjExam" data-s="' + s.key + '">⏱️ Ders Denemesi<small>15 soru · 20 dk</small></button></div>' +
-      '<h2 class="sec">Konular</h2><div class="list">' +
+      '<h2 class="sec">Konular</h2><div class="legend"><span>📖 okundu · ✏️ çözüldü · 🎬 izlendi</span><button class="link" data-act="track" data-f="' + s.key + '">📋 Çalışma takibim ›</button></div><div class="list">' +
       s.topics.map(function (t, i) {
-        var r = st.topics[s.key + "." + t.key], sc = starCount(r && r.best);
-        return '<button class="topic" style="--c:' + s.color + '" data-act="topic" data-s="' + s.key + '" data-t="' + t.key + '"><span class="num">' + (t.emoji || i + 1) + '</span><span class="tt"><b>' + t.name + "</b><small>" + (t.qs.length ? t.qs.length + " soru" : "") + (t.gen ? (t.qs.length ? " + " : "") + "sınırsız soru" : "") + (r ? " · en iyi %" + r.best : "") + '</small></span><span class="stars">' + starsHtml(sc) + "</span></button>";
+        var r = st.topics[s.key + "." + t.key], sc = starCount(r && r.best), ts = topicStatus(s, t);
+        return '<button class="topic" style="--c:' + s.color + '" data-act="topic" data-s="' + s.key + '" data-t="' + t.key + '"><span class="num">' + (t.emoji || i + 1) + '</span><span class="tt"><b>' + t.name + "</b><small>" + (t.qs.length ? t.qs.length + " soru" : "") + (t.gen ? (t.qs.length ? " + " : "") + "sınırsız soru" : "") + (r ? " · en iyi %" + r.best : "") + "</small>" + statusIcons(ts) + '</span><span class="stars">' + starsHtml(sc) + "</span></button>";
       }).join("") + "</div></main>";
   }
 
   function vTopic(c) {
     var s = subj(c.s), t = topic(c.s, c.t), tab = c.tab || "ders";
-    var vids = (window.TOPIC_VIDEOS || {})[t.key] || [];
+    var vids = (window.TOPIC_VIDEOS || {})[t.key] || [], ts = topicStatus(s, t), ck = '<span class="tck">✓</span>';
     var body;
     if (tab === "video" && vids.length) {
       var vi = Math.min(c.vi || 0, vids.length - 1), V0 = vids[vi];
@@ -390,11 +409,13 @@
       body = (window.__IOS__
         ? '<div class="player ios rounded" style="--c:' + s.color + '"><button class="ios-play" data-act="tvPlay" data-i="' + vi + '"><span>▶</span><b>' + h(V0.t) + "</b></button></div>"
         : '<div class="player rounded"><iframe src="' + h(src) + '" title="' + h(V0.t) + '" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>') +
-        '<div class="card vnow"><b>▶ ' + h(V0.t) + '</b><small class="muted">' + h(V0.a) + "</small></div>" +
+        '<div class="card vnow"><b>▶ ' + h(V0.t) + '</b><small class="muted">' + h(V0.a) + "</small>" +
+        (isWatched(vidId(V0)) ? '<button class="done-tg on" data-act="watchTg" data-id="' + h(vidId(V0)) + '">✅ İzlendi<small>Geri almak için dokun</small></button>'
+          : '<button class="done-tg" data-act="watchTg" data-id="' + h(vidId(V0)) + '">☑️ İzledim, işaretle</button>') + "</div>" +
         '<div class="list">' + vids.map(function (v, i) {
-          return '<button class="topic vid' + (i === vi ? " on" : "") + '" style="--c:' + s.color + '" data-act="tvSel" data-i="' + i + '"><span class="num">' + (i === vi ? "🔊" : "▶") + '</span><span class="tt"><b>' + h(v.t) + "</b><small>" + h(v.a) + '</small></span></button>';
+          return '<button class="topic vid' + (i === vi ? " on" : "") + '" style="--c:' + s.color + '" data-act="tvSel" data-i="' + i + '"><span class="num">' + (i === vi ? "🔊" : "▶") + '</span><span class="tt"><b>' + h(v.t) + "</b><small>" + h(v.a) + (isWatched(vidId(v)) ? " · ✅ izlendi" : "") + '</small></span></button>';
         }).join("") + "</div>" +
-        '<button class="wide-btn" style="--c:' + s.color + '" data-act="tab" data-tab="test">Videoyu izledim, test çözelim! ✏️</button>' +
+        '<button class="wide-btn" style="--c:' + s.color + '" data-act="tab" data-tab="test" data-wv="' + h(vidId(V0)) + '">Videoyu izledim, test çözelim! ✏️</button>' +
         '<p class="muted center">Videolar ilgili YouTube kanallarına aittir; uygulamanın içinde oynatılır.</p>';
     } else if (tab === "ders") {
       body = '<div class="lesson"><button class="talk-cta" style="--c:' + s.color + '" data-act="talkTopic" data-s="' + s.key + '" data-t="' + t.key + '" data-i="0">' + owl(46) + '<span><b>🎬 Puhu anlatsın</b><small>Tahtada konuşarak anlatır, sonunda soru sorar</small></span><i>▶</i></button>' + t.lesson.map(function (L, i) {
@@ -402,7 +423,9 @@
           '<div class="ltext">' + fmt(L.x) + "</div>" + (L.ex ? '<div class="ex"><b>Örnek:</b> ' + fmt(L.ex) + "</div>" : "") +
           (L.tip ? '<div class="tip">' + owl(40) + "<span>" + fmt(L.tip) + "</span></div>" : "") + "</article>";
       }).join("") + (function () { var ks = kavList().filter(function (K) { return K.T === t; }); return ks.length ? '<h3 class="ct mt">📒 Bu konunun kavramları</h3>' + ks.map(function (K) { return kavCard(K, false); }).join("") : ""; })() +
-        '<button class="wide-btn" style="--c:' + s.color + '" data-act="tab" data-tab="test">Hadi test çözelim! ✏️</button></div>';
+        (ts.read ? '<button class="done-tg on" data-act="markRead">✅ Konu anlatımı okundu<small>Geri almak için dokun</small></button>'
+          : '<button class="done-tg" data-act="markRead">☑️ Okudum, işaretle</button>') +
+        '<button class="wide-btn" style="--c:' + s.color + '" data-act="tab" data-tab="test" data-read="1">Hadi test çözelim! ✏️</button></div>';
     } else {
       var key = s.key + "." + t.key, r = st.topics[key], lv = topicLevel(c, key), lb = (st.lvlBest || {})[key] || {};
       var lvChips = [0, 1, 2, 3].map(function (L) {
@@ -418,8 +441,8 @@
         '<button class="wide-btn" style="--c:' + s.color + '" data-act="startTopic">' + (r ? "Tekrar Çöz 🔄" : "Teste Başla ▶") + "</button></div>";
     }
     return header(t.name, s.color) + '<main class="wrap">' +
-      '<div class="tabs" style="--c:' + s.color + '"><button class="' + (tab === "ders" ? "on" : "") + '" data-act="tab" data-tab="ders">📖 Konu Anlatımı</button><button class="' + (tab === "test" ? "on" : "") + '" data-act="tab" data-tab="test">✏️ Test Çöz</button>' +
-      (vids.length ? '<button class="' + (tab === "video" ? "on" : "") + '" data-act="tab" data-tab="video">🎬 Video <small>(' + vids.length + ")</small></button>" : "") + "</div>" +
+      '<div class="tabs" style="--c:' + s.color + '"><button class="' + (tab === "ders" ? "on" : "") + '" data-act="tab" data-tab="ders">📖 Konu Anlatımı' + (ts.read ? ck : "") + '</button><button class="' + (tab === "test" ? "on" : "") + '" data-act="tab" data-tab="test">✏️ Test Çöz' + (ts.test ? ck : "") + "</button>" +
+      (vids.length ? '<button class="' + (tab === "video" ? "on" : "") + '" data-act="tab" data-tab="video">🎬 Video <small>(' + vids.length + ")</small>" + (ts.watched ? ck : "") + "</button>" : "") + "</div>" +
       body + "</main>";
   }
 
@@ -589,7 +612,7 @@
     Q.result = { c: c, w: w, e: e, n: n, pct: pct, by: by, byL: byL, time: Math.round((Date.now() - Q.start) / 1000) };
     if (Q.mode === "practice" && Q.s && Q.t) {
       var k = Q.s + "." + Q.t, r = st.topics[k] || { best: 0, plays: 0 };
-      r.best = Math.max(r.best, pct); r.plays++; st.topics[k] = r;
+      r.best = Math.max(r.best, pct); r.plays++; r.d = Date.now(); st.topics[k] = r;
       if (Q.lvl) { st.lvlBest = st.lvlBest || {}; var lb = st.lvlBest[k] = st.lvlBest[k] || {}; lb[Q.lvl] = Math.max(lb[Q.lvl] || 0, pct); }
     }
     if (Q.mode === "exam") {
@@ -1163,7 +1186,7 @@
         return '<h2 class="sec">' + h(G.ch.name) + (G.ch.note ? ' <small class="muted">· ' + h(G.ch.note) + "</small>" : "") + '</h2><div class="list">' +
           G.xs.map(function (x) {
             var S = vs(x.it.s);
-            return '<button class="topic vid" style="--c:' + S.color + '" data-act="play" data-id="' + x.id + '"><span class="num">▶</span><span class="tt"><b>' + h(x.it.t) + "</b><small>" + S.emoji + " " + S.name + (x.it.list ? " · oynatma listesi" : "") + '</small></span><span class="go">›</span></button>';
+            return '<button class="topic vid" style="--c:' + S.color + '" data-act="play" data-id="' + x.id + '"><span class="num">▶</span><span class="tt"><b>' + h(x.it.t) + "</b><small>" + S.emoji + " " + S.name + (x.it.list ? " · oynatma listesi" : "") + (isWatched(vidId(x.it)) ? " · ✅ izlendi" : "") + '</small></span><span class="go">›</span></button>';
           }).join("") + "</div>";
       }).join("") +
       (list.length ? "" : '<div class="empty">' + owl(100) + "<p>Bu derste henüz video yok.</p></div>") +
@@ -1179,6 +1202,8 @@
       : '<div class="player"><iframe src="' + h(embedUrl(x.it)) + '" title="' + h(x.it.t) + '" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>';
     return header(h(x.it.t), S.color) + playerHtml +
       '<main class="wrap"><div class="card"><h3 class="ct">' + h(x.it.t) + '</h3><p class="muted">' + h(x.ch.name) + " · " + S.emoji + " " + S.name + "</p>" +
+      (isWatched(vidId(x.it)) ? '<button class="done-tg on" data-act="watchTg" data-id="' + h(vidId(x.it)) + '">✅ İzlendi<small>Geri almak için dokun</small></button>'
+        : '<button class="done-tg" data-act="watchTg" data-id="' + h(vidId(x.it)) + '">☑️ İzledim, işaretle</button>') +
       (x.it.s && subj(x.it.s) ? '<button class="wide-btn" style="--c:' + S.color + '" data-act="subject" data-s="' + x.it.s + '">✏️ ' + S.name + " konularına git, test çöz</button>" : "") + "</div>" +
       (more.length ? '<h2 class="sec">Diğer ' + S.name + ' videoları</h2><div class="list">' + more.map(function (y) {
         return '<button class="topic vid" style="--c:' + S.color + '" data-act="play" data-id="' + y.id + '" data-r="1"><span class="num">▶</span><span class="tt"><b>' + h(y.it.t) + "</b><small>" + h(y.ch.name) + '</small></span><span class="go">›</span></button>';
@@ -1320,6 +1345,7 @@
     var ach = achList(), got = ach.filter(function (a) { return (st.ach || {})[a.id]; }).length;
     var grid2 = ach.map(function (a) { var on = (st.ach || {})[a.id]; return '<div class="ach ' + (on ? "on" : "") + '"><span>' + a.e + "</span><b>" + h(a.name) + "</b><small>" + (on ? "✔ Kazanıldı" : h(a.desc)) + "</small></div>"; }).join("");
     return header("📈 Gelişimim", "#5B3FD9") + '<main class="wrap prog">' +
+      '<button class="wide-btn" style="--c:#2B9348" data-act="track">📋 Çalışma Takibim<small>Okunan konular · çözülen testler · izlenen videolar · denemeler</small></button>' +
       '<div class="tiles"><div class="tile"><b>' + st.answered + "</b><small>çözülen soru</small></div>" +
       '<div class="tile"><b>%' + acc + "</b><small>doğruluk</small></div>" +
       '<div class="tile"><b>🔥 ' + st.streak.count + "</b><small>günlük seri (en iyi " + best + ")</small></div>" +
@@ -1388,7 +1414,19 @@
     home: function () { stack = [{ name: "home" }]; render(true); },
     subject: function (d) { go({ name: "subject", s: d.s }); },
     topic: function (d) { go({ name: "topic", s: d.s, t: d.t, tab: "ders" }); },
-    tab: function (d) { cur().tab = d.tab; stopSpeak(); render(true); },
+    tab: function (d) {
+      var c = cur();
+      if (d.read && markStudy(c.s, c.t, "r")) toast("📖 Konu anlatımı okundu olarak işaretlendi");
+      if (d.wv && !isWatched(d.wv)) { setWatched(d.wv, true); toast("🎬 Video izlendi olarak işaretlendi"); }
+      c.tab = d.tab; stopSpeak(); render(true);
+    },
+    markRead: function () {
+      var c = cur(), k = c.s + "." + c.t; st.study = st.study || {};
+      var r = st.study[k] = st.study[k] || {};
+      if (r.r) { delete r.r; toast("İşaret kaldırıldı"); } else { r.r = Date.now(); toast("📖 Aferin! Konu anlatımı okundu"); sfx.ok && sfx.ok(); }
+      save(); render();
+    },
+    watchTg: function (d) { var on = !isWatched(d.id); setWatched(d.id, on); toast(on ? "🎬 Aferin! Video izlendi" : "İşaret kaldırıldı"); render(); },
     exams: function () { go({ name: "exams" }); },
     wrong: function () { go({ name: "wrong" }); },
     past: function () { go({ name: "past" }); },
@@ -1665,7 +1703,7 @@
     st: function () { return st; }, save: save, go: go, back: back, cur: cur, render: render, header: header, owl: owl,
     h: h, fmt: fmt, shuffle: shuffle, rnd: rnd, mmss: mmss, sfx: sfx, confetti: confetti, toast: toast,
     subj: subj, topic: topic, SUBJ: SUBJ, ORDER: ORDER, prep: prep, starsHtml: starsHtml, confirmModal: confirmModal,
-    closeModal: closeModal, touchStreak: touchStreak, checkAch: checkAch, addWrong: addWrong, logAct: logAct, speak: speak, stopSpeak: stopSpeak, enText: function (x) { return enMark(speechText(x, true)); },
+    closeModal: closeModal, touchStreak: touchStreak, checkAch: checkAch, markStudy: markStudy, topicStatus: topicStatus, isWatched: isWatched, vidId: vidId, addWrong: addWrong, logAct: logAct, speak: speak, stopSpeak: stopSpeak, enText: function (x) { return enMark(speechText(x, true)); },
     register: function (views, acts) { var k; for (k in views) EXTRA_VIEWS[k] = views[k]; for (k in acts) ACT[k] = acts[k]; },
     onLeave: {}
   };
