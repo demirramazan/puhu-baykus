@@ -545,11 +545,11 @@
         '<button class="wide-btn" style="--c:' + s.color + '" data-act="tab" data-tab="test">Videodan sonra test çözelim! ✏️</button>' +
         '<p class="muted center">Videolar ilgili YouTube kanallarına aittir; uygulamanın içinde oynatılır.</p>';
     } else if (tab === "ders") {
-      body = '<div class="lesson"><button class="talk-cta" style="--c:' + s.color + '" data-act="talkTopic" data-s="' + s.key + '" data-t="' + t.key + '" data-i="0">' + owl(46) + '<span><b>🎬 Puhu anlatsın</b><small>Tahtada konuşarak anlatır, sonunda soru sorar</small></span><i>▶</i></button>' + t.lesson.map(function (L, i) {
+      body = '<div class="lesson"><button class="talk-cta" style="--c:' + s.color + '" data-act="talkTopic" data-s="' + s.key + '" data-t="' + t.key + '" data-i="0">' + owl(46) + '<span><b>🎬 Puhu anlatsın</b><small>Tahtada konuşarak anlatır, sonunda soru sorar</small></span><i>▶</i></button>' + (window.ZG ? ZG.top(s.key, t.key) : "") + t.lesson.map(function (L, i) {
         return '<article class="card lcard" style="--c:' + s.color + '"><div class="lhead"><h3>' + L.h + '</h3><button class="spk" data-act="talkTopic" data-s="' + s.key + '" data-t="' + t.key + '" data-i="' + i + '" aria-label="Puhu anlatsın">🎬</button><button class="spk" data-act="speakLesson" data-i="' + i + '" aria-label="Sesli dinle">🔊</button></div>' +
           '<div class="ltext">' + fmt(L.x) + "</div>" + (L.ex ? '<div class="ex"><b>Örnek:</b> ' + fmt(L.ex) + "</div>" : "") +
-          (L.tip ? '<div class="tip">' + owl(40) + "<span>" + fmt(L.tip) + "</span></div>" : "") + "</article>";
-      }).join("") + (function () { var ks = kavList().filter(function (K) { return K.T === t; }); return ks.length ? '<h3 class="ct mt">📒 Bu konunun kavramları</h3>' + ks.map(function (K) { return kavCard(K, false); }).join("") : ""; })() +
+          (L.tip ? '<div class="tip">' + owl(40) + "<span>" + fmt(L.tip) + "</span></div>" : "") + "</article>" + (window.ZG ? ZG.after(s.key, t.key, i, c) : "");
+      }).join("") + (window.ZG ? ZG.end(s.key, t.key, c) : "") + (function () { var ks = kavList().filter(function (K) { return K.T === t; }); return ks.length ? '<h3 class="ct mt">📒 Bu konunun kavramları</h3>' + ks.map(function (K) { return kavCard(K, false); }).join("") : ""; })() +
         (ts.read ? '<button class="done-tg on" data-act="markRead">✅ Konu anlatımı okundu<small>Geri almak için dokun</small></button>'
           : '<button class="done-tg" data-act="markRead">☑️ Okudum, işaretle</button>') +
         '<button class="wide-btn" style="--c:' + s.color + '" data-act="tab" data-tab="test" data-read="1">Hadi test çözelim! ✏️</button></div>';
