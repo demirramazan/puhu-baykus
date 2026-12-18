@@ -382,12 +382,13 @@
     var prog = nb ? Math.round((st.stars - b.min) / (nb.min - b.min) * 100) : 100;
     return '<section class="hero" style="--c:#5B3FD9"><div class="hero-row"><div class="hero-txt">' +
       '<div class="hello">Merhaba' + (st.name ? ", " + h(st.name) : "") + "! 👋</div>" +
-      '<div class="sub">Bugün ne öğrenmek istersin?</div></div>' + owl(92, "bounce") + "</div>" +
-      '<div class="pills"><span class="pill">⭐ ' + st.stars + ' yıldız</span><span class="pill">' + b.e + " " + b.name + "</span>" +
+      '<div class="sub">Bugün ne öğrenmek istersin?</div></div>' + (window.AV && AV.has() ? '<button class="av-hero" data-act="avatar" aria-label="Baykuşum">' + AV.svg(92, null, "bounce") + "</button>" : owl(92, "bounce")) + "</div>" +
+      '<div class="pills"><span class="pill">⭐ ' + st.stars + ' yıldız</span>' + (window.AV ? '<span class="pill">' + AV.ic + " " + AV.tuy() + " tüy</span>" : "") + '<span class="pill">' + b.e + " " + b.name + "</span>" +
       (st.streak.count > 1 ? '<span class="pill">🔥 ' + st.streak.count + " gün üst üste</span>" : "") + "</div>" +
       (nb ? '<div class="lvl"><div class="lvl-bar"><i style="width:' + prog + '%"></i></div><small>' + nb.e + " " + nb.name + " rozetine " + (nb.min - st.stars) + " yıldız kaldı</small></div>" : "") +
       '<button class="hero-prog" data-act="progress">📈 Gelişimim · 🏅 Rozetlerim (' + achList().filter(function (a) { return (st.ach || {})[a.id]; }).length + ") ›</button>" +
       '<button class="hero-prog" data-act="track">📋 Çalışma Takibim ›</button>' +
+      (window.AV ? '<button class="hero-prog" data-act="avatar">' + (AV.has() ? "🦉 Baykuşum · " + AV.ownCount() + " parça ›" : "🎨 Kendi baykuşunu oluştur! ›") + "</button>" : "") +
       "</section>" +
       '<main class="wrap">' +
       '<div class="big-actions">' +
@@ -415,7 +416,13 @@
   // ----- Çalışma takibi: konu anlatımı okundu, test çözüldü, video izlendi -----
   function markStudy(s, t, what) {
     st.study = st.study || {}; var k = s + "." + t, r = st.study[k] = st.study[k] || {};
-    if (r[what]) return false; r[what] = Date.now(); save(); return true;
+    if (r[what]) return false; r[what] = Date.now(); if (what === "r") readBonus(k); save(); return true;
+  }
+  // Puhu tüyü: bir konu anlatımını ilk kez okuyunca +3 (aynı konu için bir kez)
+  function readBonus(k) {
+    st.tuyR = st.tuyR || {}; if (st.tuyR[k]) return;
+    st.tuyR[k] = 1; st.tuyB = (st.tuyB || 0) + 3;
+    setTimeout(function () { toast("🦉 +3 Puhu tüyü kazandın!"); }, 1600);
   }
   function vidId(it) { return it.list ? "l:" + it.list : "y:" + it.v; }
   // İzleme kaydı: st.watched[id] = { t: ilk açılış, last: son izleme, n: kaç kez açıldı, sec: toplam izlenen saniye, dur: video süresi, max: en ileri konum }
@@ -1416,7 +1423,9 @@
       { id: "kacis", e: "🔐", name: "Kaçış Ustası", desc: "Kaçış Odası'ndan 3 yıldızla kaç", ok: ((st.game || {}).best || {}).kc >= 3 },
       { id: "bilimci", e: "🔬", name: "Genç Bilim İnsanı", desc: "Mini Laboratuvar'da 3 yıldız al", ok: ((st.game || {}).best || {}).ml >= 3 },
       { id: "asci", e: "👩‍🍳", name: "Sağlıklı Aşçı", desc: "Sağlıklı Tabak'ta 3 yıldız al", ok: ((st.game || {}).best || {}).tb >= 3 },
-      { id: "makinist", e: "🚂", name: "Cümle Makinisti", desc: "Cümle Treni'nde 3 yıldız al", ok: ((st.game || {}).best || {}).ct >= 3 }
+      { id: "makinist", e: "🚂", name: "Cümle Makinisti", desc: "Cümle Treni'nde 3 yıldız al", ok: ((st.game || {}).best || {}).ct >= 3 },
+      { id: "terzi", e: "🎨", name: "Baykuş Terzisi", desc: "Tüyle baykuşuna ilk parçayı al", ok: Object.keys(st.own || {}).length >= 1 },
+      { id: "koleksiyon", e: "🎒", name: "Koleksiyoncu", desc: "Baykuşun için 10 parça topla", ok: !!(window.AV && AV.ownCount() >= 10) }
     ];
     SUBJ.forEach(function (s) { A.push({ id: "usta_" + s.key, e: s.emoji, name: s.name + " Ustası", desc: s.name + " konularında %70 ilerleme", ok: subjProgress(s) >= 70 }); });
     return A;
@@ -1424,7 +1433,7 @@
   function checkAch() {
     initAch();
     var fresh = achList().filter(function (a) { if (a.ok && !st.ach[a.id]) { st.ach[a.id] = today(); return true; } return false; });
-    var b = badge(); if (st.lvl && st.lvl !== b.name) fresh.push({ e: b.e, name: b.name + " seviyesi" }); st.lvl = b.name;
+    var b = badge(); if (st.lvl && st.lvl !== b.name) { var gf = window.AV ? AV.gifts(BADGES.indexOf(b)) : []; fresh.push({ e: b.e, name: b.name + " seviyesi" + (gf.length ? " · 🎁 Baykuşuna yeni parça: " + gf.map(function (g) { return g.e + " " + g.n; }).join(", ") : "") }); } st.lvl = b.name;
     if (fresh.length) setTimeout(function () { toast("🏅 Yeni rozet: " + fresh.map(function (a) { return a.e + " " + a.name; }).join(", ")); confetti(); }, 400);
   }
 
@@ -1541,7 +1550,7 @@
     markRead: function () {
       var c = cur(), k = c.s + "." + c.t; st.study = st.study || {};
       var r = st.study[k] = st.study[k] || {};
-      if (r.r) { delete r.r; toast("İşaret kaldırıldı"); } else { r.r = Date.now(); toast("📖 Aferin! Konu anlatımı okundu"); sfx.ok && sfx.ok(); }
+      if (r.r) { delete r.r; toast("İşaret kaldırıldı"); } else { r.r = Date.now(); readBonus(k); toast("📖 Aferin! Konu anlatımı okundu"); sfx.ok && sfx.ok(); }
       save(); render();
     },
 
@@ -1838,7 +1847,7 @@
 
   // Oyunlar (games.js) için ortak arayüz
   window.AB = {
-    need: need,
+    need: need, BADGES: BADGES, badge: badge,
     st: function () { return st; }, save: save, go: go, back: back, cur: cur, render: render, header: header, owl: owl,
     h: h, fmt: fmt, shuffle: shuffle, rnd: rnd, mmss: mmss, sfx: sfx, confetti: confetti, toast: toast,
     subj: subj, topic: topic, SUBJ: SUBJ, ORDER: ORDER, prep: prep, starsHtml: starsHtml, confirmModal: confirmModal,
@@ -1861,7 +1870,9 @@
   render = function (scrollTop) { render0(scrollTop); if (updReady) setTimeout(offerUpdate, 600); };
 
   stack = [{ name: st.onboarded ? "home" : "onboard" }];
-  setTimeout(function () { render(true); }, 0);
+  // İlk çizim bütün modüller (oyunlar, takip, baykuşum…) yüklendikten sonra
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { render(true); });
+  else setTimeout(function () { render(true); }, 0);
   setTimeout(function () { need("mebdizin"); }, 2500);
   setTimeout(function () { try { if (window.Android && Android.checkUpdate) Android.checkUpdate(); } catch (e) { } }, 1500);
 })();
