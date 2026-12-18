@@ -1067,3 +1067,11 @@ html.pz-lock .sheet{z-index:210;height:55vh}
 .hero-tiles small{font-size:.72rem;opacity:.9;font-weight:700}
 .hero-tiles button.new{background:#FFD166;color:#5B3FD9;border-color:#fff;animation:tilePulse 2s infinite}
 @keyframes tilePulse{50%{transform:scale(1.04)}}
+
+/* konu anlatımında örnek metin + sınav tipi soru */
+.ex .ex-p{display:block;background:#fff;border-radius:10px;padding:8px 10px;margin:6px 0 8px;font-style:italic;line-height:1.5;border:1px dashed #9ec5e8}
+.ex .ex-o{display:block;margin:4px 0 6px;padding-left:6px;line-height:1.55}
+.ex .ex-w{display:block;margin-top:6px;font-size:.93rem;color:#344}
+.bex .ex-p{display:block;background:rgba(255,255,255,.1);border-radius:10px;padding:8px 10px;margin:6px 0 8px;font-style:italic;line-height:1.5;border:1px dashed rgba(255,255,255,.45)}
+.bex .ex-o{display:block;margin:4px 0 6px;padding-left:6px;line-height:1.55}
+.bex .ex-w{display:block;margin-top:6px}
