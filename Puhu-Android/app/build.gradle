@@ -17,8 +17,8 @@ android {
         minSdk 26
         targetSdk 36
         // Play Store'a her yeni yüklemede versionCode bir artırılmalıdır.
-        versionCode 9
-        versionName '1.5.2'
+        versionCode 10
+        versionName '1.5.3'
         manifestPlaceholders = [appLabel: 'Puhu']
     }
 
