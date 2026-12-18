@@ -360,6 +360,7 @@
     document.documentElement.style.setProperty("--sbc", col || "#5B3FD9");
     if (scrollTop) window.scrollTo(0, 0);
     vwAttach();
+    dersUI();
   }
 
   function header(title, color, right) {
@@ -530,6 +531,75 @@
       }).join("") + "</div></main>";
   }
 
+  // ----- Konu anlatımı ekranı: kapak, duraklar, dokunmalı örnekler -----
+  function lSplit(hd) {
+    var m = String(hd).match(/^([^0-9A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû"“'(<&]+)\s*([\s\S]*)$/);
+    return m && m[1].trim() ? { e: m[1].trim(), t: m[2] } : { e: "", t: String(hd) };
+  }
+  // "A) … <br> B) …" şıklı çözümlü örneği dokunmalı hâle getirir: çocuk önce kendisi seçer, sonra cevap açılır
+  function exTry(html) {
+    var MK = "✅ <b>Cevap:</b> ", OP = '<span class="ex-o">';
+    var i = html.indexOf(MK), o = html.indexOf(OP);
+    if (i < 0 || o < 0 || o > i) return html;
+    var a = html.charAt(i + MK.length), e = html.lastIndexOf("</span>", i);
+    if ("ABCD".indexOf(a) < 0 || e < o) return html;
+    var items = html.slice(o + OP.length, e).split(/<br\s*\/?>/), ok = true;
+    var btns = items.map(function (x) {
+      var m = x.match(/^\s*([A-D])\)\s*([\s\S]*)$/); if (!m) { ok = false; return ""; }
+      return '<button class="exo" data-act="exPick" data-k="' + m[1] + '"><b>' + m[1] + "</b><span>" + m[2] + "</span></button>";
+    });
+    if (!ok) return html;
+    return html.slice(0, o) + '<span class="exq" data-a="' + a + '"><span class="exq-h">👆 Önce sen dene: bir şıkka dokun!</span>' + btns.join("") +
+      '</span><span class="exq-r">' + MK + a + html.slice(i + MK.length + 1) + "</span>";
+  }
+  function teaserQ(t, c) {
+    var bad = /aşağıda|metin|metn|tablo|grafik|çizelge|şekil|görsel|altı çizili|<u>|konuşma|yukarıda|cümlesinde|cümlenin|resim/i;
+    var cand = (t.qs || []).filter(function (q) { return !q.p && q.q && q.o && q.q.length < 150 && !bad.test(q.q) && String(q.o[0]).length < 70; });
+    if (!cand.length) return null;
+    if (c.tz == null || c.tz >= cand.length) c.tz = Math.floor(Math.random() * cand.length);
+    return cand[c.tz];
+  }
+  function lessonHero(s, t, tq) {
+    var L = t.lesson, chars = 0;
+    L.forEach(function (x) { chars += plain(fmt(x.x || "") + " " + fmt(x.ex || "")).length; });
+    var min = Math.max(2, Math.round(chars / 650));
+    return '<section class="lhero" style="--c:' + s.color + '"><i class="bb b1"></i><i class="bb b2"></i><i class="bb b3"></i>' +
+      '<div class="lh-top"><div class="lh-emo">' + (t.emoji || s.emoji || "📖") + '</div><div class="lh-tt"><small>' + (s.emoji || "") + " " + h(s.name) + "</small><h2>" + t.name + "</h2></div></div>" +
+      '<div class="lh-chips"><span>🧭 ' + L.length + " durak</span><span>⏱️ ~" + min + " dk</span><span>✏️ " + t.qs.length + " soru</span></div>" +
+      '<div class="lh-path">' + L.map(function (x, i) { return '<i data-i="' + i + '">' + (lSplit(x.h).e || i + 1) + "</i>"; }).join("") + '<i class="fin">🏁</i></div>' +
+      (tq ? '<div class="lh-q">' + owl(46, "bounce") + "<p><b>🤔 Merak ettin mi?</b>" + fmt(tq.q) + "<small>Cevabı bu yolculuğun sonunda seni bekliyor!</small></p></div>" : '<div class="lh-q">' + owl(46, "bounce") + "<p><b>🎯 Hedefin</b>Bu yolculuğu bitir, " + t.qs.length + " soruluk teste hazır ol!<small>Her durakta seni yeni bir şey bekliyor.</small></p></div>") +
+      '<button class="lh-go" data-act="lgo">Yolculuğa başla <i>⬇</i></button></section>';
+  }
+  var dIO = null;
+  function dersUI() {
+    if (dIO) { dIO.disconnect(); dIO = null; }
+    var ls = $app.querySelector(".journey"); if (!ls) return;
+    var hd = $app.querySelector(".top"), pg = $app.querySelector(".lprog");
+    if (pg && hd) pg.style.top = (hd.offsetHeight + (parseFloat(getComputedStyle(hd).top) || 0)) + "px";
+    dersScroll();
+    if (!("IntersectionObserver" in window)) return;
+    var dots = [].slice.call($app.querySelectorAll(".lh-path i[data-i]"));
+    if (window.scrollY < 40 && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) ls.classList.add("jv-anim");
+    dIO = new IntersectionObserver(function (en) {
+      en.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add("in");
+        var d = dots[+e.target.getAttribute("data-i")]; if (d) d.classList.add("on");
+      });
+    }, { threshold: 0.12 });
+    [].forEach.call(ls.querySelectorAll(".lcard"), function (x) { dIO.observe(x); });
+  }
+  function dersScroll() {
+    var pg = $app.querySelector(".lprog"), ls = pg && $app.querySelector(".journey"); if (!ls) return;
+    var r = ls.getBoundingClientRect(), vh = window.innerHeight;
+    var p = Math.max(0, Math.min(1, (vh * 0.55 - r.top) / Math.max(1, r.height - vh * 0.45)));
+    pg.style.setProperty("--p", p.toFixed(3));
+    pg.classList.toggle("show", r.top < vh * 0.4);
+    pg.classList.toggle("end", p > 0.97);
+    if (p > 0.97) { var f = $app.querySelector(".lh-path .fin"); if (f) f.classList.add("on"); }
+  }
+  window.addEventListener("scroll", dersScroll, { passive: true });
+
   function vTopic(c) {
     var s = subj(c.s), t = topic(c.s, c.t), tab = c.tab || "ders";
     var vids = (window.TOPIC_VIDEOS || {})[t.key] || [], ts = topicStatus(s, t), ck = '<span class="tck">✓</span>';
@@ -548,11 +618,15 @@
         '<button class="wide-btn" style="--c:' + s.color + '" data-act="tab" data-tab="test">Videodan sonra test çözelim! ✏️</button>' +
         '<p class="muted center">Videolar ilgili YouTube kanallarına aittir; uygulamanın içinde oynatılır.</p>';
     } else if (tab === "ders") {
-      body = '<div class="lesson"><button class="talk-cta" style="--c:' + s.color + '" data-act="talkTopic" data-s="' + s.key + '" data-t="' + t.key + '" data-i="0">' + owl(46) + '<span><b>🎬 Puhu anlatsın</b><small>Tahtada konuşarak anlatır, sonunda soru sorar</small></span><i>▶</i></button>' + (window.ZG ? ZG.top(s.key, t.key) : "") + t.lesson.map(function (L, i) {
-        return '<article class="card lcard" style="--c:' + s.color + '"><div class="lhead"><h3>' + L.h + '</h3><button class="spk" data-act="talkTopic" data-s="' + s.key + '" data-t="' + t.key + '" data-i="' + i + '" aria-label="Puhu anlatsın">🎬</button><button class="spk" data-act="speakLesson" data-i="' + i + '" aria-label="Sesli dinle">🔊</button></div>' +
-          '<div class="ltext">' + fmt(L.x) + "</div>" + (L.ex ? '<div class="ex"><b>Örnek:</b> ' + fmt(L.ex) + "</div>" : "") +
+      var tq = teaserQ(t, c);
+      body = lessonHero(s, t, tq) + '<div class="lprog" style="--c:' + s.color + '"><div class="lp-bar"><i></i><b>🦉</b></div></div>' +
+        '<div class="lesson journey"><button class="talk-cta" style="--c:' + s.color + '" data-act="talkTopic" data-s="' + s.key + '" data-t="' + t.key + '" data-i="0">' + owl(46) + '<span><b>🎬 Puhu anlatsın</b><small>Tahtada konuşarak anlatır, sonunda soru sorar</small></span><i>▶</i></button>' + (window.ZG ? ZG.top(s.key, t.key) : "") + t.lesson.map(function (L, i) {
+        var sp = lSplit(L.h), exam = /Sınavda Böyle Sorulur/.test(L.h);
+        return '<article class="card lcard' + (exam ? " exam" : "") + '" data-i="' + i + '" style="--c:' + s.color + '"><div class="lhead"><span class="licon">' + (sp.e || "📘") + '</span><div class="ltitle"><small>' + (i + 1) + ". durak" + (exam ? " · sınav provası" : "") + "</small><h3>" + sp.t + '</h3></div><button class="spk" data-act="talkTopic" data-s="' + s.key + '" data-t="' + t.key + '" data-i="' + i + '" aria-label="Puhu anlatsın">🎬</button><button class="spk" data-act="speakLesson" data-i="' + i + '" aria-label="Sesli dinle">🔊</button></div>' +
+          '<div class="ltext">' + fmt(L.x) + "</div>" + (L.ex ? '<div class="ex"><b>' + (exam ? "Sınav sorusu:" : "Örnek:") + "</b> " + exTry(fmt(L.ex)) + "</div>" : "") +
           (L.tip ? '<div class="tip">' + owl(40) + "<span>" + fmt(L.tip) + "</span></div>" : "") + "</article>" + (window.ZG ? ZG.after(s.key, t.key, i, c) : "");
       }).join("") + (window.ZG ? ZG.end(s.key, t.key, c) : "") + (function () { var ks = kavList().filter(function (K) { return K.T === t; }); return ks.length ? '<h3 class="ct mt">📒 Bu konunun kavramları</h3>' + ks.map(function (K) { return kavCard(K, false); }).join("") : ""; })() +
+        (tq ? '<div class="card lh-ans" style="--c:' + s.color + '"><b>🤔 Baştaki merak sorusu</b><p>' + fmt(tq.q) + '</p><button class="lh-reveal" data-act="lhAns">👀 Cevabı göster</button><div class="lh-a">✅ ' + fmt(tq.o[0]) + (tq.e ? "<small>" + fmt(tq.e) + "</small>" : "") + "</div></div>" : "") +
         (ts.read ? '<button class="done-tg on" data-act="markRead">✅ Konu anlatımı okundu<small>Geri almak için dokun</small></button>'
           : '<button class="done-tg" data-act="markRead">☑️ Okudum, işaretle</button>') +
         '<button class="wide-btn" style="--c:' + s.color + '" data-act="tab" data-tab="test" data-read="1">Hadi test çözelim! ✏️</button></div>';
@@ -1550,6 +1624,19 @@
       if (d.read && markStudy(c.s, c.t, "r")) toast("📖 Konu anlatımı okundu olarak işaretlendi");
       c.tab = d.tab; stopSpeak(); render(true);
     },
+    exPick: function (d, el) {
+      var q = el.closest(".exq"); if (!q || q.classList.contains("done")) return;
+      var a = q.getAttribute("data-a"), ok = d.k === a;
+      q.classList.add("done"); el.classList.add(ok ? "ok" : "bad");
+      var r = q.querySelector('.exo[data-k="' + a + '"]'); if (r) r.classList.add("ok");
+      var hh = q.querySelector(".exq-h"); if (hh) hh.textContent = ok ? "🎉 Harika, doğru bildin!" : "😊 Olsun! Doğru şık yeşil olan; nedenini oku:";
+      (ok ? sfx.ok : sfx.bad)();
+    },
+    lgo: function () {
+      var x = $app.querySelector(".journey .lcard"), hd = $app.querySelector(".top");
+      if (x) window.scrollTo({ top: x.getBoundingClientRect().top + window.scrollY - (hd ? hd.offsetHeight : 0) - 18, behavior: "smooth" });
+    },
+    lhAns: function (d, el) { var b = el.closest(".lh-ans"); if (b) b.classList.add("open"); sfx.ok(); },
     markRead: function () {
       var c = cur(), k = c.s + "." + c.t; st.study = st.study || {};
       var r = st.study[k] = st.study[k] || {};
