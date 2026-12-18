@@ -278,6 +278,46 @@
       });
     } else toast("Sesli okuma bu cihazda desteklenmiyor");
   }
+  var RD = null;
+  function rdBar() {
+    var el = document.getElementById("rdbar");
+    if (!RD) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement("div"); el.id = "rdbar"; document.body.appendChild(el); }
+    el.innerHTML = '<span class="rd-t">🔊 ' + (RD.paused ? "Durduruldu" : "Sesli dinleniyor") + " <small>" + Math.min(RD.i + 1, RD.parts.length) + "/" + RD.parts.length + "</small></span>" +
+      (RD.paused ? '<button data-act="rdResume">▶ Devam et</button>' : '<button data-act="rdPause">⏸ Durdur</button>') +
+      '<button class="x" data-act="rdStop" aria-label="Kapat">✕</button>';
+  }
+  function rdNext() {
+    if (!RD || RD.paused) return;
+    if (RD.i >= RD.parts.length) { RD = null; rdBar(); return; }
+    RD.busy = true; speak(RD.parts[RD.i], RD.en); rdBar();
+  }
+  function readAloud(text, en) {
+    if (en === undefined) { var c = cur(); en = !!(c && c.s === "ing"); }
+    var t = speechText(text, en); if (!t) return;
+    // Her parça bir ya da birkaç kısa cümle (çok kısa parçalar arasında uzun boşluk olmasın)
+    var parts = [], buf = "";
+    (t.match(/[^.!?…:;]+[.!?…:;]*\s*/g) || [t]).forEach(function (p) { p = p.trim(); if (!p) return; buf = buf ? buf + " " + p : p; if (buf.length >= 60) { parts.push(buf); buf = ""; } });
+    if (buf) parts.push(buf);
+    if (!RD) {
+      var prev = window.onTtsState;
+      if (!window.__rdHook) {
+        window.__rdHook = true;
+        window.onTtsState = function (s) {
+          if (RD && RD.busy) { if (s === "done") { RD.busy = false; RD.i++; setTimeout(rdNext, 120); } return; }
+          if (window.__ttsPrev) window.__ttsPrev(s);
+        };
+        window.__ttsPrev = prev;
+      }
+    }
+    RD = { parts: parts, i: 0, en: en, paused: false, busy: false, view: cur() };
+    stopSpeak(); rdNext();
+  }
+  function rdPause() { if (!RD) return; RD.paused = true; RD.busy = false; stopSpeak(); rdBar(); }
+  function rdResume() { if (!RD) return; RD.paused = false; rdNext(); }
+  function rdStop() { RD = null; stopSpeak(); rdBar(); }
+  document.addEventListener("visibilitychange", function () { if (document.hidden && RD && !RD.paused) rdPause(); });
+
   function stopSpeak() { try { if (window.Android && Android.stop) Android.stop(); else if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch (e) { } }
 
   // ---------- Gezinme ----------
@@ -309,6 +349,7 @@
 
   function render(scrollTop) {
     vwFlush();
+    if (RD && RD.view !== cur()) rdStop();
     var c = cur(), html = "";
     var V = { home: vHome, onboard: vOnboard, subject: vSubject, topic: vTopic, quiz: vQuiz, result: vResult, review: vReview, wrong: vWrong, exams: vExams, past: vPast, videos: vVideos, player: vPlayer, pastSetup: vPastSetup, pastExam: vPastExam, pastKey: vPastKey, pastResult: vPastResult, pdfView: vPdfView, pastWait: vPastWait, mebBooks: vMebBooks, mebBook: vMebBook, lessons: vLessons, kavram: vKavram, settings: vSettings, about: vAbout, progress: vProgress };
     html = (V[c.name] || EXTRA_VIEWS[c.name] || vHome)(c);
@@ -391,7 +432,7 @@
     st.watched = st.watched || {}; var r = watchRec(id), first = !r;
     if (first) r = st.watched[id] = { t: Date.now(), sec: 0, n: 0 };
     r.n = (r.n || 0) + 1; r.last = Date.now(); save();
-    if (first) toast("🎬 Video izlendi olarak kaydedildi");
+    var wl = document.querySelector('[data-wid="' + id + '"]'); if (wl) wl.innerHTML = watchLine(id);
     return r;
   }
   function watchLine(id) {
@@ -445,7 +486,12 @@
     if (i.playerState != null) {
       var pl = i.playerState === 1 && !document.hidden;
       if (pl && !VW.playing) { VW.playing = true; VW.since = Date.now(); VW.pos0 = VW.pos; }
-      else if (!pl && VW.playing) { vwTick(); VW.playing = false; VW.since = 0; vwFlush(); }
+      else if (!pl && VW.playing) {
+        vwTick(); VW.playing = false; VW.since = 0; vwFlush();
+        var wr = VW.started && watchInfo(VW.id);
+        if (wr && wr.sec >= 1 && (i.playerState === 2 || i.playerState === 0))
+          toast((i.playerState === 0 ? "🎉 Videoyu bitirdin! " : "⏸️ ") + "Bu videoyu toplam " + fmtDur(wr.sec) + " izledin");
+      }
     }
     vwTick();
   });
@@ -1640,12 +1686,12 @@
     },
     speakLesson: function (d) {
       var c = cur(), L = topic(c.s, c.t).lesson[+d.i];
-      speak(L.h + ". " + L.x + (L.ex ? ". Örnek: " + L.ex : "") + (L.tip ? ". " + L.tip : ""));
+      readAloud(L.h + ". " + L.x + (L.ex ? ". Örnek: " + L.ex : "") + (L.tip ? ". " + L.tip : ""));
     },
     speakQ: function () {
       var c = quiz.qs[quiz.i];
       // Soru, kısa bir durak, sonra şıklar "A şıkkı, …" diye ayrı ayrı okunur
-      speak((c.raw.p ? c.raw.p + ". " : "") + c.raw.q + ". Şıklar: " + c.opts.map(function (o, j) { return "ABCD"[j] + " şıkkı, " + plain(o.x).replace(/[.!?]+$/, ""); }).join(". ") + ".");
+      readAloud((c.raw.p ? c.raw.p + ". " : "") + c.raw.q + ". Şıklar: " + c.opts.map(function (o, j) { return "ABCD"[j] + " şıkkı, " + plain(o.x).replace(/[.!?]+$/, ""); }).join(". ") + ".");
     },
     startTopic: function () {
       var c = cur(), S = subj(c.s), T = topic(c.s, c.t), L = topicLevel(c, c.s + "." + c.t);
@@ -1740,7 +1786,10 @@
     kavram: function () { go({ name: "kavram", s: "all", q: "" }); },
     lsSubj: function (d) { cur().s = d.s; render(); },
     kvSubj: function (d) { cur().s = d.s; render(); },
-    speakText: function (d) { speak(d.t); },
+    speakText: function (d) { readAloud(d.t); },
+    rdPause: function () { rdPause(); },
+    rdResume: function () { rdResume(); },
+    rdStop: function () { rdStop(); },
     testVoice: function () { speak("Merhaba" + (st.name ? " " + st.name : "") + "! Ben Puhu. Bir pizzanın 3/4'ünü yersek geriye 1/4'ü kalır. 125 × 4 = 500 eder."); },
     ttsRate: function (d) { st.rate = +d.r; save(); try { if (window.Android && Android.setRate) Android.setRate(String(st.rate)); } catch (e) { } render(); ACT.testVoice(); },
     ttsVoice: function (d) { st.voice = d.n; save(); (window.__IOS_VOICES__ || []).forEach(function (v) { v.on = v.n === d.n; }); try { if (window.Android && Android.setVoice) Android.setVoice(d.n); } catch (e) { } setTimeout(function () { render(); ACT.testVoice(); }, 150); },
