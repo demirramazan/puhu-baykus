@@ -115,14 +115,14 @@ SUBJECTS.push({
     {
       key: "d3", name: "Kur'an-ı Kerim ve Güzel Ahlak", emoji: "📗",
       lesson: [
-        { h: "📗 Kur'an-ı Kerim", x: "Kur'an-ı Kerim'de <b>114 sure</b> vardır. İlk suresi <b>Fatiha</b>, son suresi <b>Nas</b> suresidir.", ex: "", tip: "" },
+        { h: "📗 Kur'an-ı Kerim", x: "Kur'an-ı Kerim'de <b>114 sure</b> vardır. İlk suresi <b>Fatiha</b>, son suresi <b>Nas Suresi</b>'dir.", ex: "", tip: "" },
         { h: "💖 Güzel Ahlak", x: "Doğru sözlü olmak, yardımlaşmak, merhametli olmak, büyüklere saygı ve küçüklere sevgi göstermek, kul hakkı yememek güzel ahlakın göstergesidir.", ex: "", tip: "" }
       ],
       qs: [
         { q: "Kur'an-ı Kerim'in ilk suresi hangisidir?", o: ["Fatiha Suresi", "İhlas Suresi", "Nas Suresi", "Kevser Suresi"], e: "Kur'an-ı Kerim Fatiha suresiyle başlar." },
         { q: "Kur'an-ı Kerim'de kaç sure vardır?", o: ["114", "99", "30", "40"], e: "Kur'an-ı Kerim'de 114 sure vardır." },
         { q: "Aşağıdakilerden hangisi güzel ahlaka örnektir?", o: ["Doğru sözlü olmak", "Yalan söylemek", "Kul hakkı yemek", "Kibirli olmak"], e: "Doğruluk güzel ahlakın temelidir." },
-        { q: "Kur'an-ı Kerim'in son suresi hangisidir?", o: ["Nas Suresi", "Fatiha Suresi", "Bakara Suresi", "Yasin Suresi"], e: "Son sure Nas suresidir." },
+        { q: "Kur'an-ı Kerim'in son suresi hangisidir?", o: ["Nas Suresi", "Fatiha Suresi", "Bakara Suresi", "Yasin Suresi"], e: "Son sure Nas Suresi'dir." },
         { q: "Komşusuna yardım eden, hayvanları besleyen bir kişi hangi güzel davranışı göstermektedir?", o: ["Merhamet ve yardımlaşma", "Kibir", "Cimrilik", "Kıskançlık"], e: "Yardım etmek merhametli olmanın göstergesidir." }
       ]
     }

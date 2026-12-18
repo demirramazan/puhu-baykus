@@ -6,7 +6,7 @@ SUBJECTS.push({
     {
       key: "f1", name: "Yer Kabuğu ve Dünya'nın Hareketleri", emoji: "🌍",
       lesson: [
-        { h: "🌍 Dünya'nın Katmanları", x: "Dünya'mız iç içe geçmiş katmanlardan oluşur:<br>• <b>Yer kabuğu</b>: En dıştaki, üzerinde yaşadığımız katman. Kara ve sulardan oluşur.<br>• <b>Manto</b>: Yer kabuğunun altındaki, çok sıcak ve erimiş kayaçlardan (magma) oluşan katman.<br>• <b>Çekirdek</b>: En içteki ve en sıcak katman.", ex: "Dünya'yı bir şeftaliye benzetebiliriz: kabuğu yer kabuğu, meyvesi manto, çekirdeği de çekirdek! 🍑", tip: "Yer kabuğunun yaklaşık dörtte üçü sularla kaplıdır." },
+        { h: "🌍 Dünya'nın Katmanları", x: "Dünya'mız iç içe geçmiş katmanlardan oluşur:<br>• <b>Yer kabuğu</b>: En dıştaki, üzerinde yaşadığımız katman. Kara ve sulardan oluşur.<br>• <b>Manto</b>: Yer kabuğunun altındaki, çok sıcak ve erimiş kayaçlardan (magma) oluşan katman.<br>• <b>Çekirdek</b>: En içteki ve en sıcak katman.", ex: "Dünya'yı bir şeftaliye benzetebiliriz: kabuğu yer kabuğu, meyvesi manto, çekirdeği de çekirdek! 🍑", tip: "Dünya yüzeyinin yaklaşık dörtte üçü sularla kaplıdır." },
         { h: "🪨 Kayaçlar ve Madenler", x: "• <b>Kayaç</b>: Yer kabuğunu oluşturan, bir veya birkaç mineralden oluşan katı maddeler (granit, mermer, kireç taşı).<br>• <b>Maden</b>: Kayaçların içinde bulunan, insanların işine yarayan değerli maddeler (demir, bakır, altın, bor, kömür).", ex: "Türkiye, dünyadaki <b>bor</b> madeni rezervlerinin en büyük kısmına sahiptir.", tip: "Madenler sınırlıdır, onları dikkatli kullanmalıyız." },
         { h: "🦴 Fosiller", x: "Çok uzun yıllar önce yaşamış canlıların kayaçlar içinde korunmuş <b>kalıntı veya izleridir</b>. Fosiller sayesinde geçmişte yaşamış canlılar (örneğin dinozorlar) hakkında bilgi ediniriz.", ex: "Taşlaşmış deniz kabukları, yaprak izleri, dinozor kemikleri", tip: "Fosilleri inceleyen bilim insanlarına paleontolog denir." },
         { h: "🌱 Toprak", x: "Kayaçların zamanla parçalanması ve canlı kalıntılarının karışmasıyla oluşur. Toprağın oluşumu çok uzun yıllar sürer. Toprağı kirletmemeli ve erozyondan korumalıyız (ağaç dikerek).", ex: "", tip: "" },
@@ -22,7 +22,7 @@ SUBJECTS.push({
         { q: "Dünya'nın en sıcak ve en iç katmanı hangisidir?", o: ["Çekirdek", "Yer kabuğu", "Manto", "Okyanus"], e: "En içteki katman çekirdektir ve en sıcak olanıdır." },
         { q: "Dünya kendi ekseni etrafındaki bir tam dönüşünü kaç saatte tamamlar?", o: ["24 saat", "12 saat", "365 saat", "48 saat"], e: "Dönme hareketi 24 saatte, yani 1 günde tamamlanır." },
         { q: "Fosiller bize ne hakkında bilgi verir?", o: ["Geçmişte yaşamış canlılar hakkında", "Yarınki hava durumu hakkında", "Gezegenlerin uzaklığı hakkında", "Denizlerin derinliği hakkında"], e: "Fosiller milyonlarca yıl önce yaşamış canlıları tanımamızı sağlar." },
-        { q: "Yer kabuğunun büyük kısmı neyle kaplıdır?", o: ["Sularla (okyanus ve denizler)", "Ormanlarla", "Çöllerle", "Buzullarla"], e: "Yer kabuğunun yaklaşık dörtte üçü sularla kaplıdır." },
+        { q: "Yer kabuğunun büyük kısmı neyle kaplıdır?", o: ["Sularla (okyanus ve denizler)", "Ormanlarla", "Çöllerle", "Buzullarla"], e: "Dünya yüzeyinin yaklaşık dörtte üçü sularla kaplıdır." },
         { q: "Aşağıdakilerden hangisi bir madendir?", o: ["Demir", "Kum", "Su", "Odun"], e: "Demir, kayaçlardan çıkarılan ve pek çok alanda kullanılan bir madendir." },
         { q: "Erozyonu (toprak kaybını) önlemek için ne yapılmalıdır?", o: ["Ağaç dikilmeli", "Ormanlar kesilmeli", "Toprak sürekli sürülmeli", "Bitkiler sökülmeli"], e: "Ağaçların kökleri toprağı tutar ve erozyonu önler." }
       ]
@@ -76,7 +76,7 @@ SUBJECTS.push({
         { h: "🧱 Madde Nedir?", x: "Kütlesi ve hacmi olan her şeye <b>madde</b> denir. Maddeleri duyu organlarımızla tanırız: renk, koku, tat, sertlik-yumuşaklık, pürüzlü-pürüzsüzlük, esneklik, kırılganlık.", ex: "Cam → kırılgan · Lastik → esnek · Taş → sert · Pamuk → yumuşak", tip: "⚠️ Tanımadığımız maddeleri asla tatmamalı ve doğrudan koklamamalıyız!" },
         { h: "🧊💧💨 Maddenin Hâlleri", x: "• <b>Katı</b>: Belirli bir şekli ve hacmi vardır (taş, buz, kalem).<br>• <b>Sıvı</b>: Belirli bir şekli yoktur, <b>konulduğu kabın şeklini alır</b>; hacmi bellidir (su, süt).<br>• <b>Gaz</b>: Belirli şekli ve hacmi yoktur, <b>bulunduğu ortama yayılır</b> (oksijen, su buharı).", ex: "", tip: "" },
         { h: "⚖️ Ölçme", x: "• <b>Kütle</b>: Eşit kollu terazi ile ölçülür (g, kg).<br>• <b>Hacim</b>: Dereceli kap (ölçü kabı) ile ölçülür (mL, L).", ex: "", tip: "" },
-        { h: "🧂 Karışımları Ayırma", x: "• <b>Mıknatısla ayırma</b>: Demir tozu + kum<br>• <b>Eleme</b>: Kum + çakıl, un + kepek<br>• <b>Süzme</b>: Kum + su, çay + demlik<br>• <b>Buharlaştırma</b>: Tuzlu su (su buharlaşır, tuz kalır)", ex: "Deniz suyundan tuz elde etmek → buharlaştırma", tip: "" }
+        { h: "🧂 Karışımları Ayırma", x: "• <b>Mıknatısla ayırma</b>: Demir tozu + kum<br>• <b>Eleme</b>: Kum + çakıl, un + kepek<br>• <b>Süzme</b>: Kum + su, demlenmiş çay + çay yaprakları (süzgeçle)<br>• <b>Buharlaştırma</b>: Tuzlu su (su buharlaşır, tuz kalır)", ex: "Deniz suyundan tuz elde etmek → buharlaştırma", tip: "" }
       ],
       qs: [
         { q: "Konulduğu kabın şeklini alan, belirli bir şekli olmayan ama hacmi belli olan madde hâli hangisidir?", o: ["Sıvı", "Katı", "Gaz", "Toz"], e: "Sıvılar konuldukları kabın şeklini alır." },

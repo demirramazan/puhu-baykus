@@ -14,7 +14,7 @@ window.SUBJECTS = window.SUBJECTS || [];
         key: "t1", name: "Okuduğunu Anlama", emoji: "🧐",
         lesson: [
           { h: "📌 Konu", x: "Metnin <b>neyden bahsettiğidir</b>. \"Bu metin ne hakkında?\" sorusunun cevabıdır.", ex: "Metin arıların yaşamını anlatıyorsa konusu \"arıların yaşamı\"dır.", tip: "" },
-          { h: "💡 Ana Fikir (Ana Düşünce)", x: "Yazarın metinle bize <b>vermek istediği mesajdır</b>. Genellikle bir öğüt ya da ders içerir.", ex: "Çalışkan sincabın hikâyesinin ana fikri: \"Geleceği düşünerek çalışmalı ve paylaşmalıyız.\"", tip: "Ana fikir genellikle metnin ilk ya da son cümlesinde saklıdır." },
+          { h: "💡 Ana Fikir (Ana Düşünce)", x: "Yazarın metinle bize <b>vermek istediği mesajdır</b>. Genellikle bir öğüt ya da ders içerir.<br>Bulmak için kendine sor: <b>\"Yazar bana ne öğretmek istiyor?\"</b> Cevap, metnin tamamını kapsayan bir cümle olmalı.", ex: "Çalışkan sincabın hikâyesinin ana fikri: \"Geleceği düşünerek çalışmalı ve paylaşmalıyız.\"", tip: "Ana fikir genellikle metnin ilk ya da son cümlesinde saklıdır." },
           { h: "🏷️ Başlık", x: "Metnin konusunu <b>kısaca</b> ve ilgi çekici şekilde anlatan söz grubudur.", ex: "\"Çalışkan Fıstık\"", tip: "" },
           { h: "❓ 5N1K Soruları", x: "Bir metni anlamak için şu soruları sorarız:<br><b>Ne?</b> · <b>Nerede?</b> · <b>Ne zaman?</b> · <b>Nasıl?</b> · <b>Neden?</b> · <b>Kim?</b>", ex: "Kim? → Fıstık · Nerede? → Ormanda · Ne zaman? → Kış gelmeden önce", tip: "Önce soruyu oku, sonra metni oku. Cevabı ararken metne geri dönmekten çekinme! 🔍" }
         ],

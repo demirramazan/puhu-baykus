@@ -6,7 +6,7 @@ SUBJECTS.push({
     {
       key: "s1", name: "Birey ve Toplum", emoji: "🧒",
       lesson: [
-        { h: "🪪 Kimliğimiz", x: "Kimlik kartımızda <b>adımız, soyadımız, T.C. kimlik numaramız, doğum tarihimiz, doğum yerimiz, cinsiyetimiz</b> ve fotoğrafımız bulunur.", ex: "", tip: "" },
+        { h: "🪪 Kimliğimiz", x: "Kimlik kartımızda <b>adımız, soyadımız, T.C. kimlik numaramız, doğum tarihimiz, anne ve baba adımız, cinsiyetimiz</b> ve fotoğrafımız bulunur.", ex: "", tip: "" },
         { h: "🌟 Bizi Farklı Kılan Özellikler", x: "• <b>Fiziksel özellikler</b>: boy, göz rengi, saç rengi<br>• <b>Kişisel özellikler</b>: ilgi alanlarımız, yeteneklerimiz, sevdiğimiz şeyler<br>Her insan farklıdır ve özeldir. Farklılıklara saygı duymalıyız.", ex: "", tip: "" },
         { h: "🧸 Çocuk Hakları", x: "Her çocuğun <b>yaşama, eğitim, sağlık, oyun oynama, korunma</b> ve <b>düşüncesini söyleme</b> hakkı vardır. Bu haklar <b>Çocuk Hakları Sözleşmesi</b> ile korunur.", ex: "", tip: "" },
         { h: "🏠 Aile İçinde Görev ve Sorumluluklar", x: "Ailede herkesin görevleri vardır. Çocuklar da odasını toplamak, sofra kurmaya yardım etmek gibi sorumluluklar alır.", ex: "", tip: "" }

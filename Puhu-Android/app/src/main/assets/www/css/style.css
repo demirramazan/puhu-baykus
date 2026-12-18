@@ -1056,3 +1056,14 @@ html.pz-lock .sheet{z-index:210;height:55vh}
 .zg-box.sum{background:linear-gradient(135deg,#5B3FD9,#7B2CBF);color:#fff}.zg-box.sum small{opacity:.85}
 .zg-box.sum .frac{color:#fff}
 .zg-box.links .chips{margin-top:8px}
+
+/* ana ekran kısa yolları: üç kutu yan yana */
+.hero-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.hero-tiles button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px 4px 8px;min-height:78px;border-radius:16px;background:rgba(255,255,255,.2);color:#fff;border:2px solid rgba(255,255,255,.28)}
+.hero-tiles button:active{transform:scale(.96);background:rgba(255,255,255,.3)}
+.hero-tiles .hi{font-size:1.6rem;line-height:1;height:36px;display:flex;align-items:center}
+.hero-tiles .hi svg{width:34px;height:auto}
+.hero-tiles b{font-size:.92rem;font-weight:900}
+.hero-tiles small{font-size:.72rem;opacity:.9;font-weight:700}
+.hero-tiles button.new{background:#FFD166;color:#5B3FD9;border-color:#fff;animation:tilePulse 2s infinite}
+@keyframes tilePulse{50%{transform:scale(1.04)}}

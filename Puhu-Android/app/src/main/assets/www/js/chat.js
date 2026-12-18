@@ -364,12 +364,55 @@
     });
     return best;
   }
+  // iki metin aynı şeyi mi söylüyor? (ortak kelime oranı)
+  function overlap(a, b) {
+    var A = {}, n = 0, m = 0;
+    rawToks(a).forEach(function (w) { if (w.length > 2) A[w] = 1; });
+    rawToks(b).forEach(function (w) { if (w.length > 2) { m++; if (A[w]) n++; } });
+    var k = Object.keys(A).length; return k && m ? n / Math.min(k, m) : 0;
+  }
+  function findKavrams(q) {
+    var qt = rawToks(q), hits = [];
+    kavramlar().forEach(function (K) {
+      var best = 0;
+      K.names.forEach(function (aw) {
+        for (var i = 0; i + aw.length <= qt.length; i++) {
+          var ok = true; for (var j = 0; j < aw.length && ok; j++) ok = wordHit(qt[i + j], aw[j]);
+          if (ok) best = Math.max(best, aw.join(" ").length);
+        }
+      });
+      if (best) hits.push({ K: K, n: best });
+    });
+    return hits.sort(function (a, b) { return b.n - a.n; }).map(function (x) { return x.K; });
+  }
+  // "X ile Y farkı" → iki kavramı (ya da iki anlatım bölümünü) yan yana göster
+  function farkIntent(q, t) {
+    if (!/fark/.test(t) || !/\s(ile|ve|arasındaki|arasında)\s/.test(t)) return null;
+    var qf = q.replace(/fark\S*/gi, " "), Ks = findKavrams(qf);
+    if (Ks[0] && /fark/i.test(Ks[0].name)) return kavramMsg(Ks[0], q);
+    var K2 = Ks[0] && Ks.filter(function (x) { return x !== Ks[0] && x.S === Ks[0].S; })[0];
+    if (K2) return farkMsg(Ks[0], K2);
+    var L = search(qf).res.filter(function (x) { return x.d.k === "L" && x.d.i >= 0 && x.cov >= 0.3; });
+    var a = L[0], b = a && L.filter(function (x) { return x.d.t === a.d.t && x.d.i !== a.d.i; })[0];
+    if (!b) return null;
+    var asK = function (x) { return { name: plain(x.d.L.h).replace(/^[^A-Za-zÇĞİÖŞÜçğıöşü]+/, ""), d: x.d.L.x, ex: x.d.L.ex, S: x.d.s, T: x.d.t }; };
+    return farkMsg(asK(a), asK(b));
+  }
+  function farkMsg(K1, K2) {
+    var one = function (K) { return '<div class="ex"><b>📒 ' + h(K.name) + ":</b> " + fmt(K.d) + (K.ex ? "<br><i>Örnek: " + fmt(K.ex) + "</i>" : "") + "</div>"; };
+    return {
+      html: "İkisini yan yana koyalım 🦉" + src(K1.S, K1.T) + one(K1) + one(K2),
+      say: plain(K1.name + ". " + K1.d + " " + K2.name + ". " + K2.d),
+      acts: topicActs(K1.S, K1.T)
+    };
+  }
   function kavramMsg(K, q) {
     var refs = bookRefs(K.name + " " + q, K.S.key);
     var lesson = search(K.name).res.filter(function (x) { return x.d.k === "L" && x.d.i >= 0 && x.d.t === K.T; })[0];
+    var tip = lesson && lesson.d.L.tip && overlap(K.d, lesson.d.L.tip) < 0.6 ? lesson.d.L.tip : "";
     return {
-      html: src(K.S, K.T) + "<h4>📒 " + h(K.name) + "</h4><div>" + fmt(K.d) + "</div>" + (K.ex ? '<div class="ex"><b>Örnek:</b> ' + fmt(K.ex) + "</div>" : ""),
-      say: K.name + ". " + K.d + (K.ex ? " Örnek: " + K.ex : ""),
+      html: src(K.S, K.T) + "<h4>📒 " + h(K.name) + "</h4><div>" + fmt(K.d) + "</div>" + (K.ex ? '<div class="ex"><b>Örnek:</b> ' + fmt(K.ex) + "</div>" : "") + (tip ? '<span class="tip">💡 ' + fmt(tip) + "</span>" : ""),
+      say: K.name + ". " + K.d + (K.ex ? " Örnek: " + K.ex : "") + (tip ? " " + plain(tip) : ""),
       acts: topicActs(K.S, K.T),
       more: (lesson ? [{ l: "📖 Konu anlatımı: " + plain(lesson.d.L.h), act: "chatDoc", d: { s: lesson.d.s.key, t: lesson.d.t.key, i: lesson.d.i } }] : []).concat(refs)
     };
@@ -418,7 +461,7 @@
   function answer(q) {
     var t = low(q).trim();
     if (!t) return null;
-    var r = smallTalk(t) || mathIntent(q) || unitIntent(q) || roundIntent(t) || readIntent(t) || placeIntent(t) || oddIntent(t) || fracOfIntent(q) || dictIntent(q);
+    var r = smallTalk(t) || mathIntent(q) || unitIntent(q) || roundIntent(t) || readIntent(t) || placeIntent(t) || oddIntent(t) || fracOfIntent(q) || farkIntent(q, t) || dictIntent(q);
     if (r) return r;
     var K = findKavram(q);
     if (K) return kavramMsg(K, q);
@@ -426,6 +469,8 @@
     qw.forEach(function (w) { if (gl) return; Object.keys(G).forEach(function (k) { if (!gl && (k === w || (k.indexOf(" ") < 0 && sim(k, w) >= 0.9))) gl = G[k]; }); });
     var S = search(q), L = S.res.filter(function (x) { return x.d.k === "L"; }), Q = S.res.filter(function (x) { return x.d.k === "Q"; });
     var bl = L[0], bq = Q[0];
+    // sözlük cümlesi konu anlatımıyla aynı şeyi söylüyorsa tekrar etme
+    if (gl && bl && overlap(gl.c, plain(bl.d.L.x)) >= 0.6) gl = null;
     var glHtml = gl ? '<span class="tip">📌 <b>' + h(gl.w) + "</b>: " + h(gl.c) + "</span>" : "";
     if (bq && bq.cov >= 0.7 && (!bl || bq.sc > bl.sc * 1.25 || bl.cov < 0.5)) {
       var qq = bq.d.q;

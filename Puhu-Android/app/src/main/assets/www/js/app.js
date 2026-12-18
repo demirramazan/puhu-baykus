@@ -386,9 +386,12 @@
       '<div class="pills"><span class="pill">⭐ ' + st.stars + ' yıldız</span>' + (window.AV ? '<span class="pill">' + AV.ic + " " + AV.tuy() + " tüy</span>" : "") + '<span class="pill">' + b.e + " " + b.name + "</span>" +
       (st.streak.count > 1 ? '<span class="pill">🔥 ' + st.streak.count + " gün üst üste</span>" : "") + "</div>" +
       (nb ? '<div class="lvl"><div class="lvl-bar"><i style="width:' + prog + '%"></i></div><small>' + nb.e + " " + nb.name + " rozetine " + (nb.min - st.stars) + " yıldız kaldı</small></div>" : "") +
-      '<button class="hero-prog" data-act="progress">📈 Gelişimim · 🏅 Rozetlerim (' + achList().filter(function (a) { return (st.ach || {})[a.id]; }).length + ") ›</button>" +
-      '<button class="hero-prog" data-act="track">📋 Çalışma Takibim ›</button>' +
-      (window.AV ? '<button class="hero-prog" data-act="avatar">' + (AV.has() ? "🦉 Baykuşum · " + AV.ownCount() + " parça ›" : "🎨 Kendi baykuşunu oluştur! ›") + "</button>" : "") +
+      // üç kısa yol yan yana: büyük simge + tek kelime (çocuk tek bakışta bulsun)
+      '<nav class="hero-tiles">' +
+      '<button data-act="progress"><span class="hi">📈</span><b>Gelişimim</b><small>🏅 ' + achList().filter(function (a) { return (st.ach || {})[a.id]; }).length + " rozet</small></button>" +
+      '<button data-act="track"><span class="hi">📋</span><b>Takibim</b><small>Ne çalıştım?</small></button>' +
+      (window.AV ? '<button data-act="avatar"' + (AV.has() ? "" : ' class="new"') + '><span class="hi">' + (AV.has() ? AV.svg(34) : "🎨") + "</span><b>Baykuşum</b><small>" + (AV.has() ? AV.ownCount() + " parça" : "Oluştur!") + "</small></button>" : "") +
+      "</nav>" +
       "</section>" +
       '<main class="wrap">' +
       '<div class="big-actions">' +
