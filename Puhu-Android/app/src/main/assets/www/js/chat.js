@@ -384,7 +384,9 @@
     return uniq(c.filter(function (x) { return x.length >= 4; }));
   }
   function bookRefs(q, sk) {
-    var IX = window.MEB_INDEX, BK = window.MEB_WORKBOOKS; if (!IX || !BK) return [];
+    var IX = window.MEB_INDEX, BK = window.MEB_WORKBOOKS;
+    if (!IX && A.need) A.need("mebdizin"); // henüz yüklenmediyse yükle; bu cevapta kitap önerisi çıkmaz
+    if (!IX || !BK) return [];
     var ws = uniq(words(q)).filter(function (w) { return w.length >= 4; }); if (!ws.length) return [];
     var out = [];
     BK.forEach(function (b) {

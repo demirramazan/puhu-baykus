@@ -1821,8 +1821,24 @@
     if (id === "kvq" && c.name === "kavram") { c.q = ev.target.value; document.getElementById("kvres").innerHTML = kavBody(c); }
   });
 
+  // ---------- İhtiyaç anında yüklenen büyük veri dosyaları ----------
+  // MEB kitap dizini (~660 KB) açılışta okunmaz; ana ekran çizildikten sonra arka planda yüklenir.
+  var LAZY = { mebdizin: { src: "js/data-mebdizin.js", ok: function () { return !!window.MEB_INDEX; } } }, lazyCb = {};
+  function need(name, cb) {
+    var L = LAZY[name]; if (!L) return;
+    if (L.ok()) { if (cb) cb(); return; }
+    (lazyCb[name] = lazyCb[name] || []).push(cb);
+    if (L.loading) return;
+    L.loading = true;
+    var sc = document.createElement("script"); sc.src = L.src; sc.async = true;
+    sc.onload = function () { var a = lazyCb[name] || []; lazyCb[name] = []; a.forEach(function (f) { if (f) try { f(); } catch (e) { } }); };
+    sc.onerror = function () { L.loading = false; };
+    document.head.appendChild(sc);
+  }
+
   // Oyunlar (games.js) için ortak arayüz
   window.AB = {
+    need: need,
     st: function () { return st; }, save: save, go: go, back: back, cur: cur, render: render, header: header, owl: owl,
     h: h, fmt: fmt, shuffle: shuffle, rnd: rnd, mmss: mmss, sfx: sfx, confetti: confetti, toast: toast,
     subj: subj, topic: topic, SUBJ: SUBJ, ORDER: ORDER, prep: prep, starsHtml: starsHtml, confirmModal: confirmModal,
@@ -1846,5 +1862,6 @@
 
   stack = [{ name: st.onboarded ? "home" : "onboard" }];
   setTimeout(function () { render(true); }, 0);
+  setTimeout(function () { need("mebdizin"); }, 2500);
   setTimeout(function () { try { if (window.Android && Android.checkUpdate) Android.checkUpdate(); } catch (e) { } }, 1500);
 })();
