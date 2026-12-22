@@ -485,7 +485,7 @@ window.EXTRA = window.EXTRA.concat((function (X, S) {
       X("Mekkeliler Kâbe'nin onarımı sırasında Hacerülesved taşını yerine kimin koyacağı konusunda anlaşamadılar ve Hz. Muhammed'in hakemliğine başvurdular.", "Mekkelilerin onun kararına güvenmesinin en önemli sebebi hangisidir?", ["Dürüst ve güvenilir biri olarak tanınması", "Mekke'nin en zengin kişisi olması", "Çok güçlü olması", "Mekke'nin yöneticisi olması"], 0,
         "Hz. Muhammed gençliğinden beri dürüstlüğü ile tanınır, “Muhammedü'l-Emin” yani “güvenilir Muhammed” diye anılırdı."))],
     qs: [
-      { q: "Hz. Muhammed'in annesinin adı nedir?", o: ["Âmine", "Halime", "Hatice", "Fatıma"], e: "Annesi Âmine'dir. Halime süt annesi, Hatice eşi, Fatıma kızıdır." },
+      { p: "• Medine'de Mescid-i Nebevi'nin yapılması<br>• Hira Mağarası'nda ilk vahyin gelmesi<br>• Süt annesi Halime'nin yanında kalması<br>• Mekke'den Medine'ye hicret edilmesi", q: "Hz. Muhammed'in hayatındaki bu olaylar oluş sırasına göre dizildiğinde <b>üçüncü sırada</b> hangisi yer alır?", o: ["Mekke'den Medine'ye hicret edilmesi", "Hira Mağarası'nda ilk vahyin gelmesi", "Medine'de Mescid-i Nebevi'nin yapılması", "Süt annesi Halime'nin yanında kalması"], e: "Sıra şöyledir: çocukken Halime'nin yanında kaldı, 610'da ilk vahiy geldi, 622'de Medine'ye hicret etti, Medine'ye varınca Mescid-i Nebevi yapıldı. Mescit Medine'de olduğu için hicretten sonra yapılmıştır." },
       { q: "Babasını doğmadan önce kaybeden Hz. Muhammed'i annesinin vefatından sonra kim yanına almıştır?", o: ["Dedesi Abdülmuttalip", "Amcası Ebu Leheb", "Süt annesi Halime", "Eşi Hz. Hatice"], e: "Annesi vefat edince dedesi Abdülmuttalip yanına aldı; dedesi de vefat edince amcası Ebu Talip ona baktı." }
     ] },
   { s: "din", t: "d3",
