@@ -73,7 +73,7 @@ const SHOTS = [
       await ask(w, "Medeni hâl nedir?"); await ask(w, "125 × 4 kaç eder?");
       const first = qa(".msg.me")[0]; w.scrollTo(0, first.getBoundingClientRect().top + w.scrollY - 40); await sl(300);
     } },
-  { a: "#F3722C", b: "#EF476F", h: "11 eğitici oyun 🎮", p: "Kesirler, saat, para üstü, kelime avı…",
+  { a: "#F3722C", b: "#EF476F", h: "15 eğitici oyun 🎮", p: "Kaçış odası, laboratuvar, kesirler, kelime avı…",
     run: async w => { const { click } = tools(w); click("[data-act=games]"); await sl(300); w.scrollTo(0, 150); await sl(200); } },
   { a: "#118AB2", b: "#5B3FD9", h: "Testler ve denemeler ✏️", p: "Anında açıklama, otomatik puan",
     run: async w => {
@@ -86,7 +86,7 @@ const SHOTS = [
       const opt = qa(".opt").find(o => right !== null && norm(o.querySelector(".ot").innerHTML) === right) || qa(".opt")[0];
       opt.click(); await sl(400); w.scrollTo(0, 0); await sl(200);
     } },
-  { a: "#9B5DE5", b: "#F15BB5", h: "239 kavramlık sözlük 📒", p: "Medeni hâl, kafiye, açınım… örnekleriyle",
+  { a: "#9B5DE5", b: "#F15BB5", h: "257 kavramlık sözlük 📒", p: "Medeni hâl, kafiye, açınım… örnekleriyle",
     run: async w => {
       const { click, qa } = tools(w); click("[data-act=kavram]"); await sl(300);
       // rakamla başlayan kavramlar yerine "A" harfinden göster, ilk iki kavramı aç

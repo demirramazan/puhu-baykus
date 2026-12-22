@@ -113,12 +113,12 @@ reklamsız ve internetsiz de çalışan bir eğitim uygulamasıdır. Bilge bayku
 
 📖 Konu Anlatımları – Türkçe, Matematik, Fen Bilimleri, Sosyal Bilgiler, İngilizce ve Din Kültürü konuları,
 çocuğun anlayacağı dille, örnekler ve sesli okuma ile.
-📒 Kavram Sözlüğü – 239 kavram: medeni hâl, kafiye, açınım, iletken-yalıtkan… tanım ve örnekleriyle.
+📒 Kavram Sözlüğü – 257 kavram: medeni hâl, kafiye, açınım, iletken-yalıtkan… tanım ve örnekleriyle.
 🏆 Deneme Sınavları – Süre tutulan, optik formlu denemeler; bitirince otomatik puan ve yanlış analizi.
 📂 Geçmiş Sınavlar – Okulların resmî sitelerinde yayımladığı sınav kitapçıkları ve MEB çalışma kitapları
 uygulamanın içinde açılır, cevap anahtarıyla otomatik puanlanır.
-🎮 11 Eğitici Oyun – Kesir Pizzacısı, Saat Ustası, Sayı Doğrusu, Market Kasası, Kelime Avı, Hafıza Kartları,
-Kare Bulmaca, Bilgi Macerası ve daha fazlası.
+🎮 15 Eğitici Oyun – Kaçış Odası, Mini Laboratuvar, Sağlıklı Tabak, Cümle Treni, Kesir Pizzacısı, Saat Ustası,
+Market Kasası, Kelime Avı, Kare Bulmaca ve daha fazlası.
 💬 Puhu'ya Sor – Çocuğunuz konularla ilgili sorusunu yazar ya da sesli sorar; Puhu ders bilgilerinden cevap verir,
 işlemleri adım adım çözer.
 🎬 Video Dersler – Konu konu seçilmiş eğitim videoları uygulamanın içinde.
