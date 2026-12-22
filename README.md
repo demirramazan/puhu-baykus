@@ -8,7 +8,7 @@ Hazırlayan: **Ramazan Demir**
 
 ## Özellikler
 - **7 ders:** Türkçe, Matematik, Fen Bilimleri, Sosyal Bilgiler, İngilizce, Din Kültürü, Mantık-Muhakeme
-- **528 özgün soru** (MEB 4. sınıf programına uygun) + sınırsız matematik işlem sorusu, her soruda açıklama
+- **876 özgün soru** (MEB 4. sınıf programına uygun) + sınırsız matematik işlem sorusu, her soruda açıklama
 - Çocuk diliyle **konu anlatımı**, sesli okuma (Türkçe)
 - **Deneme sınavları:** proje okulu (70 soru/120 dk), Türkçe-Mat-Fen (60 soru), bursluluk (40 soru), mini deneme, ders denemeleri
   — sınav bitene kadar cevaplar değiştirilebilir, boş bırakılabilir, işaretlenebilir

@@ -1155,3 +1155,12 @@ html.pz-lock .sheet{z-index:210;height:55vh}
 @keyframes exShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @keyframes exPop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.lhero,.lhero .bb,.lh-emo,.lh-go i{animation:none}}
+
+/* çizilmiş grafikler (data-grafik.js) */
+.grafik{display:block;width:100%;max-width:380px;height:auto;margin:8px auto 4px;font-style:normal}
+.grafik.cetele{display:inline-block;width:auto;max-width:none;height:25px;margin:0;vertical-align:middle}
+.grafik4{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:420px;margin:6px auto 0}
+.grafik4 .grafik{margin:0;border:1.5px solid #E9DFB6;border-radius:10px}
+.quiz .passage:has(.grafik){max-height:none}
+.bex .grafik.cetele{background:#fff;border-radius:6px;padding:1px 3px}
+.board .dt th{color:#3A2A00}

@@ -144,7 +144,7 @@
     return " " + den + " " + num + " ";
   }
   function plain(html) {
-    return String(html)
+    return (window.GRAFIK ? GRAFIK.oku(html) : String(html))
       .replace(/\[\[(\d+)\/(\d+)\]\](?:['’]([a-zçğıöşü]+))?/gi, function (m, a, b, x) { return fracSay(a, b, x); })
       .replace(/<br\s*\/?>/gi, ". ").replace(/<\/(td|th|li|tr)>/gi, ", ").replace(/<[^>]+>/g, " ")
       .replace(/&nbsp;/g, " ").replace(/[→•·]/g, ", ")

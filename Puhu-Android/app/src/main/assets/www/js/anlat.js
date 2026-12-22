@@ -8,7 +8,7 @@
   var T = null, timer = null, warned = false;
 
   // ---------- metin araçları ----------
-  function plain(s) { return String(s).replace(/\[\[(\d+)\/(\d+)\]\]/g, "$1/$2").replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&[a-z]+;/g, " ").replace(/\s+/g, " ").trim(); }
+  function plain(s) { return (window.GRAFIK ? GRAFIK.oku(s) : String(s)).replace(/\[\[(\d+)\/(\d+)\]\]/g, "$1/$2").replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&[a-z]+;/g, " ").replace(/\s+/g, " ").trim(); }
   function unfrac(s) { return String(s).replace(/<span class="frac"><span class="n">([^<]*)<\/span><span class="d">([^<]*)<\/span><\/span>/g, "[[$1/$2]]"); }
   function nm() { return A.st().name || ""; }
   function emojiOf(t) { var f = plain(t).split(" ")[0] || ""; return f && !/[a-zA-ZçğıöşüÇĞİÖŞÜâîû0-9]/.test(f) ? f : ""; }

@@ -8,7 +8,7 @@
 
   // ---------- metin araçları ----------
   function low(s) { return String(s).toLocaleLowerCase("tr"); }
-  function plain(s) { return String(s).replace(/\[\[(\d+)\/(\d+)\]\]/g, "$1/$2").replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "").replace(/&[a-z]+;/g, " "); }
+  function plain(s) { return (window.GRAFIK ? GRAFIK.oku(s) : String(s)).replace(/\[\[(\d+)\/(\d+)\]\]/g, "$1/$2").replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "").replace(/&[a-z]+;/g, " "); }
   var STOP = {};
   ("ve veya ile bir bu şu o ne neler nedir nelerdir neden niçin nasıl hangi hangisi hangileri kaç kaçtır mı mi mu mü mıdır midir mudur müdür dır dir dur dür tır tir " +
     "ise de da ki için gibi olan olur olarak çok daha en her bana bize beni bizi sen ben biz siz onu bunu şunu anlat anlatır anlatırmısın anlatır mısın açıkla açıklar açıklarmısın " +

@@ -6,7 +6,7 @@
   var STEP = /(kalan|geriye|toplam|farkı|katı|fazla|eksik|her biri|her birine|kaç tane|ortalama|günde|haftada|ayda|yılda|tanesi|indirim|para üstü|kaçar)/i;
   var VISUAL = /(tablo|grafik|şekilde|şekildeki|şemada|örüntü|şifre|sıralama|sırayla)/i;
 
-  function plain(s) { return String(s || "").replace(/\[\[(\d+)\/(\d+)\]\]/g, "$1/$2").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(); }
+  function plain(s) { return (window.GRAFIK ? GRAFIK.oku(s || "") : String(s || "")).replace(/\[\[(\d+)\/(\d+)\]\]/g, "$1/$2").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(); }
 
   function score(q, subjKey, topicName) {
     var t = plain(q.q), sc = 0;

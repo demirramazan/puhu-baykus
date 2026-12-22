@@ -106,7 +106,7 @@ window.EXTRA = (window.EXTRA || []).concat((function (X, S) {
       X("📢 <b>Okul Kütüphanesi Kuralları</b><br>• Kitaplar en fazla 2 hafta ödünç alınır.<br>• Bir öğrenci aynı anda en çok 3 kitap alabilir.<br>• Kütüphanede yiyecek tüketilmez.", "Bu kurallara göre aşağıdaki öğrencilerden hangisi kurallara uymuştur?", ["Selin 2 kitap alıp 10 gün sonra geri getirdi.", "Kerem aynı anda 4 kitap ödünç aldı.", "Ayşe kitabı 3 hafta sonra geri getirdi.", "Mert kütüphanede sandviç yedi."], 0,
         "Selin 3'ten az kitap almış ve 2 haftadan (14 gün) önce getirmiş. Kerem kitap sayısı, Ayşe süre, Mert yiyecek kuralını çiğnemiştir."))],
     qs: [
-      { p: "<b>Haftalık Kitap Okuma Çizelgesi</b><br>Pazartesi: 20 sayfa · Salı: 15 sayfa · Çarşamba: 30 sayfa · Perşembe: 15 sayfa · Cuma: 20 sayfa", q: "Çizelgeye göre aşağıdakilerden hangisi söylenemez?", o: ["En az okuma cuma günü yapılmıştır.", "En çok okuma çarşamba günü yapılmıştır.", "Salı ve perşembe aynı sayıda sayfa okunmuştur.", "Hafta boyunca toplam 100 sayfa okunmuştur."], e: "En az okuma 15 sayfayla salı ve perşembe günleri yapılmıştır; cuma 20 sayfadır. Toplam: 20 + 15 + 30 + 15 + 20 = 100." },
+      { p: "<b>Haftalık Kitap Okuma Çizelgesi</b><table class='dt'><tr><th>Gün</th><th>Sayfa</th></tr><tr><td>Pazartesi</td><td>20</td></tr><tr><td>Salı</td><td>15</td></tr><tr><td>Çarşamba</td><td>30</td></tr><tr><td>Perşembe</td><td>15</td></tr><tr><td>Cuma</td><td>20</td></tr></table>", q: "Çizelgeye göre aşağıdakilerden hangisi söylenemez?", o: ["En az okuma cuma günü yapılmıştır.", "En çok okuma çarşamba günü yapılmıştır.", "Salı ve perşembe aynı sayıda sayfa okunmuştur.", "Hafta boyunca toplam 100 sayfa okunmuştur."], e: "En az okuma 15 sayfayla salı ve perşembe günleri yapılmıştır; cuma 20 sayfadır. Toplam: 20 + 15 + 30 + 15 + 20 = 100." },
       { p: "Defne: “Hafta sonu pikniğe gidelim mi?”<br>Arda: “Cumartesi yağmur yağacakmış, pazar daha uygun.”<br>Defne: “Pazar sabahı piyano kursum var, öğleden sonra olur mu?”<br>Arda: “Tamam, öyle yapalım.”", q: "Bu konuşmaya göre piknik ne zaman yapılacaktır?", o: ["Pazar öğleden sonra", "Cumartesi sabahı", "Pazar sabahı", "Cumartesi öğleden sonra"], e: "Cumartesi yağmur yüzünden uygun değil, pazar sabahı da Defne'nin kursu var. Geriye pazar öğleden sonra kalıyor." }
     ] }
   ];
@@ -181,12 +181,14 @@ window.EXTRA = window.EXTRA.concat((function (X, S) {
     ] },
   { s: "mat", t: "m9",
     lesson: [
-      { h: "📊 Sıklık Tablosu ve Sütun Grafiği", x: "<b>Sıklık tablosu:</b> Her seçeneğin kaç kez tekrarlandığını gösterir. Verileri önce <b>çetele</b> (|||| gibi çizgiler) ile sayıp sonra sayıya çeviririz.<br><b>Sütun grafiği:</b> Her seçenek bir sütunla gösterilir; sütun ne kadar uzunsa o seçenek o kadar çok seçilmiştir.<br><b>Grafik okurken:</b><br>1️⃣ Başlığa bak: Ne anlatılıyor?<br>2️⃣ Yazılara ve sayılara bak: Hangi seçenek, kaç kişi?<br>3️⃣ Şekil grafiğinde bir şeklin kaç tane gösterdiğini bul (🍎 = 5 gibi).", ex: "Sınıfta en sevilen meyve sorulmuş: Elma 8 · Muz 5 · Çilek 10 · Portakal 3<br>→ En çok sevilen çilek, en az sevilen portakal · Ankete katılan: 8 + 5 + 10 + 3 = 26 öğrenci · Çileği seçenler elmayı seçenlerden 10 − 8 = 2 kişi fazla.", tip: "“Kaç fazla?” sorusu çıkarma, “Toplam kaç?” sorusu toplama ister." },
+      { h: "📊 Sıklık Tablosu ve Sütun Grafiği", x: "<b>Sıklık tablosu:</b> Her seçeneğin kaç kez tekrarlandığını gösterir. Verileri önce <b>çetele</b> (|||| gibi çizgiler) ile sayıp sonra sayıya çeviririz.<br><b>Sütun grafiği:</b> Her seçenek bir sütunla gösterilir; sütun ne kadar uzunsa o seçenek o kadar çok seçilmiştir.<br><b>Grafik okurken:</b><br>1️⃣ Başlığa bak: Ne anlatılıyor?<br>2️⃣ Yazılara ve sayılara bak: Hangi seçenek, kaç kişi?<br>3️⃣ Şekil grafiğinde bir şeklin kaç tane gösterdiğini bul (🍎 = 5 gibi).", ex: "Sınıfta en sevilen meyve sorulmuş. Önce çetele tutulur, sonra sayılar yazılır:" + window.GRAFIK.tablo(["Meyve", "Çetele", "Sayı"], [["Elma", 8], ["Muz", 5], ["Çilek", 10], ["Portakal", 3]].map(function (r) { return [r[0], window.GRAFIK.cetele(r[1]), r[1]]; })) +
+        "Aynı bilgi sütun grafiğiyle böyle gösterilir:" + window.GRAFIK.sutun({ ad: "En Sevilen Meyveler", y: "Öğrenci sayısı", adim: 2, v: [["Elma", 8], ["Muz", 5], ["Çilek", 10], ["Portakal", 3]] }) +
+        "→ Muz sütunu 4 ile 6'nın ortasında bitiyor: 5 öğrenci.<br>→ En çok sevilen çilek, en az sevilen portakal · Ankete katılan: 8 + 5 + 10 + 3 = 26 öğrenci · Çileği seçenler elmayı seçenlerden 10 − 8 = 2 kişi fazla.", tip: "“Kaç fazla?” sorusu çıkarma, “Toplam kaç?” sorusu toplama ister." },
       S("Sınavlarda tablo ya da grafik verilir ve <b>en çok / en az</b>, <b>fark</b>, <b>toplam</b> ya da <b>hangisi yanlıştır</b> diye sorulur.<br><b>Taktik:</b> Şekil grafiğinde önce şeklin değerini bul; şekil sayısını bu değerle çarpmayı unutma.",
         X("<b>Kitap Okuma Grafiği</b> (📘 = 4 kitap)<br>Ali: 📘📘📘<br>Zeynep: 📘📘📘📘📘<br>Mert: 📘📘", "Zeynep, Mert'ten kaç kitap fazla okumuştur?", ["12", "3", "20", "8"], 0,
           "Zeynep: 5 × 4 = 20 kitap · Mert: 2 × 4 = 8 kitap · Fark: 20 − 8 = 12. 3 yalnızca şekil farkıdır (5 − 2 = 3); şeklin değeriyle çarpmayı unutma!"))],
     qs: [
-      { p: "<b>Sınıfın Sevdiği Sporlar</b><br>Futbol: 9 · Basketbol: 6 · Voleybol: 7 · Yüzme: 4", q: "Bu tabloya göre aşağıdakilerden hangisi yanlıştır?", o: ["Yüzmeyi seçenler voleybolu seçenlerden fazladır.", "En çok futbol seçilmiştir.", "Ankete 26 öğrenci katılmıştır.", "Basketbolu seçenler yüzmeyi seçenlerden 2 fazladır."], e: "Yüzme 4, voleybol 7 kişidir; yüzmeyi seçenler daha azdır. Toplam: 9 + 6 + 7 + 4 = 26 ✔ · 6 − 4 = 2 ✔." },
+      { p: "<b>Sınıfın Sevdiği Sporlar</b><table class='dt'><tr><th>Spor</th><th>Öğrenci</th></tr><tr><td>Futbol</td><td>9</td></tr><tr><td>Basketbol</td><td>6</td></tr><tr><td>Voleybol</td><td>7</td></tr><tr><td>Yüzme</td><td>4</td></tr></table>", q: "Bu tabloya göre aşağıdakilerden hangisi yanlıştır?", o: ["Yüzmeyi seçenler voleybolu seçenlerden fazladır.", "En çok futbol seçilmiştir.", "Ankete 26 öğrenci katılmıştır.", "Basketbolu seçenler yüzmeyi seçenlerden 2 fazladır."], e: "Yüzme 4, voleybol 7 kişidir; yüzmeyi seçenler daha azdır. Toplam: 9 + 6 + 7 + 4 = 26 ✔ · 6 − 4 = 2 ✔." },
       { p: "Bir şekil grafiğinde ⭐ = 3 öğrenci.<br>Mavi rengi seçenler: ⭐⭐⭐⭐", q: "Mavi rengi kaç öğrenci seçmiştir?", o: ["12", "4", "7", "3"], e: "4 yıldız × 3 öğrenci = 12 öğrenci." }
     ] },
   { s: "mat", t: "m12",
@@ -382,7 +384,7 @@ window.EXTRA = window.EXTRA.concat((function (X, S) {
         X("<b>Mahalle Krokisi</b> (yukarısı kuzey)<br>Okul ortada · Cami okulun batısında · Pazar yeri okulun güneyinde · Park okulun kuzeydoğusunda", "Okuldan çıkıp parka giden Mert hangi yöne yürür?", ["Kuzeydoğu", "Güneybatı", "Batı", "Güney"], 0,
           "Başlangıç noktası okuldur ve park okulun kuzeydoğusundadır. Cami (batı) ve pazar yeri (güney) soruda istenmeyen yerlerdir."))],
     qs: [
-      { p: "<b>Bir Ailenin Aylık Harcamaları</b><br>Kira: 8 000 TL · Mutfak: 6 000 TL · Fatura: 2 000 TL · Ulaşım: 1 500 TL · Eğlence: 500 TL", q: "Bu tabloya göre aile en çok hangi alana para harcamaktadır?", o: ["Kira", "Mutfak", "Fatura", "Eğlence"], e: "En büyük tutar 8 000 TL ile kiradır." },
+      { p: "<b>Bir Ailenin Aylık Harcamaları</b><table class='dt'><tr><th>Harcama</th><th>TL</th></tr><tr><td>Kira</td><td>8 000</td></tr><tr><td>Mutfak</td><td>6 000</td></tr><tr><td>Fatura</td><td>2 000</td></tr><tr><td>Ulaşım</td><td>1 500</td></tr><tr><td>Eğlence</td><td>500</td></tr></table>", q: "Bu tabloya göre aile en çok hangi alana para harcamaktadır?", o: ["Kira", "Mutfak", "Fatura", "Eğlence"], e: "En büyük tutar 8 000 TL ile kiradır." },
       { p: "Zaman şeridi: 1453 İstanbul'un Fethi · 1919 Millî Mücadele'nin başlaması · 1923 Cumhuriyet'in ilanı", q: "Cumhuriyet'in ilanı İstanbul'un Fethi'nden kaç yıl sonra gerçekleşmiştir?", o: ["470", "466", "4", "1 923"], e: "1923 − 1453 = 470 yıl. 466, Millî Mücadele'nin başlangıcına kadar geçen süredir." }
     ] }
   ];
@@ -498,3 +500,51 @@ window.EXTRA = window.EXTRA.concat((function (X, S) {
     ] }
   ];
 })(window.SINAVX.X, window.SINAVX.S));
+
+// Veri ve Tablolar: çizilmiş sütun grafiği, çetele, sıklık tablosu ve şekil grafiği soruları (çizim: data-grafik.js).
+// d: 1 kolay, 2 orta, 3 zor. Yeni sorular bu listenin SONUNA eklenir.
+window.EXTRA = window.EXTRA.concat((function (G) {
+  var kuslar = ["Ördek", "Kaz", "Kuğu"];
+  function mini(no, s) { return G.sutun({ no: no, kucuk: true, adim: 2, v: kuslar.map(function (k, i) { return [k, s[i]]; }) }); }
+  return [
+  { s: "mat", t: "m9",
+    qs: [
+      { d: 1, p: G.sutun({ ad: "Barınaktaki Hayvanlar", y: "Hayvan sayısı", adim: 2, v: [["Kedi", 14], ["Köpek", 10], ["Tavşan", 6], ["Kuş", 8]] }),
+        q: "Sütun grafiğine göre barınakta hangi hayvandan 8 tane vardır?", o: ["Kuş", "Tavşan", "Köpek", "Kedi"],
+        e: "Soldaki sayılardan 8'i bul ve çizgiyi sağa doğru izle: Tam 8 çizgisinde biten sütun kuş sütunudur. Tavşan 6, köpek 10, kedi 14 tanedir." },
+      { d: 2, p: G.sutun({ ad: "Sınıfların Diktiği Fidanlar", y: "Fidan sayısı", adim: 5, v: [["4-A", 20], ["4-B", 40], ["4-C", 30], ["4-D", 15]] }),
+        q: "En çok fidan diken sınıf, en az fidan diken sınıftan kaç fidan fazla dikmiştir?", o: ["25", "10", "15", "55"],
+        e: "En uzun sütun 4-B (40), en kısa sütun 4-D (15). “Kaç fazla?” dendiği için çıkarırız: 40 − 15 = 25. 10, en çok diken iki sınıfın farkıdır; 55 ise toplamdır." },
+      { d: 2, p: G.sutun({ ad: "Toplanan Atık Piller", y: "Pil sayısı", adim: 10, v: [["Pazartesi", 20], ["Salı", 35], ["Çarşamba", 15], ["Perşembe", 30]] }),
+        q: "Sütun grafiğine göre salı günü kaç atık pil toplanmıştır?", o: ["35", "30", "31", "40"],
+        e: "Salı sütunu 30 ile 40 çizgilerinin tam ortasında bitiyor. İki çizginin arası 10 olduğu için yarısı 5'tir: 30 + 5 = 35. Sütun bir çizgide bitmiyorsa aradaki değeri düşünmelisin." },
+      { d: 2, p: G.sutun({ ad: "Aylara Göre Yağmurlu Günler", y: "Gün sayısı", adim: 3, v: [["Eylül", 6], ["Ekim", 9], ["Kasım", 12], ["Aralık", 15]] }),
+        q: "Bu dört ayda toplam kaç gün yağmur yağmıştır?", o: ["42", "14", "27", "36"],
+        e: "6 + 9 + 12 + 15 = 42 gün. Eksendeki sayılar 3'er artıyor. Çizgileri sayıp 2 + 3 + 4 + 5 = 14 bulan, her çizginin 3 günü gösterdiğini unutmuş olur." },
+      { d: 3, p: "Bir sınıftaki 28 öğrencinin her biri piknik için yalnızca bir yiyecek seçti. Emre grafikte tost sütununu çizmeyi unuttu." + G.sutun({ ad: "Piknik İçin Seçilen Yiyecekler", y: "Öğrenci sayısı", adim: 2, v: [["Gözleme", 10], ["Pide", 6], ["Tost", null], ["Poğaça", 4]] }),
+        q: "Tostu kaç öğrenci seçmiştir?", o: ["8", "12", "18", "20"],
+        e: "Önce çizilen sütunları topla: 10 + 6 + 4 = 20 öğrenci. Sonra sınıfın tamamından çıkar: 28 − 20 = 8. 20, tostu seçenler değil diğer yiyecekleri seçenlerdir." },
+      { d: 3, p: "Okul kermesinde kurabiyenin tanesi 5 TL, limonatanın bardağı 4 TL, kekin dilimi 10 TL, ayranın bardağı 3 TL'dir." + G.sutun({ ad: "Kermeste Satılan Yiyecek ve İçecekler", y: "Satış sayısı", adim: 5, v: [["Kurabiye", 30], ["Limonata", 40], ["Kek", 25], ["Ayran", 35]] }),
+        q: "Kermeste en çok para hangisinin satışından kazanılmıştır?", o: ["Kek", "Limonata", "Kurabiye", "Ayran"],
+        e: "Satış sayısını fiyatla çarp: Kurabiye 30 × 5 = 150 TL · Limonata 40 × 4 = 160 TL · Kek 25 × 10 = 250 TL · Ayran 35 × 3 = 105 TL. En uzun sütun limonatanın ama en çok para kekten kazanılmıştır." },
+      { d: 2, p: "<b>Otoparktaki Arabaların Renkleri</b>" + G.tablo(["Renk", "Çetele"], [["Beyaz", G.cetele(13)], ["Siyah", G.cetele(9)], ["Kırmızı", G.cetele(6)], ["Gri", G.cetele(11)]]),
+        q: "Çetele tablosuna göre beyaz arabalar kırmızı arabalardan kaç tane fazladır?", o: ["7", "4", "6", "19"],
+        e: "Çetelede her grup 5'i gösterir. Beyaz: 5 + 5 + 3 = 13 · Kırmızı: 5 + 1 = 6 · Fark: 13 − 6 = 7. Gruptaki çapraz çizgiyi saymayı unutma, o da bir arabadır." },
+      { d: 1, p: "Zeynep bir zarı 15 kez attı ve gelen sayıları yazdı:<br><b>4, 2, 3, 5, 3, 1, 6, 3, 2, 4, 3, 6, 2, 3, 5</b>",
+        q: "Zeynep bu verilerle bir sıklık tablosu hazırlarsa 3 sayısının karşısına ne yazmalıdır?", o: ["5", "3", "4", "15"],
+        e: "Sıklık tablosuna o verinin kaç kez tekrarlandığı yazılır. Listede 3 sayısı 5 kez geçiyor. 15 ise bütün atışların sayısıdır. Sayarken her 3'ün üstünü çizersen karıştırmazsın." },
+      { d: 2, p: "<b>Bir Dükkânda Satılan Bisikletler</b> (🚲 = 5 bisiklet)<br>Nisan: 🚲🚲<br>Mayıs: 🚲🚲🚲🚲<br>Haziran: ?",
+        q: "Haziran ayında 30 bisiklet satıldığına göre grafikte haziranın karşısına kaç tane 🚲 çizilmelidir?", o: ["6", "25", "30", "150"],
+        e: "Her 🚲 5 bisikleti gösterir. 30'un içinde kaç tane 5 olduğunu buluruz: 30 ÷ 5 = 6 şekil. 30 × 5 = 150 bulan, bölmek yerine çarpmıştır." },
+      { d: 3, p: "<b>Bir Çiftlikte Toplanan Yumurtalar</b><br>Pazartesi: 🥚🥚🥚🥚<br>Salı: 🥚🥚🥚<br>Çarşamba: 🥚🥚🥚🥚🥚<br><small>Her 🥚 eşit sayıda yumurtayı gösterir.</small>",
+        q: "Bu üç günde toplam 96 yumurta toplandığına göre salı günü kaç yumurta toplanmıştır?", o: ["24", "8", "32", "40"],
+        e: "Önce şekilleri say: 4 + 3 + 5 = 12. Bir şeklin değeri: 96 ÷ 12 = 8 yumurta. Salı: 3 × 8 = 24. 8 yalnızca bir şeklin değeridir; 32 pazartesi, 40 çarşamba toplanan yumurtadır." },
+      { d: 2, p: "<b>Göldeki Kuşlar</b>" + G.tablo(["Kuş", "Sayı"], [["Ördek", 8], ["Kaz", 4], ["Kuğu", 6]]) + '<span class="grafik4">' + mini(1, [8, 6, 4]) + mini(2, [4, 8, 6]) + mini(3, [8, 4, 6]) + mini(4, [6, 4, 8]) + "</span>",
+        q: "Tablodaki verilere uygun çizilen sütun grafiği hangisidir?", o: ["3. grafik", "1. grafik", "2. grafik", "4. grafik"],
+        e: "Ördek 8, kaz 4, kuğu 6 olmalı: En uzun sütun ördek, en kısa sütun kaz, ortanca sütun kuğudur. Üçü birden yalnızca 3. grafikte doğrudur. 1. grafikte ördek doğru ama kaz ile kuğu yer değiştirmiştir." },
+      { d: 3, p: "Mert, arkadaşlarının bir günde içtiği su miktarını tabloya yazdı, sonra grafiğini çizdi." + G.tablo(["Öğrenci", "Bardak"], [["Elif", 8], ["Ali", 4], ["Ayşe", 9], ["Emre", 5]]) + G.sutun({ ad: "Bir Günde İçilen Su", y: "Bardak sayısı", adim: 2, v: [["Elif", 8], ["Ali", 4], ["Ayşe", 9], ["Emre", 6]] }),
+        q: "Mert grafikte hangi arkadaşının sütununu yanlış çizmiştir?", o: ["Emre", "Ayşe", "Ali", "Elif"],
+        e: "Tabloda Emre 5 bardak içmiştir ama grafikteki sütunu 6 çizgisinde bitiyor; 4 ile 6'nın ortasında bitmeliydi. Ayşe'nin sütunu 8 ile 10'un ortasında, yani 9'dadır ve doğrudur." }
+    ] }
+  ];
+})(window.GRAFIK));
