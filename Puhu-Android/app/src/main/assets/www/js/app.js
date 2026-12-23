@@ -55,7 +55,12 @@
   // ---------- Kayıt ----------
   var KEY = "puhu4";
   function defaults() { return { name: "", onboarded: false, stars: 0, topics: {}, wrong: [], exams: [], sound: true, big: false, streak: { last: "", count: 0 }, answered: 0, correct: 0, pin: "", past: {} }; }
-  var st = (function () { try { var d = JSON.parse(localStorage.getItem(KEY) || "{}"); var o = defaults(); for (var k in d) o[k] = d[k]; return o; } catch (e) { return defaults(); } })();
+  // Eski kayıtlarda seviye adı (rozet) ile konu zorlukları aynı alandaydı; ayrılır
+  function migrate(o) {
+    if (typeof o.lvl === "string") { o.rank = o.lvl; o.lvl = {}; }
+    return o;
+  }
+  var st = (function () { try { var d = JSON.parse(localStorage.getItem(KEY) || "{}"); var o = defaults(); for (var k in d) o[k] = d[k]; return migrate(o); } catch (e) { return defaults(); } })();
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } }
 
   // ---------- Yardımcılar ----------
@@ -1120,7 +1125,7 @@
   }
 
   // ----- Yönetici (veli) şifresi -----
-  var adminUntil = 0, pinCb = null, pinStage = null, pinFirst = "", pinQSel = 0, pinTry = 0;
+  var adminUntil = 0, pinCb = null, pinStage = null, pinFirst = "", pinHintTmp = "", pinQSel = 0;
   function pinHash(p) { var x = 5381, s = "ab4:" + p; for (var i = 0; i < s.length; i++) x = ((x << 5) + x + s.charCodeAt(i)) >>> 0; return x.toString(36); }
   // Şifre hatırlatma soruları: veliye uygun, kolay hatırlanan sorular
   var PIN_Q = [
@@ -1134,44 +1139,121 @@
   // Cevapta büyük/küçük harf, boşluk ve noktalama farkı önemsenmez
   function normAns(s) { return String(s).toLocaleLowerCase("tr").replace(/[^0-9a-zçğıiöşü]/g, ""); }
   function ansHash(s) { return pinHash("q:" + normAns(s)); }
+  // Yanlış deneme sınırı: hak bitince bekleme (dakika), yanlışlar sürerse uzar. Kayıtlıdır; uygulamayı kapatmak sıfırlamaz.
+  var LIM = { p: { max: 5, wait: [1, 5, 15] }, q: { max: 3, wait: [5, 15] } };
+  function limOf(k) { st.pinLim = st.pinLim || {}; return st.pinLim[k] = st.pinLim[k] || { n: 0, lv: 0, until: 0 }; }
+  function limLeft(k) {   // kalan bekleme (ms)
+    var L = limOf(k), W = LIM[k].wait, top = W[Math.max(0, Math.min(L.lv, W.length) - 1)] * 60000, left = L.until - Date.now();
+    if (left > top) { L.until = Date.now() + top; save(); left = top; }   // telefonun saati geri alınmışsa bekleme uzamasın
+    return Math.max(0, left);
+  }
+  function limWrong(k) {  // yanlış deneme; kalan hakkı döndürür
+    var L = limOf(k), C = LIM[k];
+    L.n++;
+    if (L.n >= C.max) { L.until = Date.now() + C.wait[Math.min(L.lv, C.wait.length - 1)] * 60000; L.lv++; L.n = 0; save(); return 0; }
+    save(); return C.max - L.n;
+  }
+  function limClear() { st.pinLim = {}; save(); }
+  // Hatırlatma kelimesi: çocuk hemen görmesin diye ancak 2 yanlış denemeden sonra çıkar
+  function showHint() {
+    var e = document.getElementById("pin-hint"), L = limOf("p");
+    if (e && st.pinH && pinStage === "check" && (L.n >= 2 || L.lv > 0)) e.innerHTML = "💡 Hatırlatma: <b>" + h(st.pinH) + "</b>";
+  }
+  function hintField(v) {
+    return '<label class="hint-l" for="pinhint">💡 Hatırlatma kelimesi <small class="muted">(isteğe bağlı)</small></label>' +
+      '<input id="pinhint" class="inp" maxlength="30" autocomplete="off" placeholder="Örnek: ilk arabamız" value="' + h(v || "") + '">' +
+      '<p class="muted hint-n">Şifre 2 kez yanlış girilince ekranda görünür. Şifreyi yazma, yalnızca sana hatırlatacak bir kelime yaz.</p>';
+  }
+  function hintVal() { var e = document.getElementById("pinhint"); return (e && e.value || "").trim(); }
+  // Kelimenin içinde şifrenin kendisi geçiyor mu?
+  function hintHasPin(t, pin) {
+    var d = String(t).replace(/\D/g, "");
+    for (var n = 4; n <= 8; n++) for (var i = 0; i + n <= d.length; i++) if (pinHash(d.substr(i, n)) === pin) return true;
+    return false;
+  }
+  // Bekleme varsa kutuyu kapatıp geri sayar, süre dolunca açar
+  function limWatch(k) {
+    var id = k === "p" ? "pin" : "pinr", inp = document.getElementById(id), err = document.getElementById("pin-err");
+    if (!inp || !err || (k === "p" && pinStage !== "check")) return;
+    var left = limLeft(k);
+    if (!left) { if (inp.disabled) { inp.disabled = false; err.textContent = "Şimdi tekrar deneyebilirsin"; } return; }
+    var sn = Math.ceil(left / 1000);
+    inp.disabled = true; inp.value = "";
+    err.textContent = "Çok fazla yanlış deneme. " + (sn >= 60 ? Math.ceil(sn / 60) + " dakika" : sn + " saniye") + " sonra tekrar dene." +
+      (hasOwner() ? (k === "p" ? " Beklemek istemezsen “Şifremi unuttum”a dokun." : " Beklemek istemezsen aşağıdan şifreyi sıfırla.") : "");
+    setTimeout(function () { if (document.getElementById(id) === inp) limWatch(k); }, 1000);
+  }
   function owlKey() { return '<div class="rec-top">' + owl(72, "bounce") + '<span class="rec-key">🔑</span></div>'; }
   function pinModal(title, sub) {
     modalOpen = true; modalCb = null;
-    var forgot = pinStage === "check" && st.pinA ? '<button class="link forgot" data-act="pinForgot">🔑 Şifremi unuttum</button>' : "";
+    var forgot = pinStage === "check" ? '<button class="link forgot" data-act="pinForgot">🔑 Şifremi unuttum</button>' : "";
     document.getElementById("modal-root").innerHTML = '<div class="modal-bg" data-act="modalBg"><div class="modal">' +
       '<div class="lock">🔒</div><p><b>' + title + "</b>" + (sub ? '<br><small class="muted">' + sub + "</small>" : "") + "</p>" +
-      '<input id="pin" class="inp pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" placeholder="••••">' +
-      '<p class="pin-err" id="pin-err"></p>' + forgot +
+      '<input id="pin" class="inp pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" placeholder="••••">' + (pinStage === "repeat" ? hintField(pinHintTmp) : "") +
+      '<p class="pin-err" id="pin-err"></p><p class="pin-hint" id="pin-hint"></p>' + forgot +
       '<div class="mbtns"><button class="nav-btn" data-act="modalNo">Vazgeç</button><button class="nav-btn primary" style="--c:#2B2D42" data-act="pinOk">Tamam</button></div></div></div>';
     setTimeout(function () { var i = document.getElementById("pin"); if (i) i.focus(); }, 60);
+    limWatch("p"); showHint();
   }
   // Şifre oluşturulduktan sonra: hatırlatma sorusu seç ve cevabını yaz
   function pinQModal(first) {
     modalOpen = true; modalCb = null;
     pinQSel = st.pinQ != null ? st.pinQ : 0;
     document.getElementById("modal-root").innerHTML = '<div class="modal-bg" data-act="modalBg"><div class="modal recover">' + owlKey() +
-      "<p><b>" + (first ? "Şifreni unutursan…" : "Hatırlatma sorusu") + '</b><br><small class="muted">Bir soru seç ve cevabını yaz. Şifreyi unutursan Puhu bu soruyu sorar, doğru cevapta yeni şifre belirlersin.</small></p>' +
+      "<p><b>" + (first ? "Şifreni unutursan…" : "Hatırlatma sorusu ve kelimesi") + '</b><br><small class="muted">Bir soru seç ve cevabını yaz. Şifreyi unutursan Puhu bu soruyu sorar, doğru cevapta yeni şifre belirlersin.</small></p>' +
       '<div class="qpick">' + PIN_Q.map(function (q, j) { return '<button class="qp' + (j === pinQSel ? " on" : "") + '" data-act="pinQPick" data-j="' + j + '"><span>' + q.e + "</span>" + h(q.t) + "</button>"; }).join("") + "</div>" +
-      '<input id="pinq" class="inp" maxlength="40" autocomplete="off" placeholder="Cevabınız">' +
+      '<input id="pinq" class="inp" maxlength="40" autocomplete="off" placeholder="' + (st.pinA ? "Yeni cevap (boşsa eskisi kalır)" : "Cevabınız") + '">' +
+      (first ? "" : hintField(st.pinH)) +
       '<p class="pin-err" id="pin-err"></p><div class="mbtns"><button class="nav-btn" data-act="pinQSkip">' + (first ? "Şimdilik geç" : "Vazgeç") +
       '</button><button class="nav-btn primary" style="--c:#06A77D" data-act="pinQSave">✓ Kaydet</button></div></div></div>';
     setTimeout(function () { var i = document.getElementById("pinq"); if (i) i.focus(); }, 60);
   }
+  // Telefonun ekran kilidiyle doğrulama (yalnızca Android; kilit yoksa sunulmaz)
+  var ownerWait = false;
+  function hasOwner() { try { return !!(window.Android && Android.canCheckOwner && Android.checkOwner); } catch (e) { return false; } }
+  function canOwner() { try { return !!(window.Android && Android.canCheckOwner && Android.canCheckOwner()); } catch (e) { return false; } }
+  function ownerBtn() { return '<button class="wide-btn ghost" style="--c:#5B3FD9" data-act="pinOwner">🔓 Şifreyi sıfırla<small>Telefonun ekran kilidi sorulur, ilerleme silinmez</small></button>'; }
+  // Hatırlatma sorusu kaydedilmemişse
+  function pinNoQModal() {
+    modalOpen = true; modalCb = null;
+    document.getElementById("modal-root").innerHTML = '<div class="modal-bg" data-act="modalBg"><div class="modal recover">' + owlKey() +
+      "<p><b>Şifremi unuttum</b><br><small class=\"muted\">" + (hasOwner() ? "Telefonun PIN’i, deseni ya da parmak iziyle doğrula, sonra yeni şifre belirle. Yıldızlar ve sonuçlar silinmez." : "Hatırlatma sorusu kaydedilmemiş. Sık kullandığın 4–8 rakamlı şifreleri tekrar deneyebilirsin.") + "</small></p>" +
+      '<p class="pin-err" id="pin-err"></p>' + (hasOwner() ? ownerBtn() : "") +
+      '<div class="mbtns"><button class="nav-btn" data-act="modalNo">Vazgeç</button></div></div></div>';
+  }
+  function pinRenew(msg) {
+    if (pinCb && pinCb.renew) pinCb = function () { render(); };
+    pinStage = "new"; pinModal("Yeni yönetici şifresi", msg + " ✅ Şimdi yeni şifreni belirle. En az 4 rakam.");
+  }
+  window.onOwnerCheck = function (ok) {
+    if (!ownerWait) return;
+    ownerWait = false;
+    if (ok) { pinRenew("Ekran kilidi doğrulandı"); return; }
+    var err = document.getElementById("pin-err"); if (err) err.textContent = "Ekran kilidi doğrulanmadı";
+  };
   function pinRecoverModal() {
-    modalOpen = true; modalCb = null; pinTry = 0;
+    modalOpen = true; modalCb = null;
     var q = PIN_Q[st.pinQ] || PIN_Q[0];
     document.getElementById("modal-root").innerHTML = '<div class="modal-bg" data-act="modalBg"><div class="modal recover">' + owlKey() +
       '<p><b>Hatırlatma sorusu</b><br><small class="muted">Doğru cevapta yeni bir şifre belirleyebilirsin.</small></p>' +
       '<div class="recq"><span>' + q.e + "</span>" + h(q.t) + "</div>" +
       '<input id="pinr" class="inp" maxlength="40" autocomplete="off" placeholder="Cevabınız">' +
-      '<p class="pin-err" id="pin-err"></p><div class="mbtns"><button class="nav-btn" data-act="modalNo">Vazgeç</button><button class="nav-btn primary" style="--c:#2B2D42" data-act="pinRecoverOk">Doğrula</button></div></div></div>';
+      '<p class="pin-err" id="pin-err"></p><div class="mbtns"><button class="nav-btn" data-act="modalNo">Vazgeç</button><button class="nav-btn primary" style="--c:#2B2D42" data-act="pinRecoverOk">Doğrula</button></div>' +
+      '<div id="owner-slot"></div></div></div>';
     setTimeout(function () { var i = document.getElementById("pinr"); if (i) i.focus(); }, 60);
+    limWatch("q"); showOwner();
   }
-  function requireAdmin(cb) {
+  // Telefon kilidiyle sıfırlama son çaredir: sorunun son hakkında ve hak bittikten sonra görünür
+  function showOwner() {
+    var e = document.getElementById("owner-slot"), L = limOf("q");
+    if (e && !e.innerHTML && hasOwner() && (L.n >= LIM.q.max - 1 || L.lv > 0)) e.innerHTML = '<p class="muted rec-or">Cevabı da mı unuttun?</p>' + ownerBtn();
+  }
+  // why: şifrenin neden sorulduğu (pencerede yazar)
+  function requireAdmin(cb, why) {
     if (Date.now() < adminUntil) { cb(); return; }
     pinCb = cb;
     if (!st.pin) { pinStage = "new"; pinModal("Yönetici şifresi oluştur", "Cevapları sadece bu şifreyi bilen veli/öğretmen görebilir. En az 4 rakam."); }
-    else { pinStage = "check"; pinModal("Yönetici şifresi", "Bu bölüm veli/öğretmen içindir."); }
+    else { pinStage = "check"; pinModal("Yönetici şifresi", why || "Bu bölüm veli/öğretmen içindir."); }
   }
 
   function keyViewBtn(P) {
@@ -1349,7 +1431,7 @@
           }).join("") +
           '<button class="link" data-act="open" data-u="' + h(sc.page) + '">🌐 Okulun sayfasını aç</button></div>' : "") + "</div>";
       }).join("") +
-      '<div class="card past acc' + (ACC_OPEN.res ? " open" : "") + '">' + accHead("res", "🌐", "Ücretsiz Çalışma Kaynakları", "Tarayıcıda açılır, internet gerekir", "", ACC_OPEN.res) + (ACC_OPEN.res ? '<div class="acc-body">' +
+      '<div class="card past acc' + (ACC_OPEN.res ? " open" : "") + '">' + accHead("res", "🌐", "Ücretsiz Çalışma Kaynakları", "Tarayıcıda açılır, internet gerekir" + (st.pin ? " · veli şifresi istenir" : ""), "", ACC_OPEN.res) + (ACC_OPEN.res ? '<div class="acc-body">' +
       '<div class="py"><span>Özlem Öğretmen · 4. Sınıf materyalleri</span><span class="pb"><button class="mini" data-act="open" data-u="https://www.ozlemcankurt.com.tr/4-sinif">🔗 Siteyi Aç</button></span></div>' +
       (window.MEB_LINKS || []).map(function (L) { return '<div class="py"><span>' + h(L[0]) + '</span><span class="pb"><button class="mini" data-act="open" data-u="' + h(L[1]) + '">🔗 Aç</button></span></div>'; }).join("") + "</div>" : "") + "</div>" +
       '<p class="muted center">Sınav belgeleri ilgili okullara aittir. Başka okulların kitapçıklarını da kendi sitelerinin "Duyurular" bölümünde bulabilirsin.</p></main>';
@@ -1450,11 +1532,121 @@
       '<button class="wide-btn" style="--c:#5B3FD9" data-act="progress">📈 Gelişimim ve Rozetlerim</button>' +
       '<div class="card"><h3 class="ct">📈 İstatistikler</h3><p>Toplam yıldız: <b>' + st.stars + "</b><br>Çözülen soru: <b>" + st.answered + "</b><br>Doğru cevap: <b>" + st.correct + "</b>" + (st.answered ? " (%" + Math.round(st.correct / st.answered * 100) + ")" : "") + "<br>Çözülen deneme: <b>" + st.exams.length + "</b></p></div>" +
       '<div class="card set"><button class="setrow" data-act="changePin"><span>🔒 Yönetici (veli) şifresi</span><span class="muted">' + (st.pin ? "Değiştir ›" : "Oluştur ›") + "</span></button>" +
-      (st.pin ? '<button class="setrow" data-act="changePinQ"><span>🔑 Şifre hatırlatma sorusu</span><span class="muted">' + (st.pinA ? "Değiştir ›" : "Ekle ›") + "</span></button>" : "") +
+      (st.pin ? '<button class="setrow" data-act="changePinQ"><span>🔑 Hatırlatma sorusu ve kelimesi</span><span class="muted">' + (st.pinA ? "Değiştir ›" : "Ekle ›") + "</span></button>" : "") +
       (Date.now() < adminUntil ? '<button class="setrow" data-act="adminLock"><span>🔓 Yönetici modu açık</span><span class="muted">Kilitle ›</span></button>' : "") + "</div>" +
-      '<p class="muted center">Yönetici şifresi; geçmiş sınavların cevap anahtarlarını, doğru cevapları ve sıfırlama işlemlerini çocuktan korur. Şifreyi unutursan <b>hatırlatma sorusuyla</b> yeni şifre belirleyebilirsin.</p>' +
+      '<p class="muted center">Yönetici şifresi; geçmiş sınavların cevap anahtarlarını, doğru cevapları ve sıfırlama işlemlerini çocuktan korur. Şifreyi unutursan <b>hatırlatma sorusuyla</b>' + (hasOwner() ? " ya da <b>telefonun ekran kilidiyle</b>" : "") + ' yeni şifre belirleyebilirsin; ilerleme silinmez.</p>' +
+      bkCard() +
       '<button class="link danger" data-act="reset">🗑️ Tüm ilerlemeyi sıfırla (yönetici)</button></main>';
   }
+
+  // ---------- İlerleme yedeği: tek dosyaya kaydet, dosyadan geri yükle ----------
+  // Dosyanın yerini kullanıcı telefonun kendi penceresinde seçer; Puhu dosyayı hiçbir yere göndermez.
+  var BK_APP = "puhu-yedek", BK_V = 1, bkWait = "", bkAfter = null;
+  // Yedeğe girmeyenler: veli şifresiyle ilgili her şey ve yalnızca bu telefona ait ayarlar
+  var BK_LOCAL = ["pin", "pinQ", "pinA", "pinH", "pinLim", "rate", "voice", "lastAct", "bkAt"];
+  function hasBackup() { return !!(window.Android && Android.saveFile && Android.pickFile); }
+  function bkSum(s) { var x = 5381; for (var i = 0; i < s.length; i++) x = ((x << 5) + x + s.charCodeAt(i)) >>> 0; return x.toString(36); }
+  function bkCard() {
+    if (!hasBackup()) return "";
+    return '<div class="card set"><h3 class="ct">💾 İlerleme yedeği</h3>' +
+      '<button class="setrow" data-act="bkSave"><span>💾 Yedekle</span><span class="muted">' + (st.bkAt ? "Son: " + dstr(st.bkAt) : "Dosyaya kaydet") + " ›</span></button>" +
+      '<button class="setrow" data-act="bkLoad"><span>📂 Yedekten geri yükle</span><span class="muted">Dosya seç ›</span></button>' +
+      '<p class="muted bk-n">Telefon değişirse yıldızlar ve sonuçlar kaybolmasın. Dosyada çocuğun yazdığı ad ve sonuçları bulunur, başkasıyla paylaşma. Veli şifresi dosyaya yazılmaz.</p></div>';
+  }
+  function bkMake() {
+    var d = JSON.parse(JSON.stringify(st));
+    BK_LOCAL.forEach(function (k) { delete d[k]; });
+    return JSON.stringify({ app: BK_APP, v: BK_V, t: Date.now(), sum: bkSum(JSON.stringify(d)), d: d });
+  }
+  // Soru metinlerinde yalnızca biçim ve çizim etiketleri olabilir; bağlantı, resim adresi ve düğme olamaz
+  var BK_TAGS = /^(html|head|body|b|strong|br|i|em|u|s|small|span|sub|sup|p|div|ul|ol|li|table|caption|thead|tbody|tfoot|tr|td|th|svg|g|path|line|rect|circle|ellipse|polygon|polyline|text|tspan|title|desc|defs)$/i;
+  function bkHtmlOk(s) {
+    if (s.indexOf("<") < 0) return true;
+    var all = new DOMParser().parseFromString(s, "text/html").querySelectorAll("*");
+    for (var i = 0; i < all.length; i++) {
+      if (!BK_TAGS.test(all[i].tagName)) return false;
+      for (var j = 0, at = all[i].attributes; j < at.length; j++)
+        if (/^(on|data-|id$|src|href|xlink|action|formaction)/i.test(at[j].name) || /url\s*\(|javascript:/i.test(at[j].value)) return false;
+    }
+    return true;
+  }
+  function isObj(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
+  // Bütün metinlerden etiket ve tırnak işaretlerini ayıklar (soru metinleri ayrıca denetlenir)
+  function bkClean(v, dep) {
+    if (typeof v === "string") return v.replace(/[<>"]/g, "").slice(0, 500);
+    if (typeof v === "number" || typeof v === "boolean" || v === null) return v;
+    if (dep > 8 || !v || typeof v !== "object") return null;
+    if (Array.isArray(v)) return v.slice(0, 5000).map(function (x) { return bkClean(x, dep + 1); });
+    var o = {};
+    Object.keys(v).forEach(function (k) { if (k.length <= 200 && !/[<>"]|^__proto__$/.test(k)) o[k] = bkClean(v[k], dep + 1); });
+    return o;
+  }
+  function bkWrong(w) {
+    function tx(x) { return x == null || typeof x === "number" || (typeof x === "string" && x.length < 60000 && bkHtmlOk(x)); }
+    if (!isObj(w) || w.id == null || w.q == null || !topic(w.s, w.t) || !Array.isArray(w.o) || w.o.length < 2 || w.o.length > 6) return null;
+    if (![w.q, w.p, w.e].concat(w.o).every(tx)) return null;
+    var r = isObj(w.src) ? bkClean(w.src, 0) : null;
+    return { id: bkClean(w.id, 0), q: w.q, p: w.p, o: w.o, e: w.e, s: w.s, t: w.t, d: +w.d || undefined, src: r && typeof r.k === "string" && typeof r.t === "string" ? r : null };
+  }
+  // Dosyayı okur: { d: kayıt, t: tarih } ya da { err: neden }
+  function bkRead(text) {
+    var b, bad = "Bu dosya bir Puhu yedeği değil.";
+    try { b = JSON.parse(String(text).replace(/^\uFEFF/, "")); } catch (e) { return { err: /puhu-yedek/.test(text) ? "Yedek dosyası bozulmuş ya da yarım kalmış." : bad }; }
+    if (!isObj(b) || b.app !== BK_APP || !isObj(b.d)) return { err: bad };
+    if (!(b.v <= BK_V)) return { err: "Bu yedek Puhu'nun daha yeni bir sürümüyle alınmış. Önce Puhu'yu güncelle." };
+    if (bkSum(JSON.stringify(b.d)) !== b.sum) return { err: "Yedek dosyası bozulmuş ya da değiştirilmiş." };
+    var o = defaults(), raw = b.d, k;
+    function each(x, ok) { var r = {}; for (var i in x) if (ok(x[i])) r[i] = x[i]; return r; }
+    function num(x) { return typeof x === "number" && isFinite(x); }
+    var c = bkClean(raw, 0);
+    // Bilinen alanlar beklenen türde değilse alınmaz; uygulama eksik alanı kendisi tamamlar
+    var OBJ = ["topics", "past", "streak", "days", "study", "watched", "ach", "subj", "tuyR", "lvlBest", "game", "own", "av"], NUM = ["stars", "answered", "correct", "fixed", "tuyB", "tuyS"];
+    for (k in c) {
+      if (k === "wrong" || BK_LOCAL.indexOf(k) >= 0) continue;
+      if (OBJ.indexOf(k) >= 0 ? !isObj(c[k]) : NUM.indexOf(k) >= 0 ? !(num(c[k]) && c[k] >= 0) : false) continue;
+      o[k] = c[k];
+    }
+    o.name = typeof c.name === "string" ? c.name.slice(0, 20) : "";
+    if (typeof o.lvl !== "string" && !isObj(o.lvl)) delete o.lvl;
+    if (typeof o.streak.count !== "number") o.streak = defaults().streak;
+    o.topics = each(o.topics, function (x) { return isObj(x) && num(x.best) && num(x.plays); });
+    o.past = each(o.past, function (x) { return isObj(x) && Array.isArray(x.ans) && Array.isArray(x.hist); });
+    if (o.days) o.days = each(o.days, function (x) { return isObj(x) && num(x.q) && num(x.c); });
+    ["watched", "study", "subj", "lvlBest"].forEach(function (n) { if (o[n]) o[n] = each(o[n], isObj); });
+    o.exams = (Array.isArray(c.exams) ? c.exams : []).filter(function (x) { return isObj(x) && num(x.d) && num(x.pct); }).slice(0, 30);
+    var W = Array.isArray(raw.wrong) ? raw.wrong : [];
+    o.wrong = W.map(bkWrong).filter(Boolean).slice(0, 200);
+    o.onboarded = true;
+    return { d: migrate(o), t: num(b.t) ? b.t : 0, lost: Math.min(W.length, 200) - o.wrong.length };
+  }
+  function bkLine(s) { return (s.name ? "<b>" + h(s.name) + "</b> · " : "") + "⭐ " + s.stars + " yıldız · " + s.answered + " soru"; }
+  function bkApply(d) {
+    var old = st, n = d;
+    BK_LOCAL.forEach(function (k) { if (old[k] !== undefined) n[k] = old[k]; else delete n[k]; });
+    try {
+      st = n; localStorage.setItem(KEY, JSON.stringify(st));
+      stack = [{ name: "settings" }]; render(true); stack = [{ name: "home" }]; render(true);
+      toast("Yedek geri yüklendi ✅");
+    } catch (e) {   // bir şey ters giderse eski kayıt aynen geri gelir
+      st = old; save(); stack = [{ name: "home" }]; render(true); toast("Yedek yüklenemedi; ilerlemen olduğu gibi duruyor");
+    }
+  }
+  window.onBackupSaved = function (r) {
+    if (bkWait !== "save") return; bkWait = "";
+    var after = bkAfter; bkAfter = null;
+    if (after) setTimeout(after, 0);
+    if (r === "tamam") { st.bkAt = Date.now(); save(); if (cur().name === "settings") render(); toast("Yedek kaydedildi 💾"); }
+    else if (r === "hata") toast("Yedek kaydedilemedi. Başka bir klasör seçip tekrar dene");
+  };
+  window.onBackupPicked = function (r, text) {
+    if (bkWait !== "load") return; bkWait = "";
+    if (r === "iptal") return;
+    var R = r === "tamam" ? bkRead(text) : { err: "Dosya okunamadı." };
+    if (R.err) { confirmModal("📂 " + R.err + "<br><small>İlerlemen olduğu gibi duruyor.</small>", "Başka dosya seç", function () { ACT.bkLoad(); }); return; }
+    confirmModal("<b>Bu yedek yüklensin mi?</b><br><br>📂 Yedekte" + (R.t ? " (" + dstr(R.t) + ")" : "") + ":<br>" + bkLine(R.d) +
+      "<br><br>📱 Şu an bu telefonda:<br>" + bkLine(st) + "<br><br><small>Telefondaki ilerlemenin yerine yedekteki gelir. Veli şifresi değişmez." +
+      (R.lost > 0 ? " Yanlışlar listesinden " + R.lost + " soru okunamadı, atlanacak." : "") + "</small>", "Geri yükle", function () { bkApply(R.d); });
+  };
 
   // ---------- Gelişim kaydı, başarı rozetleri ----------
   // Her gün kaç soru çözüldü, kaçı doğru, kaç yıldız kazanıldı, kaç dakika çalışıldı (son 90 gün)
@@ -1510,13 +1702,13 @@
   function checkAch() {
     initAch();
     var fresh = achList().filter(function (a) { if (a.ok && !st.ach[a.id]) { st.ach[a.id] = today(); return true; } return false; });
-    var b = badge(); if (st.lvl && st.lvl !== b.name) { var gf = window.AV ? AV.gifts(BADGES.indexOf(b)) : []; fresh.push({ e: b.e, name: b.name + " seviyesi" + (gf.length ? " · 🎁 Baykuşuna yeni parça: " + gf.map(function (g) { return g.e + " " + g.n; }).join(", ") : "") }); } st.lvl = b.name;
+    var b = badge(); if (st.rank && st.rank !== b.name) { var gf = window.AV ? AV.gifts(BADGES.indexOf(b)) : []; fresh.push({ e: b.e, name: b.name + " seviyesi" + (gf.length ? " · 🎁 Baykuşuna yeni parça: " + gf.map(function (g) { return g.e + " " + g.n; }).join(", ") : "") }); } st.rank = b.name;
     if (fresh.length) setTimeout(function () { toast("🏅 Yeni rozet: " + fresh.map(function (a) { return a.e + " " + a.name; }).join(", ")); confetti(); }, 400);
   }
 
   var progSel = null;
   // İlk açılışta, daha önce hak edilmiş rozetler kutlama yapılmadan işaretlenir
-  function initAch() { if (st.ach) return; st.ach = {}; achList().forEach(function (a) { if (a.ok) st.ach[a.id] = today(); }); st.lvl = badge().name; save(); }
+  function initAch() { if (st.ach) return; st.ach = {}; achList().forEach(function (a) { if (a.ok) st.ach[a.id] = today(); }); st.rank = badge().name; save(); }
   function vProgress() {
     initAch();
     var days = [], max = 1, now = new Date();
@@ -1581,6 +1773,33 @@
   function confirmModal(text, okLabel, cb, cancelLabel) {
     modalCb = cb; modalOpen = true;
     document.getElementById("modal-root").innerHTML = '<div class="modal-bg" data-act="modalBg"><div class="modal">' + owl(70) + "<p>" + text + '</p><div class="mbtns"><button class="nav-btn" data-act="modalNo">' + (cancelLabel || "Vazgeç") + '</button><button class="nav-btn primary" style="--c:#EF476F" data-act="modalOk">' + okLabel + "</button></div></div></div>";
+  }
+  // Silme uyarısı: silme düğmesi birkaç saniye kilitli kalır; önceki pencereden kalan ikinci dokunuş veriyi silemez
+  function dangerModal(title, text, okLabel, cb, extra) {
+    modalCb = cb; modalOpen = true;
+    document.getElementById("modal-root").innerHTML = '<div class="modal-bg"><div class="modal danger-m"><div class="dm-i">⚠️</div><h2>' + title + "</h2><p>" + text + "</p>" + (extra || "") +
+      '<div class="mbtns"><button class="nav-btn" data-act="modalNo">Vazgeç</button><button class="nav-btn primary" id="dm-ok" style="--c:#D62839" data-act="modalOk" disabled></button></div></div></div>';
+    var b = document.getElementById("dm-ok"), n = 3;
+    (function tick() {
+      if (!document.contains(b)) return;
+      b.disabled = n > 0; b.textContent = okLabel + (n > 0 ? " (" + n + ")" : "");
+      if (n-- > 0) setTimeout(tick, 1000);
+    })();
+  }
+  function resetModal() {
+    var W = st.wrong.length, E = st.exams.length;
+    dangerModal("Bütün ilerleme silinsin mi?",
+      "Silinecekler:<br><b>⭐ " + st.stars + " yıldız · " + st.answered + " çözülmüş soru" + (E ? " · " + E + " deneme" : "") + (W ? " · yanlışlardaki " + W + " soru" : "") +
+      "</b><br>Rozetler, baykuş parçaları ve geçmiş sınav cevapları da silinir.<br><br><b>Bu işlem geri alınamaz.</b><br><small>Ad, veli şifresi ve cevap anahtarları kalır.</small>",
+      "Evet, sil", resetDo,
+      hasBackup() ? '<button class="wide-btn" style="--c:#5B3FD9" data-act="bkFirst">💾 Önce yedek al</button>' : "");
+  }
+  function resetDo() {
+    var nm = st.name, pin = st.pin, pq = st.pinQ, pa = st.pinA, ph = st.pinH, bk = st.bkAt, keys = {};
+    Object.keys(st.past || {}).forEach(function (k) { if (st.past[k].key) keys[k] = { n: st.past[k].n, k: st.past[k].k, min: st.past[k].min, key: st.past[k].key, ans: [], rem: null, hist: [] }; });
+    st = defaults();
+    st.name = nm; st.pin = pin; st.pinQ = pq; st.pinA = pa; st.pinH = ph; if (bk) st.bkAt = bk; st.past = keys; st.onboarded = true;
+    save(); stack = [{ name: "home" }]; render(true); toast("İlerleme sıfırlandı");
   }
   function closeModal() { modalOpen = false; modalCb = null; document.getElementById("modal-root").innerHTML = ""; }
   var toastT = null;
@@ -1710,14 +1929,23 @@
     adminOpen: function (d) { requireAdmin(function () { openUrl(d.u); }); },
     pinOk: function () {
       var inp = document.getElementById("pin"), v = (inp && inp.value || "").trim(), err = document.getElementById("pin-err");
+      if (pinStage === "check" && limLeft("p")) { limWatch("p"); return; }
       if (!/^\d{4,8}$/.test(v)) { err.textContent = "4–8 rakam gir"; return; }
-      if (pinStage === "new") { pinFirst = v; pinStage = "repeat"; pinModal("Şifreyi tekrar gir", "Unutmayacağın bir şifre seç."); return; }
+      if (pinStage === "new") { pinFirst = v; pinHintTmp = ""; pinStage = "repeat"; pinModal("Şifreyi tekrar gir", "Unutmayacağın bir şifre seç."); return; }
       if (pinStage === "repeat") {
+        var ht = hintVal();
+        if (ht && hintHasPin(ht, pinHash(pinFirst))) { err.textContent = "Hatırlatma kelimesinde şifrenin kendisi olmasın"; return; }
         if (v !== pinFirst) { pinStage = "new"; pinModal("Şifreler aynı değil", "Yeni şifreyi tekrar oluştur."); return; }
-        st.pin = pinHash(v); save(); toast("Yönetici şifresi kaydedildi 🔒");
+        st.pin = pinHash(v); st.pinH = ht; limClear(); toast("Yönetici şifresi kaydedildi 🔒");
         adminUntil = Date.now() + 10 * 60 * 1000;
         pinQModal(true); return; // şifreden hemen sonra hatırlatma sorusu
-      } else if (pinHash(v) !== st.pin) { err.textContent = "Şifre yanlış"; inp.value = ""; sfx.bad(); return; }
+      } else if (pinHash(v) !== st.pin) {
+        var hak = limWrong("p"); inp.value = ""; sfx.bad();
+        if (hak) err.textContent = "Şifre yanlış · " + hak + " hakkın kaldı"; else limWatch("p");
+        showHint();
+        return;
+      }
+      limClear();
       adminUntil = Date.now() + 10 * 60 * 1000;
       var cb = pinCb; pinCb = null; closeModal(); if (cb) cb();
     },
@@ -1729,25 +1957,43 @@
     },
     pinQSave: function () {
       var inp = document.getElementById("pinq"), v = (inp && inp.value || "").trim(), err = document.getElementById("pin-err");
-      if (normAns(v).length < 2) { if (err) err.textContent = "Cevabı yaz (en az 2 harf)"; return; }
-      st.pinQ = pinQSel; st.pinA = ansHash(v); save();
-      var cb = pinCb; pinCb = null; closeModal(); toast("Hatırlatma sorusu kaydedildi 🔑"); if (cb) cb(); else render();
+      var hasH = !!document.getElementById("pinhint"), ht = hintVal(), bad = "";
+      var sameQ = st.pinA && pinQSel === st.pinQ;   // soru değişmediyse cevap boş bırakılabilir
+      if (v ? normAns(v).length < 2 : !(sameQ || (ht && !st.pinA))) bad = "Cevabı yaz (en az 2 harf)";
+      else if (ht && hintHasPin(ht, st.pin)) bad = "Hatırlatma kelimesinde şifrenin kendisi olmasın";
+      if (bad) { if (err) err.textContent = bad; return; }
+      if (v) { st.pinQ = pinQSel; st.pinA = ansHash(v); }
+      if (hasH) st.pinH = ht;
+      save();
+      var cb = pinCb; pinCb = null; closeModal(); toast("Hatırlatma kaydedildi 🔑"); if (cb) cb(); else render();
     },
     pinQSkip: function () { var cb = pinCb; pinCb = null; closeModal(); if (cb) cb(); else render(); },
-    pinForgot: function () { if (!st.pinA) return; pinRecoverModal(); },
+    pinForgot: function () { if (st.pinA) pinRecoverModal(); else pinNoQModal(); },
+    pinOwner: function () {
+      if (!canOwner()) {
+        var e0 = document.getElementById("pin-err");
+        if (e0) e0.textContent = "Bu telefonda ekran kilidi yok. Telefonun ayarlarından PIN, desen ya da parmak izi ekle, sonra buraya dönüp yeniden dokun.";
+        return;
+      }
+      ownerWait = true; try { Android.checkOwner(); } catch (e) { window.onOwnerCheck(false); } },
     pinRecoverOk: function () {
       var inp = document.getElementById("pinr"), v = (inp && inp.value || "").trim(), err = document.getElementById("pin-err");
+      if (limLeft("q")) { limWatch("q"); return; }
+      if (normAns(v).length < 2) { if (err) err.textContent = "Cevabı yaz (en az 2 harf)"; return; }
       if (ansHash(v) !== st.pinA) {
-        pinTry++; sfx.bad();
-        if (err) err.textContent = pinTry >= 3 ? "Cevap yine olmadı. Şifreyi sıfırlamak için Ayarlar › Tüm verileri sil yolunu kullanabilirsin." : "Cevap doğru değil (" + pinTry + "/3)";
+        var hak = limWrong("q"); sfx.bad();
+        if (hak) { if (err) err.textContent = "Cevap doğru değil · " + hak + " hakkın kaldı"; } else limWatch("q");
+        showOwner();
         if (inp) inp.value = "";
         return;
       }
-      st.pin = ""; adminUntil = 0; save();
-      pinStage = "new"; pinModal("Yeni yönetici şifresi", "Hatırlatma sorusunu doğru bildin ✅ Şimdi yeni şifreni belirle. En az 4 rakam.");
+      limClear();
+      adminUntil = 0; // yeni şifre kaydedilene kadar eskisi geçerli kalır
+      pinRenew("Hatırlatma sorusunu doğru bildin");
     },
     changePin: function () {
-      var go2 = function () { adminUntil = 0; st.pin = ""; pinCb = function () { render(); }; pinStage = "new"; pinModal("Yeni yönetici şifresi", "En az 4 rakam."); };
+      var go2 = function () { adminUntil = 0; pinCb = function () { render(); }; pinStage = "new"; pinModal("Yeni yönetici şifresi", "En az 4 rakam."); };
+      go2.renew = true;   // şifre zaten sıfırlandıysa yenisi ikinci kez sorulmaz
       if (st.pin) requireAdmin(go2); else go2();
     },
     changePinQ: function () { requireAdmin(function () { pinCb = function () { render(); }; pinQModal(false); }); },
@@ -1780,7 +2026,7 @@
     about: function () { go({ name: "about" }); },
     // Ebeveyn kapısı: uygulamadan çıkıp tarayıcı açan bağlantılar için önce bir büyüğün onayı
     open: function (d) {
-      if (st.pin) { requireAdmin(function () { openUrl(d.u); }); return; }
+      if (st.pin) { requireAdmin(function () { openUrl(d.u); }, "🌐 Bu bağlantı uygulamadan çıkıp internet tarayıcısını açar. Çocuğun internette tek başına kalmaması için veli şifresi istenir."); return; }
       confirmModal("🌐 Bu bağlantı uygulamadan çıkıp internet tarayıcısını açacak. Bir büyüğünle birlikte açmalısın. Devam edilsin mi?", "Aç", function () { openUrl(d.u); }, "Vazgeç");
     },
     speakLesson: function (d) {
@@ -1845,7 +2091,7 @@
       if (u) requireAdmin(function () { go({ name: "pdfView", vid: b.id, url: b.url, range: [u.keyPage, u.end], title: u.name + " · Cevap Anahtarı" }); });
     },
     pastOpenResult: function (d) { go({ name: "pastResult", pid: d.id }); },
-    clearWrong: function () { requireAdmin(function () { confirmModal("Yanlışlar listesindeki tüm sorular silinsin mi?", "Sil", function () { st.wrong = []; save(); render(); }); }); },
+    clearWrong: function () { requireAdmin(function () { dangerModal("Yanlışlar silinsin mi?", "Listedeki <b>" + st.wrong.length + " soru</b> silinecek. Bu işlem geri alınamaz.", "Evet, sil", function () { st.wrong = []; save(); render(); }); }); },
     pick: function (d) {
       var Q = quiz; if (Q.ans[Q.i] !== null) return;
       var j = +d.j, c = Q.qs[Q.i], ok = c.opts[j].c;
@@ -1892,7 +2138,17 @@
     testVoice: function () { speak("Merhaba" + (st.name ? " " + st.name : "") + "! Ben Puhu. Bir pizzanın 3/4'ünü yersek geriye 1/4'ü kalır. 125 × 4 = 500 eder."); },
     ttsRate: function (d) { st.rate = +d.r; save(); try { if (window.Android && Android.setRate) Android.setRate(String(st.rate)); } catch (e) { } render(); ACT.testVoice(); },
     ttsVoice: function (d) { st.voice = d.n; save(); (window.__IOS_VOICES__ || []).forEach(function (v) { v.on = v.n === d.n; }); try { if (window.Android && Android.setVoice) Android.setVoice(d.n); } catch (e) { } setTimeout(function () { render(); ACT.testVoice(); }, 150); },
-    reset: function () { requireAdmin(function () { confirmModal("Tüm yıldızlar, sonuçlar, yanlışlar listesi ve geçmiş sınav cevapları silinecek (cevap anahtarları ve şifre kalır). Emin misin?", "Evet, sıfırla", function () { var nm = st.name, pin = st.pin, pq = st.pinQ, pa = st.pinA, keys = {}; Object.keys(st.past || {}).forEach(function (k) { if (st.past[k].key) keys[k] = { n: st.past[k].n, k: st.past[k].k, min: st.past[k].min, key: st.past[k].key, ans: [], rem: null, hist: [] }; }); st = defaults(); st.name = nm; st.pin = pin; st.pinQ = pq; st.pinA = pa; st.past = keys; st.onboarded = true; save(); stack = [{ name: "home" }]; render(true); toast("İlerleme sıfırlandı"); }); }); },
+    bkFirst: function () { closeModal(); ACT.bkSave(); bkAfter = resetModal; },   // yedek penceresi kapanınca silme uyarısına dönülür
+    bkSave: function () {
+      bkAfter = null;
+      requireAdmin(function () {
+        var d = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; };
+        bkWait = "save";
+        Android.saveFile("puhu-yedek-" + d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + ".json", bkMake());
+      }, "Yedek dosyasını veli kaydeder.");
+    },
+    bkLoad: function () { requireAdmin(function () { bkWait = "load"; Android.pickFile(); }, "Geri yükleme bu telefondaki ilerlemeyi değiştirir."); },
+    reset: function () { requireAdmin(resetModal, "Bütün ilerlemeyi silmek için veli şifresi gerekir."); },
     modalOk: function () { var cb = modalCb; closeModal(); if (cb) cb(); },
     modalNo: function () { closeModal(); },
     modalBg: function (d, el, ev) { if (ev.target === el) closeModal(); }
@@ -1907,6 +2163,7 @@
   document.addEventListener("keydown", function (ev) {
     if (ev.key === "Escape") back();
     if (ev.key === "Enter" && ev.target && ev.target.id === "pin") { ACT.pinOk(); return; }
+    if (ev.key === "Enter" && ev.target && ev.target.id === "pinhint") { if (document.getElementById("pin")) ACT.pinOk(); else ACT.pinQSave(); return; }
     if (ev.key === "Enter" && ev.target && ev.target.id === "pinq") { ACT.pinQSave(); return; }
     if (ev.key === "Enter" && ev.target && ev.target.id === "pinr") { ACT.pinRecoverOk(); return; }
     if (ev.key === "Enter" && ev.target && (ev.target.id === "lsq" || ev.target.id === "kvq")) { ev.target.blur(); return; }

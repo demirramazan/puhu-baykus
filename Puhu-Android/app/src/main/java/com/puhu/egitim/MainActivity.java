@@ -50,7 +50,7 @@ public class MainActivity extends Activity {
     private WebView web;
     private TextToSpeech tts;
     private volatile boolean ttsReady = false;
-    private int insetTop = 0, insetBottom = 0;
+    private int insetTop = 0, insetBottom = 0, insetLeft = 0, insetRight = 0;
     private View fullView;
     private WebChromeClient.CustomViewCallback fullCb;
 
@@ -162,6 +162,8 @@ public class MainActivity extends Activity {
                 android.view.View root = (android.view.View) v.getParent();
                 if (root != null && root.getPaddingBottom() != ime) root.setPadding(0, 0, 0, ime);
                 insetTop = Math.round(b.top / d);
+                insetLeft = Math.round(b.left / d);
+                insetRight = Math.round(b.right / d);
                 insetBottom = ime > 0 ? 0 : Math.round(b.bottom / d);
                 pushInsets();
                 return insets;
@@ -386,10 +388,98 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_OWNER) {
+            callJs("window.onOwnerCheck&&onOwnerCheck(" + (resultCode == RESULT_OK) + ")");
+            return;
+        }
+        if (requestCode == REQ_SAVE || requestCode == REQ_OPEN) {
+            Uri u = resultCode == RESULT_OK && data != null ? data.getData() : null;
+            if (requestCode == REQ_SAVE) finishBackup(u); else readBackup(u);
+            return;
+        }
         if (requestCode != REQ_SPEECH) return;
         java.util.ArrayList<String> r = data == null ? null : data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS);
         if (resultCode == RESULT_OK && r != null && !r.isEmpty()) callJs("window.onSpeech&&onSpeech(" + org.json.JSONObject.quote(r.get(0)) + ")");
         else callJs("window.onSpeechError&&onSpeechError('iptal')");
+    }
+
+    // ---------- Veli şifresi unutulunca: telefonun ekran kilidiyle doğrulama ----------
+    // Kilidi Android sorar; uygulama yalnızca "doğrulandı / doğrulanmadı" sonucunu öğrenir.
+    private static final int REQ_OWNER = 79;
+
+    private boolean canCheckOwner() {
+        android.app.KeyguardManager km = getSystemService(android.app.KeyguardManager.class);
+        return km != null && km.isDeviceSecure();
+    }
+
+    @SuppressWarnings("deprecation")
+    private void checkOwner() {
+        try {
+            android.app.KeyguardManager km = getSystemService(android.app.KeyguardManager.class);
+            Intent i = km == null ? null : km.createConfirmDeviceCredentialIntent("Puhu veli şifresi", "Şifreyi sıfırlamak için telefonun ekran kilidini aç");
+            if (i != null) { startActivityForResult(i, REQ_OWNER); return; }
+        } catch (Exception ignored) { }
+        callJs("window.onOwnerCheck&&onOwnerCheck(false)");
+    }
+
+    // ---------- İlerleme yedeği: dosyanın yerini kullanıcı Android'in kendi penceresinde seçer (izin gerekmez) ----------
+    private static final int REQ_SAVE = 80, REQ_OPEN = 81;
+    private static final int BACKUP_MAX = 20 * 1024 * 1024;
+    private String backupText = null;
+
+    private void startBackup(String name, String text) {
+        backupText = text;
+        Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("application/json").putExtra(Intent.EXTRA_TITLE, name);
+        try { startActivityForResult(i, REQ_SAVE); }
+        catch (Exception e) { backupText = null; callJs("window.onBackupSaved&&onBackupSaved('hata')"); }
+    }
+
+    private void finishBackup(Uri uri) {
+        final String text = backupText;
+        backupText = null;
+        if (uri == null || text == null) { callJs("window.onBackupSaved&&onBackupSaved('" + (uri == null ? "iptal" : "hata") + "')"); return; }
+        new Thread(() -> {
+            boolean ok = false;
+            try {
+                byte[] b = text.getBytes(StandardCharsets.UTF_8);
+                try (OutputStream o = getContentResolver().openOutputStream(uri, "wt")) { o.write(b); }
+                ok = true;
+                // Yazılanı geri oku: yarım kalmış yedek "kaydedildi" sayılmasın. (Bulut klasörü geri okutmayabilir; o zaman yazma sonucu geçerli.)
+                try { ok = text.equals(readText(uri)); } catch (Exception ignored) { }
+            } catch (Exception ignored) { }
+            callJs("window.onBackupSaved&&onBackupSaved('" + (ok ? "tamam" : "hata") + "')");
+        }).start();
+    }
+
+    private void openBackup() {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+        try { startActivityForResult(i, REQ_OPEN); }
+        catch (Exception e) { callJs("window.onBackupPicked&&onBackupPicked('hata')"); }
+    }
+
+    private void readBackup(Uri uri) {
+        if (uri == null) { callJs("window.onBackupPicked&&onBackupPicked('iptal')"); return; }
+        new Thread(() -> {
+            String t = null;
+            try { t = readText(uri); } catch (Exception ignored) { }
+            callJs(t == null ? "window.onBackupPicked&&onBackupPicked('hata')"
+                    : "window.onBackupPicked&&onBackupPicked('tamam'," + org.json.JSONObject.quote(t) + ")");
+        }).start();
+    }
+
+    /** Dosyayı metin olarak okur; çok büyükse (yedek olamaz) hata verir. */
+    private String readText(Uri uri) throws IOException {
+        try (InputStream in = getContentResolver().openInputStream(uri)) {
+            if (in == null) throw new IOException("açılamadı");
+            java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+            byte[] b = new byte[16384];
+            for (int n; (n = in.read(b)) > 0; ) {
+                o.write(b, 0, n);
+                if (o.size() > BACKUP_MAX) throw new IOException("çok büyük");
+            }
+            return new String(o.toByteArray(), StandardCharsets.UTF_8);
+        }
     }
 
     private static WebResourceResponse notFound() {
@@ -435,7 +525,9 @@ public class MainActivity extends Activity {
     private void pushInsets() {
         if (web == null) return;
         final String js = "document.documentElement.style.setProperty('--sat','" + insetTop + "px');"
-                + "document.documentElement.style.setProperty('--sab','" + insetBottom + "px');";
+                + "document.documentElement.style.setProperty('--sab','" + insetBottom + "px');"
+                + "document.documentElement.style.setProperty('--sal','" + insetLeft + "px');"
+                + "document.documentElement.style.setProperty('--sar','" + insetRight + "px');";
         web.post(() -> { if (web != null) web.evaluateJavascript(js, null); });
     }
 
@@ -774,6 +866,27 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void stop() {
             if (tts != null) tts.stop();
+        }
+
+        @JavascriptInterface
+        public boolean canCheckOwner() {
+            return MainActivity.this.canCheckOwner();
+        }
+
+        @JavascriptInterface
+        public void checkOwner() {
+            runOnUiThread(MainActivity.this::checkOwner);
+        }
+
+        @JavascriptInterface
+        public void saveFile(String name, String text) {
+            if (name == null || text == null || !name.matches("[A-Za-z0-9._-]{1,60}")) return;
+            runOnUiThread(() -> startBackup(name, text));
+        }
+
+        @JavascriptInterface
+        public void pickFile() {
+            runOnUiThread(MainActivity.this::openBackup);
         }
 
         @JavascriptInterface

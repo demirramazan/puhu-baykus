@@ -1,4 +1,4 @@
-:root{--brand:#5B3FD9;--bg:#F5F2FF;--card:#fff;--ink:#23233F;--muted:#6B6B8A;--ok:#22A861;--okbg:#E4F8EC;--bad:#E5384F;--badbg:#FDE8EB;--sat:0px;--sab:0px;--sbc:#5B3FD9;--r:20px}
+:root{--brand:#5B3FD9;--bg:#F5F2FF;--card:#fff;--ink:#23233F;--muted:#6B6B8A;--ok:#22A861;--okbg:#E4F8EC;--bad:#E5384F;--badbg:#FDE8EB;--sat:0px;--sab:0px;--sal:0px;--sar:0px;--sbc:#5B3FD9;--r:20px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{font-size:17px}
 html.big{font-size:20px}
@@ -540,7 +540,7 @@ details.kv .pb .mini{white-space:normal;line-height:1.25}
 /* Sayfa büyütme (zoom.js) */
 .pg{cursor:zoom-in}
 .pz-tip{margin:4px 2px 8px;font-size:.85rem;color:#6b6790;text-align:center}
-.pz-ov{position:fixed;inset:0;z-index:200;background:#1b1733;display:none;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.pz-ov{position:fixed;inset:0;z-index:200;background:#1b1733;display:none;flex-direction:column;padding:max(var(--sat),env(safe-area-inset-top)) max(var(--sar),env(safe-area-inset-right)) max(var(--sab),env(safe-area-inset-bottom)) max(var(--sal),env(safe-area-inset-left))}
 .pz-ov.open{display:flex;animation:fade .15s}
 .pz-top,.pz-bot{display:flex;align-items:center;gap:8px;padding:8px 10px;color:#fff}
 .pz-lbl{flex:1;font-weight:700;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -632,6 +632,18 @@ html.pz-lock .sheet{z-index:210;height:55vh}
 .qpick .qp:active{transform:scale(.98)}
 .recq{display:flex;align-items:center;gap:10px;width:100%;background:#F3F0FF;border-radius:14px;padding:12px;font-weight:800;margin:6px 0 10px;text-align:left}
 .recq span{font-size:1.3rem}
+.card.set .ct{margin:12px 0 0}
+.setrow .muted{white-space:nowrap;margin-left:10px}
+.danger-m .dm-i{font-size:3rem;line-height:1}
+.danger-m h2{margin:8px 0 4px}
+.danger-m .wide-btn{margin:4px 0 14px}
+#dm-ok:disabled{opacity:.45}
+.card.set .bk-n{font-size:.82rem;margin:8px 0 14px}
+.pin-hint{margin:0 0 6px;font-weight:700}
+.pin-hint:empty{display:none}
+.hint-l{display:block;width:100%;text-align:left;font-weight:800;margin:12px 0 6px}
+.modal .hint-n{font-size:.82rem;margin:6px 0 0;text-align:left}
+.modal .rec-or{margin:14px 0 6px;font-size:.9rem}
 .modal .link.forgot{font-size:.9rem;padding:4px;margin:0 0 6px}
 
 /* ---- Çalışma kitabı: ünite içindeki soru bölümleri ---- */
