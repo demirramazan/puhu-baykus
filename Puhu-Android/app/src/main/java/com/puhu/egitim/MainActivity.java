@@ -673,6 +673,26 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) { }
     }
 
+    // ---------- Play'in puan ve yorum penceresi: ne zaman isteneceğine sayfa karar verir ----------
+    // Play pencereyi gösterip göstermediğini ya da yorum yazılıp yazılmadığını bildirmez; yalnızca istek açılabildi mi bilinir.
+    private void askReview() {
+        try {
+            com.google.android.play.core.review.ReviewManager m = com.google.android.play.core.review.ReviewManagerFactory.create(this);
+            m.requestReviewFlow().addOnCompleteListener(t -> {
+                if (!t.isSuccessful() || isFinishing()) { callJs("window.onReviewDone&&onReviewDone(false)"); return; }
+                m.launchReviewFlow(this, t.getResult())
+                        .addOnCompleteListener(r -> callJs("window.onReviewDone&&onReviewDone(true)"));
+            });
+        } catch (Exception e) { callJs("window.onReviewDone&&onReviewDone(false)"); }
+    }
+
+    /** Puhu'nun Play Store sayfasını Play uygulamasında açar. */
+    private void openStorePage() {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.puhu.egitim")).setPackage("com.android.vending"));
+        } catch (Exception e) { callJs("window.onStoreFail&&onStoreFail()"); }
+    }
+
     @Override
     protected void onDestroy() {
         if (updates != null) updates.unregisterListener(updateListener);
@@ -876,6 +896,16 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void checkOwner() {
             runOnUiThread(MainActivity.this::checkOwner);
+        }
+
+        @JavascriptInterface
+        public void askReview() {
+            runOnUiThread(MainActivity.this::askReview);
+        }
+
+        @JavascriptInterface
+        public void openStorePage() {
+            runOnUiThread(MainActivity.this::openStorePage);
         }
 
         @JavascriptInterface

@@ -1536,6 +1536,7 @@
       (Date.now() < adminUntil ? '<button class="setrow" data-act="adminLock"><span>🔓 Yönetici modu açık</span><span class="muted">Kilitle ›</span></button>' : "") + "</div>" +
       '<p class="muted center">Yönetici şifresi; geçmiş sınavların cevap anahtarlarını, doğru cevapları ve sıfırlama işlemlerini çocuktan korur. Şifreyi unutursan <b>hatırlatma sorusuyla</b>' + (hasOwner() ? " ya da <b>telefonun ekran kilidiyle</b>" : "") + ' yeni şifre belirleyebilirsin; ilerleme silinmez.</p>' +
       bkCard() +
+      (window.Android && Android.openStorePage ? '<div class="card set"><button class="setrow" data-act="rate"><span>⭐ Puhu\'yu değerlendir</span><span class="muted">Google Play ›</span></button></div>' : "") +
       '<button class="link danger" data-act="reset">🗑️ Tüm ilerlemeyi sıfırla (yönetici)</button></main>';
   }
 
@@ -1543,7 +1544,7 @@
   // Dosyanın yerini kullanıcı telefonun kendi penceresinde seçer; Puhu dosyayı hiçbir yere göndermez.
   var BK_APP = "puhu-yedek", BK_V = 1, bkWait = "", bkAfter = null;
   // Yedeğe girmeyenler: veli şifresiyle ilgili her şey ve yalnızca bu telefona ait ayarlar
-  var BK_LOCAL = ["pin", "pinQ", "pinA", "pinH", "pinLim", "rate", "voice", "lastAct", "bkAt"];
+  var BK_LOCAL = ["pin", "pinQ", "pinA", "pinH", "pinLim", "rate", "voice", "lastAct", "bkAt", "rvAt", "rvSince", "rvN"];
   function hasBackup() { return !!(window.Android && Android.saveFile && Android.pickFile); }
   function bkSum(s) { var x = 5381; for (var i = 0; i < s.length; i++) x = ((x << 5) + x + s.charCodeAt(i)) >>> 0; return x.toString(36); }
   function bkCard() {
@@ -1795,10 +1796,10 @@
       hasBackup() ? '<button class="wide-btn" style="--c:#5B3FD9" data-act="bkFirst">💾 Önce yedek al</button>' : "");
   }
   function resetDo() {
-    var nm = st.name, pin = st.pin, pq = st.pinQ, pa = st.pinA, ph = st.pinH, bk = st.bkAt, keys = {};
+    var nm = st.name, pin = st.pin, pq = st.pinQ, pa = st.pinA, ph = st.pinH, bk = st.bkAt, rv = { rvAt: st.rvAt, rvN: st.rvN }, keys = {};
     Object.keys(st.past || {}).forEach(function (k) { if (st.past[k].key) keys[k] = { n: st.past[k].n, k: st.past[k].k, min: st.past[k].min, key: st.past[k].key, ans: [], rem: null, hist: [] }; });
     st = defaults();
-    st.name = nm; st.pin = pin; st.pinQ = pq; st.pinA = pa; st.pinH = ph; if (bk) st.bkAt = bk; st.past = keys; st.onboarded = true;
+    st.name = nm; st.pin = pin; st.pinQ = pq; st.pinA = pa; st.pinH = ph; if (bk) st.bkAt = bk; if (rv.rvAt) { st.rvAt = rv.rvAt; st.rvN = rv.rvN; } st.past = keys; st.onboarded = true;
     save(); stack = [{ name: "home" }]; render(true); toast("İlerleme sıfırlandı");
   }
   function closeModal() { modalOpen = false; modalCb = null; document.getElementById("modal-root").innerHTML = ""; }
@@ -2138,6 +2139,7 @@
     testVoice: function () { speak("Merhaba" + (st.name ? " " + st.name : "") + "! Ben Puhu. Bir pizzanın 3/4'ünü yersek geriye 1/4'ü kalır. 125 × 4 = 500 eder."); },
     ttsRate: function (d) { st.rate = +d.r; save(); try { if (window.Android && Android.setRate) Android.setRate(String(st.rate)); } catch (e) { } render(); ACT.testVoice(); },
     ttsVoice: function (d) { st.voice = d.n; save(); (window.__IOS_VOICES__ || []).forEach(function (v) { v.on = v.n === d.n; }); try { if (window.Android && Android.setVoice) Android.setVoice(d.n); } catch (e) { } setTimeout(function () { render(); ACT.testVoice(); }, 150); },
+    rate: function () { requireAdmin(function () { Android.openStorePage(); }, "Google Play'i açar; puan ve yorumu veli verir."); },
     bkFirst: function () { closeModal(); ACT.bkSave(); bkAfter = resetModal; },   // yedek penceresi kapanınca silme uyarısına dönülür
     bkSave: function () {
       bkAfter = null;
@@ -2214,7 +2216,27 @@
   }
   window.onUpdateReady = function () { updReady = true; offerUpdate(); };
   var render0 = render;
-  render = function (scrollTop) { render0(scrollTop); if (updReady) setTimeout(offerUpdate, 600); };
+  render = function (scrollTop) { render0(scrollTop); if (updReady) setTimeout(offerUpdate, 600); else if (cur().name === "home") setTimeout(offerReview, 1200); };
+
+  // ---------- Play'de puan ve yorum isteği ----------
+  // Yeterince kullanılınca (7 farklı gün ve 100 soru) Play'in kendi penceresi istenir; Google'ın kuralı gereği öncesinde soru sorulmaz.
+  // Önce velinin başında olduğu an beklenir (veli şifresi yeni girilmiş); 14 günde denk gelmezse ana ekranda istenir.
+  // En fazla 3 kez, aralarında en az 120 gün.
+  var RV = { days: 7, q: 100, wait: 14, gap: 120, max: 3 }, DAY = 86400000, rvTried = false;
+  function offerReview() {
+    if (rvTried || updReady || modalOpen || cur().name !== "home" || !(window.Android && Android.askReview)) return;
+    var now = Date.now(), used = Object.keys(st.days || {}).filter(function (k) { return st.days[k].q > 0; }).length;
+    if (used < RV.days || st.answered < RV.q || (st.rvN || 0) >= RV.max || (st.rvAt && now - st.rvAt < RV.gap * DAY)) return;
+    if (!st.rvSince) { st.rvSince = now; save(); }
+    if (now >= adminUntil && now - st.rvSince < RV.wait * DAY) return;
+    rvTried = true;   // bu açılışta bir kez denenir; internet yoksa sonraki açılışta yeniden
+    Android.askReview();
+  }
+  window.onReviewDone = function (ok) {
+    if (!rvTried || !ok) return;
+    st.rvAt = Date.now(); st.rvN = (st.rvN || 0) + 1; delete st.rvSince; save();
+  };
+  window.onStoreFail = function () { toast("Google Play açılamadı"); };
 
   stack = [{ name: st.onboarded ? "home" : "onboard" }];
   // İlk çizim bütün modüller (oyunlar, takip, baykuşum…) yüklendikten sonra
