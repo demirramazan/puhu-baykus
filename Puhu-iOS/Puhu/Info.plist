@@ -39,6 +39,8 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Veli şifresi unutulursa yeni şifre belirlemeden önce telefonun sahibi olduğun doğrulanır.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Puhu'ya sesli soru sorabilmen için konuşman yazıya çevrilir.</string>
 	<key>NSMicrophoneUsageDescription</key>

@@ -2,6 +2,8 @@ import UIKit
 import WebKit
 import AVFoundation
 import Speech
+import LocalAuthentication
+import UniformTypeIdentifiers
 
 /// Uygulamanın web dosyalarını (www klasörü) ve telefonda oluşturulan kitapçık sayfalarını
 /// "app://local/..." adresinden sunar.
@@ -149,7 +151,11 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         openUrl: function (u) { post({ fn: 'open', u: String(u) }); },
         preparePdf: function (id, u) { post({ fn: 'pdf', id: String(id), u: String(u) }); },
         canRenderPdf: function () { return true; },
-        playVideo: function (u, t) { post({ fn: 'video', u: String(u), t: String(t || '') }); }
+        playVideo: function (u, t) { post({ fn: 'video', u: String(u), t: String(t || '') }); },
+        canCheckOwner: function () { return !!window.__IOS_CAN_OWNER__; },
+        checkOwner: function () { post({ fn: 'owner' }); },
+        saveFile: function (n, t) { post({ fn: 'save', n: String(n), t: String(t) }); },
+        pickFile: function () { post({ fn: 'pick' }); }
       };
     })();
     """
@@ -168,7 +174,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         let ucc = WKUserContentController()
         ucc.add(WeakScriptHandler(self), name: "app")
         let canListen = (recognizer?.isAvailable ?? false) ? "true" : "false"
-        ucc.addUserScript(WKUserScript(source: Self.bridgeJS + Self.voiceListJS() + "window.__IOS_CAN_LISTEN__ = " + canListen + ";",
+        ucc.addUserScript(WKUserScript(source: Self.bridgeJS + Self.voiceListJS() + "window.__IOS_CAN_LISTEN__ = " + canListen + ";" + Self.canOwnerJS(),
                                        injectionTime: .atDocumentStart, forMainFrameOnly: true))
         cfg.userContentController = ucc
 
@@ -208,7 +214,9 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     private func pushInsets() {
         let i = view.safeAreaInsets
         run("document.documentElement.style.setProperty('--sat','\(Int(i.top))px');" +
-            "document.documentElement.style.setProperty('--sab','\(Int(i.bottom))px');")
+            "document.documentElement.style.setProperty('--sab','\(Int(i.bottom))px');" +
+            "document.documentElement.style.setProperty('--sal','\(Int(i.left))px');" +
+            "document.documentElement.style.setProperty('--sar','\(Int(i.right))px');")
     }
 
     func run(_ js: String) {
@@ -243,6 +251,12 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
                 vc.modalPresentationStyle = .fullScreen
                 present(vc, animated: true)
             }
+        case "owner":
+            checkOwner()
+        case "save":
+            if let n = m["n"] as? String, let t = m["t"] as? String { saveBackup(name: n, text: t) }
+        case "pick":
+            pickBackup()
         default:
             break
         }
@@ -361,6 +375,70 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         }
     }
 
+    // MARK: - Veli şifresi unutulunca: telefonun ekran kilidiyle doğrulama
+    // Kilidi (Face ID, Touch ID ya da parola) iOS sorar; uygulama yalnızca sonucu öğrenir.
+
+    private static func canOwnerJS() -> String {
+        let ok = LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: nil)
+        return "window.__IOS_CAN_OWNER__ = " + (ok ? "true" : "false") + ";"
+    }
+
+    private func checkOwner() {
+        LAContext().evaluatePolicy(.deviceOwnerAuthentication,
+                                   localizedReason: "Yeni veli şifresi belirlemek için telefonun sahibi olduğunu doğrula.") { [weak self] ok, _ in
+            self?.run("window.onOwnerCheck&&onOwnerCheck(" + (ok ? "true" : "false") + ")")
+        }
+    }
+
+    // MARK: - İlerleme yedeği: dosyanın yerini kullanıcı iOS'un Dosyalar penceresinde seçer
+
+    private var savePicker: UIDocumentPickerViewController?
+    private var backupTemp: URL?
+    private static let backupMax = 20 * 1024 * 1024
+
+    private func saveBackup(name: String, text: String) {
+        guard name.range(of: "^[A-Za-z0-9._-]{1,60}$", options: .regularExpression) != nil else { return }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
+        do { try Data(text.utf8).write(to: url, options: .atomic) } catch {
+            run("window.onBackupSaved&&onBackupSaved('hata')")
+            return
+        }
+        let p = UIDocumentPickerViewController(forExporting: [url], asCopy: true)
+        p.delegate = self
+        savePicker = p
+        backupTemp = url
+        present(p, animated: true)
+    }
+
+    private func pickBackup() {
+        // Bazı uygulamalar dosyayı .json olarak tanıtmaz; hepsi gösterilir, içeriği web kodu denetler
+        let p = UIDocumentPickerViewController(forOpeningContentTypes: [.item], asCopy: true)
+        p.delegate = self
+        p.allowsMultipleSelection = false
+        present(p, animated: true)
+    }
+
+    private func finishSave(_ result: String) {
+        if let u = backupTemp { try? FileManager.default.removeItem(at: u) }
+        backupTemp = nil
+        savePicker = nil
+        run("window.onBackupSaved&&onBackupSaved('" + result + "')")
+    }
+
+    private func readBackup(_ url: URL) {
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            var text: String?
+            if let size = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize, size <= Self.backupMax,
+               let data = try? Data(contentsOf: url) { text = String(decoding: data, as: UTF8.self) }
+            try? FileManager.default.removeItem(at: url) // iOS'un uygulama için çıkardığı geçici kopya
+            if let t = text {
+                self?.run("window.onBackupPicked&&onBackupPicked('tamam'," + Self.jsString(t) + ")")
+            } else {
+                self?.run("window.onBackupPicked&&onBackupPicked('hata')")
+            }
+        }
+    }
+
     // MARK: - Gezinme kuralları
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
@@ -387,6 +465,20 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
             UIApplication.shared.open(url)
         }
         return nil
+    }
+}
+
+// MARK: - Dosyalar penceresinin sonucu
+extension WebViewController: UIDocumentPickerDelegate {
+    func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+        if controller === savePicker { finishSave(urls.isEmpty ? "hata" : "tamam"); return }
+        guard let u = urls.first else { run("window.onBackupPicked&&onBackupPicked('iptal')"); return }
+        readBackup(u)
+    }
+
+    func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+        if controller === savePicker { finishSave("iptal"); return }
+        run("window.onBackupPicked&&onBackupPicked('iptal')")
     }
 }
 

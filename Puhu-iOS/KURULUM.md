@@ -28,12 +28,14 @@ Derleme ve yükleme bir **Mac** bilgisayarda yapılır.
 - **Ücretsiz Apple hesabıyla** yüklenen uygulama **7 gün** çalışır; sonra Mac'e bağlayıp tekrar ▶ basman yeterli
   (ilerleme kaybolmaz). Yıllık ücretli Apple Developer Program üyeliğiyle bu süre 1 yıla çıkar ve TestFlight ile
   kablosuz dağıtım yapılabilir.
-- Uygulamanın içeriği (dersler, sorular, oyunlar) `Puhu/www` klasöründedir ve Android sürümüyle birebir aynıdır.
-  Android tarafında içerik güncellenirse bu klasörü `Puhu-Android/app/src/main/assets/www` ile değiştirmek yeterlidir.
+- Uygulamanın içeriği (dersler, sorular, oyunlar) `Puhu/www` klasöründedir ve Android sürümünün küçültülmüş kopyasıdır.
+  Android tarafında içerik güncellenirse `tools` klasöründe `npm run ios` komutu bu kopyayı yeniler.
 - `Puhu.xcodeproj` açılmazsa yedek yol: Terminal'de bu klasöre girip
   `brew install xcodegen` ve `xcodegen generate` komutlarıyla proje yeniden üretilir (`project.yml`).
 
 ## iPhone'a özel farklar
 - Videolar, uygulama içinde açılan tam ekran bir oynatıcıda oynar (YouTube uygulamasına geçmez). "✕ Kapat" ile geri dönülür.
 - Sesli okuma iPhone'un Türkçe sesini kullanır. Ses gelmezse: **Ayarlar › Erişilebilirlik › Seslendirilen İçerik › Sesler › Türkçe** bölümünden bir ses indir.
+- Veli şifresi unutulursa Face ID, Touch ID ya da iPhone parolasıyla yeni şifre belirlenir.
+- İlerleme yedeği Dosyalar uygulamasına kaydedilir. Android'de alınan yedek iPhone'da, iPhone'da alınan Android'de açılır.
 - Geçmiş sınav kitapçıkları ilk açılışta indirilir ve sayfaları telefonda saklanır.
