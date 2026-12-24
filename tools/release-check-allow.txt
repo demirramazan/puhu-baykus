@@ -2,3 +2,5 @@
 # Örnek: gizlilik politikasında herkese açık olmasını istediğiniz iletişim e-postası
 # puhu.destek@ornek.com
 demir.uygulamalar@gmail.com
+# Türkçe t13 sorusundaki uydurma örnek adres (böyle bir alan adı yok)
+bilgi@ornekokul.com
