@@ -502,6 +502,11 @@ small{font-size:.8rem}
 .acc-b em.g{background:var(--okbg);color:var(--ok)}
 .acc-b em.s{background:#FFF1D6;color:#B7791F}
 .sec small{font-weight:700;font-size:.78rem}
+.acc.ls{border-left:6px solid var(--c);margin-top:12px}
+.acc.ls .acc-h .e{width:38px;text-align:center}
+.acc.ls .acc-h .chev{background:color-mix(in srgb,var(--c) 15%,#fff);color:var(--c)}
+.acc.ls.open .acc-h .chev{background:var(--c);color:#fff}
+.acc.ls .acc-body{animation:none;padding:12px 10px;background:color-mix(in srgb,var(--c) 7%,#fff)}
 /* ===== Konu anlatımları & kavram sözlüğü ===== */
 .searchbox{display:flex;align-items:center;gap:8px;background:#fff;border-radius:16px;padding:4px 12px;margin-bottom:10px;box-shadow:0 3px 12px rgba(40,30,90,.08);border:2px solid #E6E1FA}
 .searchbox .inp{border:0;flex:1;padding:10px 0;background:transparent;outline:0;font-size:1rem}
@@ -1111,7 +1116,7 @@ html.pz-lock .sheet{z-index:210;height:55vh}
 .lh-q{position:relative;display:flex;align-items:center;gap:10px;margin-top:10px;padding:11px 12px;border-radius:18px;background:#fff;color:var(--ink);box-shadow:0 6px 16px rgba(0,0,0,.12)}
 .lh-q .owl{flex:none}
 .lh-q p{flex:1;font-size:.96rem;line-height:1.4;font-weight:700}
-.lh-q p b{display:block;color:var(--c);filter:brightness(.8);font-size:.85rem;margin-bottom:2px}
+.lh-q p>b:first-child{display:block;color:var(--c);filter:brightness(.8);font-size:.85rem;margin-bottom:2px}
 .lh-q small{display:block;margin-top:5px;font-size:.76rem;color:var(--muted)}
 .lh-go{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;padding:13px;border-radius:16px;background:#FFD23F;color:#3a2a00;font-weight:900;font-size:1.04rem;box-shadow:0 5px 0 #D9A600}
 .lh-go:active{transform:translateY(3px);box-shadow:0 2px 0 #D9A600}

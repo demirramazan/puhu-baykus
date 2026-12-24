@@ -1361,12 +1361,11 @@
       (showSubj ? '<button class="mini" style="background:' + K.S.color + '" data-act="topic" data-s="' + K.S.key + '" data-t="' + K.T.key + '">📖 ' + h(K.T.name) + "</button>" : "") + "</div></details>";
   }
   function lessonsBody(c) {
-    var q = trLow((c.q || "").trim()), sk = c.s || "all", out = "";
-    var subs = SUBJ.filter(function (s) { return sk === "all" || s.key === sk; });
+    var q = trLow((c.q || "").trim()), out = "";
     if (q.length >= 2) {
-      var ks = kavList().filter(function (K) { return (sk === "all" || K.S.key === sk) && (trLow(K.n + " " + K.a).indexOf(q) >= 0); });
+      var ks = kavList().filter(function (K) { return trLow(K.n + " " + K.a).indexOf(q) >= 0; });
       var ls = [];
-      subs.forEach(function (S) { S.topics.forEach(function (T) { (T.lesson || []).forEach(function (L, i) { var txt = trLow(plain(L.h + " " + L.x + " " + (L.ex || ""))); if (txt.indexOf(q) >= 0 || trLow(T.name).indexOf(q) >= 0) ls.push({ S: S, T: T, L: L, i: i }); }); }); });
+      SUBJ.forEach(function (S) { S.topics.forEach(function (T) { (T.lesson || []).forEach(function (L, i) { var txt = trLow(plain(L.h + " " + L.x + " " + (L.ex || ""))); if (txt.indexOf(q) >= 0 || trLow(T.name).indexOf(q) >= 0) ls.push({ S: S, T: T, L: L, i: i }); }); }); });
       if (!ks.length && !ls.length) return '<div class="info center">🔎 “' + h(c.q) + '” ile ilgili bir şey bulamadım. Başka bir kelime dene ya da <button class="link" data-act="chat">💬 Puhu\'ya sor</button>.</div>';
       if (ks.length) out += '<h3 class="ct mt">📒 Kavramlar</h3>' + ks.slice(0, 20).map(function (K) { return kavCard(K, true); }).join("");
       if (ls.length) out += '<h3 class="ct mt">📖 Konu anlatımları</h3><div class="list">' + ls.slice(0, 30).map(function (x) {
@@ -1374,11 +1373,14 @@
       }).join("") + "</div>";
       return out;
     }
-    return subs.map(function (S) {
-      return '<h2 class="sec" style="color:' + S.color + '">' + S.emoji + " " + h(S.name) + '</h2><div class="list">' + S.topics.filter(function (T) { return (T.lesson || []).length; }).map(function (T) {
+    // Dersler kapalı gelir, dokununca konuları açılır; aynı anda yalnızca bir ders açıktır
+    return SUBJ.map(function (S) {
+      var ts = S.topics.filter(function (T) { return (T.lesson || []).length; }), open = c.open === S.key;
+      var rd = ts.filter(function (T) { return topicStatus(S, T).read; }).length;
+      return '<div class="card acc ls' + (open ? " open" : "") + '" style="--c:' + S.color + '"><button class="acc-h" data-act="lsOpen" data-k="' + S.key + '" aria-expanded="' + open + '"><span class="e">' + S.emoji + '</span><span class="tt"><b>' + h(S.name) + "</b><small>" + ts.length + " konu" + (rd ? " · 📖 " + rd + " okundu" : "") + '</small></span><span class="chev">' + (open ? "▴" : "▾") + "</span></button>" + (open ? '<div class="acc-body"><div class="list">' + ts.map(function (T) {
         var heads = T.lesson.map(function (L) { return plain(L.h); }).join(" · "), r = st.topics[S.key + "." + T.key];
         return '<button class="topic" style="--c:' + S.color + '" data-act="topic" data-s="' + S.key + '" data-t="' + T.key + '"><span class="num">' + (T.emoji || "📘") + '</span><span class="tt"><b>' + h(T.name) + "</b><small>" + T.lesson.length + " bölüm · " + h(heads.length > 70 ? heads.slice(0, 70) + "…" : heads) + "</small></span>" + (r ? '<span class="nstars">' + starsHtml(starCount(r.best)) + "</span>" : '<span class="go">›</span>') + "</button>";
-      }).join("") + "</div>";
+      }).join("") + "</div></div>" : "") + "</div>";
     }).join("");
   }
   function subjChips(act, sk) {
@@ -1388,7 +1390,6 @@
     var nL = 0; SUBJ.forEach(function (s) { s.topics.forEach(function (t) { nL += (t.lesson || []).length; }); });
     return header("📖 Konu Anlatımları", "#118AB2") + '<main class="wrap">' +
       '<div class="searchbox"><span>🔎</span><input id="lsq" class="inp" placeholder="Konu ya da kavram ara… (ör. kesir, deprem)" value="' + h(c.q || "") + '" autocomplete="off"></div>' +
-      subjChips("lsSubj", c.s || "all") +
       '<button class="wide-btn" style="--c:#9B5DE5" data-act="kavram">📒 Kavram Sözlüğü<small>' + kavList().length + " kavram · tanım ve örnekleriyle</small></button>" +
       '<p class="muted center" style="margin:6px 0 0">' + nL + " bölüm konu anlatımı · her konunun sonunda test ve video</p>" +
       '<div id="lsres">' + lessonsBody(c) + "</div></main>";
@@ -2128,9 +2129,13 @@
     toggleSound: function () { st.sound = !st.sound; save(); render(); if (st.sound) sfx.ok(); },
     toggleBig: function () { st.big = !st.big; save(); render(); },
     accToggle: function (d) { ACC_OPEN[d.k] = !ACC_OPEN[d.k]; render(); },
-    lessons: function () { go({ name: "lessons", s: "all", q: "" }); },
+    lessons: function () { go({ name: "lessons", q: "" }); },
     kavram: function () { go({ name: "kavram", s: "all", q: "" }); },
-    lsSubj: function (d) { cur().s = d.s; render(); },
+    lsOpen: function (d) {
+      var c = cur(); c.open = c.open === d.k ? "" : d.k; render();
+      var a = c.open && document.querySelector(".acc.ls.open"), hd = document.querySelector(".top");
+      if (a) window.scrollTo(0, Math.max(0, a.getBoundingClientRect().top + window.scrollY - hd.getBoundingClientRect().bottom - 10));   // açılan dersin adı en üstte kalsın
+    },
     kvSubj: function (d) { cur().s = d.s; render(); },
     speakText: function (d) { readAloud(d.t); },
     rdPause: function () { rdPause(); },
