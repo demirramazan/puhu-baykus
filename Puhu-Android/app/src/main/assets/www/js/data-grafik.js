@@ -46,7 +46,66 @@
     return "<table class='dt'><tr>" + bas.map(function (x) { return "<th>" + x + "</th>"; }).join("") + "</tr>" +
       satir.map(function (r) { return "<tr>" + r.map(function (x) { return "<td>" + x + "</td>"; }).join("") + "</tr>"; }).join("") + "</table>";
   }
+  // Yer şekilleri kesiti. no: true ise adların yerine 1–4 numaraları yazılır (soru için)
+  function yerSekli(no) {
+    var ad = no ? ["1", "2", "3", "4"] : ["Dağ", "Plato", "Vadi", "Ova"], f = no ? 15 : 12.5;
+    return '<svg class="grafik" role="img" aria-label="' + (no ? "Ekrandaki şekilde yerler soldan sağa numaralanmıştır. 1 çok yüksek ve sivri, 2 yüksekte bir düzlük, 3 içinden akarsu geçen çukurluk, 4 alçakta geniş bir düzlük" : "Ekrandaki şekilde soldan sağa dağ, plato, vadi ve ova çizilmiştir") + '. " viewBox="0 0 320 170">' +
+      '<rect width="320" height="170" rx="8" fill="#EAF6FF"/>' +
+      '<path d="M0 170V120L52 30L98 92H158L172 140H190L202 118Q214 128 226 130H320V170Z" fill="#C89B6C"/>' +
+      '<path d="M0 120L52 30L98 92" fill="none" stroke="#8A5A33" stroke-width="3"/><path d="M39 52L52 30L67 51L58 47L52 54L46 47Z" fill="#fff"/>' +
+      '<path d="M98 92H158" stroke="#D9A514" stroke-width="5"/><path d="M172 141H190" stroke="#118AB2" stroke-width="7"/><path d="M220 130H320" stroke="#4C9A2A" stroke-width="5"/>' +
+      T(52, 88, ad[0], { f: f, b: 1 }) + T(128, 82, ad[1], { f: f, b: 1 }) + T(182, 108, ad[2], { f: f, b: 1 }) + T(272, 120, ad[3], { f: f, b: 1 }) + "</svg>";
+  }
+  // Kareli zemin. satir: her satır bir metin; "#" mavi, "o" turuncu, "/" sağ altı dolu yarım, "\" sol altı dolu yarım, "." boş,
+  // harf ya da rakam o karenin içine yazılır (rakamlı kare boyalıdır). eksen: kaçıncı sütundan sonra simetri doğrusu çizilsin
+  function izgara(o) {
+    var r = o.satir, n = r[0].length, k = o.kare || 30, W = 300, x0 = (W - n * k) / 2, y0 = 8, H = r.length * k + 16, s = "";
+    r.forEach(function (t, i) {
+      t.split("").forEach(function (c, j) {
+        var x = x0 + j * k, y = y0 + i * k, dolu = c === "#" || /[0-9]/.test(c);
+        if (o.acinim && c === ".") return;
+        s += '<rect x="' + x + '" y="' + y + '" width="' + k + '" height="' + k + '" fill="' + (/[0-9]/.test(c) ? "#BFE3F2" : dolu ? "#118AB2" : c === "o" ? "#F4A259" : "#fff") + '" stroke="' + (o.acinim ? "#33334D" : "#B9B4D6") + '" stroke-width="' + (o.acinim ? 1.8 : 1) + '"/>';
+        if (c === "/") s += '<path d="M' + x + " " + (y + k) + "H" + (x + k) + "V" + y + 'Z" fill="#118AB2"/>';
+        if (c === "\\") s += '<path d="M' + x + " " + y + "V" + (y + k) + "H" + (x + k) + 'Z" fill="#118AB2"/>';
+        if (/[A-Z0-9]/.test(c)) s += T(x + k / 2, y + k / 2 + 6, c === "R" ? "🤖" : c, { f: 17, b: 1 });
+      });
+    });
+    if (o.eksen) s += '<line x1="' + (x0 + o.eksen * k) + '" x2="' + (x0 + o.eksen * k) + '" y1="1" y2="' + (H - 1) + '" stroke="#C8321E" stroke-width="3" stroke-dasharray="7 4"/>';
+    return '<svg class="grafik" role="img" aria-label="' + (o.oku || "Ekrandaki kareli şekli incele") + '. " viewBox="0 0 ' + W + " " + H + '"><rect width="' + W + '" height="' + H + '" rx="8" fill="#F7F5FF"/>' + s + "</svg>";
+  }
+  // Nokta grafiği. v: [["Ad", sayı], …] — her nokta bir kişiyi ya da nesneyi gösterir
+  function nokta(o) {
+    var v = o.v, en = Math.max.apply(null, v.map(function (x) { return x[1]; })), W = 300, ara = 17, H = 30 + en * ara + 44, y = H - 38, w = (W - 30) / v.length, s = T(W / 2, 17, o.ad, { f: 12.5, b: 1 }), i;
+    s += '<line x1="12" x2="' + (W - 12) + '" y1="' + y + '" y2="' + y + '" stroke="#33334D" stroke-width="1.8"/>';
+    v.forEach(function (x, j) {
+      var cx = 15 + w * (j + 0.5);
+      for (i = 0; i < x[1]; i++) s += '<circle cx="' + cx.toFixed(1) + '" cy="' + (y - 10 - i * ara) + '" r="6" fill="#118AB2"/>';
+      s += T(cx, y + 15, x[0], { f: 12, b: 1 });
+    });
+    if (o.x) s += T(W / 2, H - 6, o.x, { f: 11 });
+    return '<svg class="grafik" role="img" aria-label="Ekrandaki nokta grafiğini incele: ' + o.ad + '. " viewBox="0 0 ' + W + " " + H + '"><rect width="' + W + '" height="' + H + '" rx="8" fill="#fff"/>' + s + "</svg>";
+  }
+  // Yan yana açılar. a: [{ d: derece, k: kol uzunluğu }, …] · numara 1'den başlar
+  function acilar(a) {
+    var W = 300, H = 112, w = W / a.length, s = "";
+    a.forEach(function (x, j) {
+      var rad = x.d * Math.PI / 180, k = Math.min(x.k || 62, (w - 16) / (1 + Math.max(0, -Math.cos(rad)))), ex = k * Math.cos(rad), sol = Math.min(0, ex), cx = w * j + (w - (k - sol)) / 2 - sol, cy = 88;
+      s += '<path d="M' + (cx + k).toFixed(1) + " " + cy + "H" + cx.toFixed(1) + "L" + (cx + ex).toFixed(1) + " " + (cy - k * Math.sin(rad)).toFixed(1) + '" fill="none" stroke="#33334D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
+      if (x.d === 90) s += '<path d="M' + (cx + 12).toFixed(1) + " " + cy + "v-12h-12" + '" fill="none" stroke="#C8321E" stroke-width="2"/>';
+      else s += '<path d="M' + (cx + 17).toFixed(1) + " " + cy + "A17 17 0 0 0 " + (cx + 17 * Math.cos(rad)).toFixed(1) + " " + (cy - 17 * Math.sin(rad)).toFixed(1) + '" fill="none" stroke="#C8321E" stroke-width="2"/>';
+      s += T(w * (j + 0.5), 107, String(j + 1), { f: 13, b: 1 });
+    });
+    return '<svg class="grafik" role="img" aria-label="Ekrandaki numaralı açıları incele. " viewBox="0 0 ' + W + " " + H + '"><rect width="' + W + '" height="' + H + '" rx="8" fill="#fff"/>' + s + "</svg>";
+  }
+  // Alt alta kesir şeritleri. v: [[toplam parça, boyalı parça], …]
+  function serit(v) {
+    var W = 300, L = 14, w = W - 28, H = v.length * 38 + 10, s = "", i;
+    v.forEach(function (x, j) {
+      for (i = 0; i < x[0]; i++) s += '<rect x="' + (L + (w / x[0]) * i).toFixed(1) + '" y="' + (10 + j * 38) + '" width="' + (w / x[0]).toFixed(1) + '" height="28" fill="' + (i < x[1] ? "#F4A259" : "#fff") + '" stroke="#33334D" stroke-width="1.6"/>';
+    });
+    return '<svg class="grafik" role="img" aria-label="Ekrandaki kesir şeritlerini incele. ' + v.map(function (x, j) { return (j + 1) + ". şerit " + x[0] + " eş parça, " + x[1] + " tanesi boyalı"; }).join(", ") + '. " viewBox="0 0 ' + W + " " + H + '"><rect width="' + W + '" height="' + H + '" rx="8" fill="#F7F5FF"/>' + s + "</svg>";
+  }
   // Metne çevirmeden önce çizimin yerine aria-label'ını koyar
   function oku(s) { return String(s == null ? "" : s).replace(/<svg class="grafik[^>]*? aria-label="([^"]*)"[^>]*>[\s\S]*?<\/svg>/g, " $1 "); }
-  window.GRAFIK = { sutun: sutun, cetele: cetele, tablo: tablo, oku: oku };
+  window.GRAFIK = { sutun: sutun, cetele: cetele, tablo: tablo, yerSekli: yerSekli, izgara: izgara, nokta: nokta, acilar: acilar, serit: serit, oku: oku };
 })();

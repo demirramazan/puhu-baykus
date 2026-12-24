@@ -256,6 +256,12 @@ window.TOPIC_VIDEOS = {
     { v: "kXgqfwYdRNo", t: "Küresel Bağlantılar", a: "tonguç 4. SINIF" },
     { v: "YyChywbSgj4", t: "Küresel Bağlantılar (Detaylı)", a: "tonguç 4. SINIF" }
   ],
+  s10: [
+    { v: "Z_3v9PwcTyA", t: "Yaşadığımız Yerin Özellikleri ve Haritalar", a: "Serhat Öğretmenim" },
+    { v: "MWboucJcHzs", t: "Harita ve Yeryüzü Şekilleri", a: "Videokul" },
+    { v: "8EvoEUJzAyw", t: "Hava Olayları ve Hava Grafiği", a: "Ali ŞAHİN" },
+    { v: "vO2zEZPImGI", t: "Hava Durumu", a: "Renkli Okul" }
+  ],
   s9: [
     { v: "B_YuLkSJs-Y", t: "Bir Kahramanlık Destanı: Millî Mücadele", a: "tonguç 4. SINIF" },
     { v: "3O3LbFbEEyA", t: "Millî Mücadele: Cepheler ve Kahramanlar", a: "YÜZLÜK SORULAR" },

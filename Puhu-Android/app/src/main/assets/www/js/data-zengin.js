@@ -86,6 +86,27 @@ window.ZENGIN = {
     links: ["fen.f6"]
   },
 
+  "sos.s10": {
+    goals: ["Dağ, ova, plato ve vadiyi birbirinden ayırmayı", "Bir yerin neden kalabalık ya da tenha olduğunu", "Hava olaylarını gözlemleyip resimli grafikle göstermeyi"],
+    chk: {
+      0: { q: "Hangisi yüksekte kalan bir düzlüktür?", o: ["Plato", "Ova", "Vadi", "Dağ"], a: 0, e: "Plato yüksekte, ova alçakta kalan düzlüktür." },
+      1: { q: "Fiziki haritada kahverengi görünen bir yer için ne söylenir?", o: ["Yüksektir", "Alçaktır", "Kalabalıktır", "Çöldür"], a: 0, e: "Kahverengi yüksek yerleri gösterir. Fiziki haritadaki renkler nüfusu anlatmaz." },
+      3: { q: "Hangisi bir yerin nüfusunu artırır?", o: ["Yeni iş yerlerinin açılması", "Yolların sık sık kapanması", "Toprakların verimsizleşmesi", "Halkın başka yere göç etmesi"], a: 0, e: "İş imkânı olan yerler göç alır ve nüfusu artar." },
+      5: { q: "Buz taneleri hâlinde yağan yağış hangisidir?", o: ["Dolu", "Kar", "Sis", "Yağmur"], a: 0, e: "Dolu buz taneleri, kar ise yumuşak kristaller hâlinde yağar." },
+      6: { q: "Her simge 4 günü gösteriyorsa ☁️☁️☁️ kaç gündür?", o: ["12", "3", "7", "4"], a: 0, e: "3 simge × 4 gün = 12 gün. 7 bulan, çarpmak yerine toplamıştır." }
+    },
+    life: "Yolculukta pencereden bak: Düzlükte misin, dağları mı aşıyorsun? Tünel ve köprüler çoğaldıysa arazi engebelidir. Sabah hava durumuna bakıp giyinmek de bu konunun günlük hayattaki hâlidir.",
+    oops: [
+      ["Fiziki haritadaki yeşili orman sanmak.", "Yeşil, alçak yerleri gösterir. Renkler yüksekliği anlatır."],
+      ["Her düzlüğe ova demek.", "Alçaktaki düzlük ova, akarsuların derin yardığı yüksekteki düzlük platodur."],
+      ["Resimli grafikte yalnızca simgeleri saymak.", "Simge sayısı, bir simgenin gösterdiği gün sayısıyla çarpılır."]
+    ],
+    fact: "Ağrı Dağı 5 137 metredir ve ülkemizin en yüksek dağıdır. Zirvesindeki kar ve buz yazın bile erimez.",
+    exam: { q: "“Köyümüz yüksek bir düzlüktedir. Irmak, köyün çok aşağısında derin bir yarıktan akar.” Bu köy nerede kurulmuştur?", o: ["Platoda", "Ovada", "Vadide", "Dağın zirvesinde"], a: 0, e: "Yüksekte kalan ve akarsuyla derince yarılan düzlük platodur. Köy vadide olsaydı ırmak hemen yanından akardı." },
+    sum: ["Dağ: yüksek ve eğimli", "Ova: alçakta geniş düzlük", "Plato: yüksekte düzlük", "Vadi: akarsuyun açtığı çukurluk", "Yeşil alçak, kahverengi yüksek yer", "Nüfus: bir yerde yaşayan insan sayısı", "Gün sayısı = simge sayısı × simgenin değeri"],
+    links: ["sos.s3", "mat.m9"]
+  },
+
   "sos.s9": {
     goals: ["Millî Mücadele'nin neden ve nasıl başladığını", "TBMM'nin açılışını, cepheleri ve kazanılan zaferleri", "Cumhuriyetin ilanını ve getirdiği yenilikleri"],
     fig: { 3: "zaman" },

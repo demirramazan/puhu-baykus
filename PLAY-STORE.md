@@ -113,7 +113,8 @@ reklamsız ve internetsiz de çalışan bir eğitim uygulamasıdır. Bilge bayku
 
 📖 Konu Anlatımları – Türkçe, Matematik, Fen Bilimleri, Sosyal Bilgiler, İngilizce ve Din Kültürü konuları,
 çocuğun anlayacağı dille, örnekler ve sesli okuma ile.
-📒 Kavram Sözlüğü – 257 kavram: medeni hâl, kafiye, açınım, iletken-yalıtkan… tanım ve örnekleriyle.
+📒 Kavram Sözlüğü – 290 kavram: medeni hâl, kafiye, açınım, iletken-yalıtkan… tanım ve örnekleriyle.
+✏️ 1.200'den Fazla Özgün Soru – Okul, bursluluk ve proje okulu sınavları tarzında; her sorunun açıklaması var.
 🏆 Deneme Sınavları – Süre tutulan, optik formlu denemeler; bitirince otomatik puan ve yanlış analizi.
 📂 Geçmiş Sınavlar – Okulların resmî sitelerinde yayımladığı sınav kitapçıkları ve MEB çalışma kitapları
 uygulamanın içinde açılır, cevap anahtarıyla otomatik puanlanır.
