@@ -195,7 +195,7 @@
   function vTbHome() {
     var b = G().best.tb;
     return A.header("🥗 Sağlıklı Tabak", TC) + '<main class="wrap">' +
-      '<div class="kc-intro" style="background:linear-gradient(135deg,#2B9348,#80B918)">' + A.owl(84, "bounce") + "<div><b>Puhu'nun Lokantası açıldı!</b><p>Müşterilerin siparişlerini oku, raftan doğru besinleri seç ve <b>sağlıklı bir tabak</b> hazırla. 🍽️</p></div></div>" +
+      '<div class="kc-intro" style="background:linear-gradient(135deg,#247D3D,#4F7F12)">' + A.owl(84, "bounce") + "<div><b>Puhu'nun Lokantası açıldı!</b><p>Müşterilerin siparişlerini oku, raftan doğru besinleri seç ve <b>sağlıklı bir tabak</b> hazırla. 🍽️</p></div></div>" +
       '<div class="tb-groups">' + ["s", "p", "m", "t"].map(function (k) { return '<span style="--g:' + GRP[k].c + '">' + GRP[k].e + " " + GRP[k].n + "</span>"; }).join("") + "</div>" +
       '<div class="kc-rules"><div>👆 Raftaki bir besine dokun, tabağa eklensin. Tabaktakine dokun, geri çıksın.</div><div>🚫 Abur cubur (cips, gazlı içecek, şekerleme) tabağı bozar!</div><div>🌦️ Bazı siparişlerde <b>mevsim</b> önemli.</div></div>' +
       (b ? '<p class="muted center">En iyi sonucun: ' + "★".repeat(b) + "</p>" : "") +
@@ -251,7 +251,7 @@
     [["Hurra,", "takımımız", "maçı", "kazandı"], "!"], [["Ah,", "en sevdiğim kalemi", "kaybettim"], "!"],
     [["Vay,", "gökyüzünde", "rengârenk bir gökkuşağı", "var"], "!"], [["Aman,", "bardaktaki süt", "yere döküldü"], "!"]
   ];
-  var WCOL = ["#F94144", "#F3722C", "#F9C74F", "#90BE6D", "#43AA8B", "#577590"];
+  var WCOL = ["#D42F3D", "#BF500F", "#A06400", "#4B7B2B", "#237A61", "#4F6B85"];
   function ctPickSentences() {
     var by = { ".": [], "?": [], "!": [] };
     A.shuffle(SENT.slice()).forEach(function (s) { by[s[1]].push(s); });
@@ -277,7 +277,7 @@
   function vCtHome() {
     var b = G().best.ct;
     return A.header("🚂 Cümle Treni", CC) + '<main class="wrap">' +
-      '<div class="kc-intro" style="background:linear-gradient(135deg,#D62828,#F77F00)">' + A.owl(84, "bounce") + "<div><b>Cümle Treni kalkıyor!</b><p>Kelime vagonlarını doğru sıraya diz, sonuna doğru noktalama işaretini koy ve treni yola çıkar. 🚂💨</p></div></div>" +
+      '<div class="kc-intro" style="background:linear-gradient(135deg,#C92424,#BC5600)">' + A.owl(84, "bounce") + "<div><b>Cümle Treni kalkıyor!</b><p>Kelime vagonlarını doğru sıraya diz, sonuna doğru noktalama işaretini koy ve treni yola çıkar. 🚂💨</p></div></div>" +
       '<div class="kc-rules"><div>🔠 İlk vagon <b>büyük harfle</b> başlayan kelime olmalı.</div><div>🏁 Son vagon <b>yüklem</b> olmalı (kurallı cümle).</div><div>⏺️ ❓ ❗ Cümlenin sonuna <b>nokta, soru ya da ünlem</b> işaretini seç.</div></div>' +
       (b ? '<p class="muted center">En iyi sonucun: ' + "★".repeat(b) + "</p>" : "") +
       '<button class="wide-btn" style="--c:' + CC + '" data-act="ctStart">🚂 Trene Bin</button></main>';

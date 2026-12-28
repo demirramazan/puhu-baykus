@@ -71,7 +71,7 @@ Bu komut otomatik olarak:
 iPhone sürümü için web dosyalarını güncellerken: `cd tools; npm run ios`
 
 Çıktı: `Puhu-Android\app\build\outputs\bundle\release\app-release.aab`
-Her yeni yüklemede `app/build.gradle` içindeki `versionCode` bir artırılmalıdır (şu an **2**, sürüm **1.1.0**).
+Her yeni yüklemede `app/build.gradle` içindeki `versionCode` bir artırılmalıdır (şu an **16**, sürüm **1.7.1**).
 
 ---
 
@@ -88,7 +88,7 @@ Gizlilik politikası hazır: `docs/gizlilik.html`. Yayınlamak için:
 ## 6. Play Console'da doldurulacaklar
 
 ### Uygulama oluştur
-- Uygulama adı: **Puhu: 5. Sınıfa Hazırlık** · Varsayılan dil: **Türkçe** · Uygulama · **Ücretsiz**
+- Uygulama adı: **Puhu: 4. Sınıf, 5'e Hazırlık** (26 Ara 2026'da incelemeye gönderildi; önceki ad: Puhu: 5. Sınıfa Hazırlık) · Varsayılan dil: **Türkçe** · Uygulama · **Ücretsiz**
 
 ### Uygulama içeriği (App content)
 | Bölüm | Cevap |
@@ -104,7 +104,7 @@ Gizlilik politikası hazır: `docs/gizlilik.html`. Yayınlamak için:
 ### Mağaza girişi
 - **Kategori:** Eğitim
 - **Kısa açıklama (80 karakter):**
-  `4. sınıftan 5. sınıfa hazırlık: konu anlatımı, deneme, oyun ve sesli soru-cevap`
+  `4. sınıf konu anlatımı, test, deneme ve oyun. 5. sınıfa ve bursluluğa hazırlık.`
 - **Tam açıklama:**
 
 ```
@@ -113,18 +113,21 @@ reklamsız ve internetsiz de çalışan bir eğitim uygulamasıdır. Bilge bayku
 
 📖 Konu Anlatımları – Türkçe, Matematik, Fen Bilimleri, Sosyal Bilgiler, İngilizce ve Din Kültürü konuları,
 çocuğun anlayacağı dille, örnekler ve sesli okuma ile.
-📒 Kavram Sözlüğü – 290 kavram: medeni hâl, kafiye, açınım, iletken-yalıtkan… tanım ve örnekleriyle.
+📒 Kavram Sözlüğü – 250'den fazla kavram: medeni hâl, kafiye, açınım, iletken-yalıtkan… tanım ve örnekleriyle.
 ✏️ 1.200'den Fazla Özgün Soru – Okul, bursluluk ve proje okulu sınavları tarzında; her sorunun açıklaması var.
+🎯 Bursluluk Kampı – 400'den fazla özgün soruluk denemeler, sınav gününe sayaç, günlük çalışma programı ve püf noktaları.
 🏆 Deneme Sınavları – Süre tutulan, optik formlu denemeler; bitirince otomatik puan ve yanlış analizi.
 📂 Geçmiş Sınavlar – Okulların resmî sitelerinde yayımladığı sınav kitapçıkları ve MEB çalışma kitapları
 uygulamanın içinde açılır, cevap anahtarıyla otomatik puanlanır.
 🎮 15 Eğitici Oyun – Kaçış Odası, Mini Laboratuvar, Sağlıklı Tabak, Cümle Treni, Kesir Pizzacısı, Saat Ustası,
 Market Kasası, Kelime Avı, Kare Bulmaca ve daha fazlası.
-💬 Puhu'ya Sor – Çocuğunuz konularla ilgili sorusunu yazar ya da sesli sorar; Puhu ders bilgilerinden cevap verir,
+💬 Puhu'ya Sor – Çocuğunuz konularla ilgili sorusunu yazar ya da sesli sorar; Puhu şekillerle anlatır,
 işlemleri adım adım çözer.
 🎬 Video Dersler – Konu konu seçilmiş eğitim videoları uygulamanın içinde.
 🔁 Yanlışlarım – Yanlış yapılan sorular derse ve sınava göre ayrılır, tekrar çözülür.
 🔒 Veli şifresi – Cevap anahtarları ve ayarlar veliye özel.
+
+🌙 Akşam ve Kâğıt görünümü – Göz yormayan ekran, istenirse büyük yazı.
 
 ✔ Reklam yok ✔ Üyelik yok ✔ Kişisel veri toplanmaz ✔ Telefon ve tablette çalışır
 
@@ -135,8 +138,8 @@ yoktur. Sınav kitapçıkları ve MEB kitapları ilgili kurumların resmî sitel
 - **Görseller** (`Puhu-Android/store/` klasöründe):
   - Uygulama simgesi 512×512: `icon-512.png` ✅
   - Öne çıkan görsel 1024×500: `feature-1024x500.png` ✅
-  - Telefon ekran görüntüleri (1080×1920): `screenshots/` klasöründe 7 adet ✅ — sırasıyla yükleyin.
-    Uygulama değişince yeniden üretmek için: `cd tools; node store-shots.js` (öne çıkan görseli de günceller).
+  - Telefon ekran görüntüleri (1080×1920): `screenshots/` klasöründe 8 adet ✅ — sırasıyla yükleyin.
+    Uygulama değişince yeniden üretmek için: `cd tools; node store-shots.js` (öne çıkan görseli ve uygulama simgesini de günceller).
     Görsellerde örnek öğrenci adı "Elif" kullanılır; gerçek bir çocuğun adı görünmez.
     7" ve 10" tablet görüntüleri isteğe bağlıdır.
 

@@ -30,6 +30,19 @@ window.PAST_EXAMS = [
     ]
   },
   {
+    id: "tedankara", school: "TED Ankara Koleji Vakfı Özel Ortaokulu · Seçme Sınavı", city: "Ankara · özel okul · 4. sınıftan 5. sınıfa geçenler",
+    page: "https://odsgm.meb.gov.tr/www/09-haziran-2024-tarihinde-yapilan-ted-ankara-koleji-vakfi-ozel-ilkokulu-ve-ortaokulu-secme-sinavinin-soru-kitapciklari-ve-cevap-anahtarlari/icerik/1242",
+    // Kitapçıkları MEB (ÖDSGM) kendi sitesinde yayımlıyor; cevap anahtarı her kitapçığın son sayfasında
+    base: "https://odsgm.meb.gov.tr/meb_iys_dosyalar/",
+    years: [
+      { y: "9 Haziran 2024 · A kitapçığı", id: "2024A", q: "2024_06/11150640_5_sinifa_24.pdf", min: 100 },
+      { y: "12 Mart 2023 · A kitapçığı", id: "2023A", q: "2023_03/15104820_5_SINIFA.pdf", min: 100 },
+      { y: "12 Haziran 2022 · A kitapçığı", id: "2022A", q: "2022_06/15142356_5_SINIFA.pdf", min: 100 },
+      { y: "13 Haziran 2021 · A kitapçığı", id: "2021A", q: "2021_06/16154739_5_SINIFA.pdf", min: 100 },
+      { y: "5 Temmuz 2020 · A kitapçığı", id: "2020A", q: "2020_07/08145751_5_SINIFA.pdf", min: 100 }
+    ]
+  },
+  {
     id: "kirsehir", school: "Şehit Ömer Halisdemir İmam Hatip Ortaokulu", city: "Kırşehir",
     page: "https://sehitomerhalisdemiriho40.meb.k12.tr/icerikler/10mayis20265sinifkayitkabulsinavisorulari_17528093.html",
     base: "https://sehitomerhalisdemiriho40.meb.k12.tr/meb_iys_dosyalar/40/01/762307/dosyalar/",
@@ -123,7 +136,7 @@ window.PAST_EXAMS = [
     ]
   },
   {
-    id: "abcokul", school: "ABC Okulları · 4. sınıf öğrenci kabul ve bursluluk sınavı", city: "Özel okul",
+    id: "abcokul", school: "ABC Okulları · 4. sınıf öğrenci kabul ve bursluluk sınavı", city: "Ankara · özel okul",
     page: "https://abc.k12.tr/",
     base: "https://oss.abc.k12.tr/upload/dokumanlar/",
     years: [

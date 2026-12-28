@@ -1,20 +1,70 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
     <group android:translateX="19" android:translateY="17" android:scaleX="0.7" android:scaleY="0.7">
-        <path android:fillColor="#8D5B3A" android:pathData="M16,58 a34,36 0 1,0 68,0 a34,36 0 1,0 -68,0" />
-        <path android:fillColor="#F1D2AE" android:pathData="M28,67 a22,24 0 1,0 44,0 a22,24 0 1,0 -44,0" />
-        <path android:fillColor="#FFFFFF" android:pathData="M22,45 a14,14 0 1,0 28,0 a14,14 0 1,0 -28,0" />
-        <path android:fillColor="#FFFFFF" android:pathData="M50,45 a14,14 0 1,0 28,0 a14,14 0 1,0 -28,0" />
-        <path android:fillColor="#222222" android:pathData="M31.5,46 a6.5,6.5 0 1,0 13,0 a6.5,6.5 0 1,0 -13,0" />
-        <path android:fillColor="#222222" android:pathData="M55.5,46 a6.5,6.5 0 1,0 13,0 a6.5,6.5 0 1,0 -13,0" />
-        <path android:fillColor="#FFFFFF" android:pathData="M37.8,43.5 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0" />
-        <path android:fillColor="#FFFFFF" android:pathData="M61.8,43.5 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0" />
-        <path android:fillColor="#FFB703" android:pathData="M45,55 L55,55 L50,64 Z" />
-        <path android:fillColor="#2B2D42" android:pathData="M50,9 L78,19 L50,29 L22,19 Z" />
-        <path android:fillColor="#2B2D42" android:pathData="M34,21 h32 v7 h-32 Z" />
-        <path android:strokeColor="#FFB703" android:strokeWidth="2" android:pathData="M74,20 L76,34" />
-        <path android:fillColor="#FFB703" android:pathData="M73,35 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" />
+        <!-- Kulak püskülleri -->
+        <path android:fillColor="#6E4528" android:pathData="M28,39 L20,20 L41,31 Z" />
+        <path android:fillColor="#6E4528" android:pathData="M72,39 L80,20 L59,31 Z" />
+        <!-- Kanatlar (gölgeli derinlik) -->
+        <path android:fillColor="#6B4024" android:pathData="M18,52 C10,58 11,76 22,82 C25,74 26,62 18,52 Z" />
+        <path android:fillColor="#6B4024" android:pathData="M82,52 C90,58 89,76 78,82 C75,74 74,62 82,52 Z" />
+        <!-- Gövde (3D degrade) -->
+        <path android:pathData="M16,58 a34,36 0 1,0 68,0 a34,36 0 1,0 -68,0">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="radial" android:centerX="42" android:centerY="42" android:gradientRadius="46"
+                    android:startColor="#B07449" android:centerColor="#8D5B3A" android:endColor="#643B20" />
+            </aapt:attr>
+        </path>
+        <!-- Göğüs (sıcak krem degrade) -->
+        <path android:pathData="M28,68 a22,23 0 1,0 44,0 a22,23 0 1,0 -44,0">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="50" android:startY="45" android:endX="50" android:endY="91"
+                    android:startColor="#FFF4E0" android:endColor="#E9C396" />
+            </aapt:attr>
+        </path>
+        <!-- Göğüs tüy desenleri -->
+        <path android:strokeColor="#C69567" android:strokeWidth="2.2" android:strokeLineCap="round" android:fillColor="#00000000"
+            android:pathData="M39,67 L43,71 L47,67 M53,67 L57,71 L61,67 M46,76 L50,80 L54,76" />
+        <!-- Göz çerçeveleri (yumuşak gölge + beyaz) -->
+        <path android:fillColor="#6E4528" android:pathData="M21,45.5 a15,15 0 1,0 30,0 a15,15 0 1,0 -30,0" />
+        <path android:fillColor="#6E4528" android:pathData="M49,45.5 a15,15 0 1,0 30,0 a15,15 0 1,0 -30,0" />
+        <path android:fillColor="#FFFFFF" android:pathData="M22.5,45 a13.5,13.5 0 1,0 27,0 a13.5,13.5 0 1,0 -27,0" />
+        <path android:fillColor="#FFFFFF" android:pathData="M50.5,45 a13.5,13.5 0 1,0 27,0 a13.5,13.5 0 1,0 -27,0" />
+        <!-- Altın iris halkası -->
+        <path android:fillColor="#F4B400" android:pathData="M28.5,45.5 a8.5,8.5 0 1,0 17,0 a8.5,8.5 0 1,0 -17,0" />
+        <path android:fillColor="#F4B400" android:pathData="M54.5,45.5 a8.5,8.5 0 1,0 17,0 a8.5,8.5 0 1,0 -17,0" />
+        <!-- Göz bebekleri -->
+        <path android:fillColor="#1B1B2F" android:pathData="M31.5,45.5 a5.8,5.8 0 1,0 11.6,0 a5.8,5.8 0 1,0 -11.6,0" />
+        <path android:fillColor="#1B1B2F" android:pathData="M57.5,45.5 a5.8,5.8 0 1,0 11.6,0 a5.8,5.8 0 1,0 -11.6,0" />
+        <!-- Çift ışık parıltısı -->
+        <path android:fillColor="#FFFFFF" android:pathData="M37,43 a2.4,2.4 0 1,0 4.8,0 a2.4,2.4 0 1,0 -4.8,0" />
+        <path android:fillColor="#FFFFFF" android:pathData="M63,43 a2.4,2.4 0 1,0 4.8,0 a2.4,2.4 0 1,0 -4.8,0" />
+        <path android:fillColor="#FFFFFF" android:pathData="M33.2,48.2 a1.1,1.1 0 1,0 2.2,0 a1.1,1.1 0 1,0 -2.2,0" />
+        <path android:fillColor="#FFFFFF" android:pathData="M59.2,48.2 a1.1,1.1 0 1,0 2.2,0 a1.1,1.1 0 1,0 -2.2,0" />
+        <!-- Pembe yanaklar -->
+        <path android:fillColor="#FF8FA3" android:fillAlpha="0.55" android:pathData="M21,55 a5,3 0 1,0 10,0 a5,3 0 1,0 -10,0" />
+        <path android:fillColor="#FF8FA3" android:fillAlpha="0.55" android:pathData="M69,55 a5,3 0 1,0 10,0 a5,3 0 1,0 -10,0" />
+        <!-- 3D Gaga -->
+        <path android:pathData="M44.5,54 Q50,51 55.5,54 L50,64 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="50" android:startY="51" android:endX="50" android:endY="64"
+                    android:startColor="#FFD166" android:endColor="#F59F00" />
+            </aapt:attr>
+        </path>
+        <!-- Ayaklar -->
+        <path android:fillColor="#F59F00" android:pathData="M36,92 a6,3.2 0 1,0 12,0 a6,3.2 0 1,0 -12,0" />
+        <path android:fillColor="#F59F00" android:pathData="M52,92 a6,3.2 0 1,0 12,0 a6,3.2 0 1,0 -12,0" />
+        <!-- Lacivert Mezuniyet Kepi -->
+        <path android:fillColor="#1E2240" android:pathData="M33,21 h34 v8 Q50,33 33,29 Z" />
+        <path android:pathData="M50,8 L80,19 L50,30 L20,19 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="20" android:startY="8" android:endX="80" android:endY="30"
+                    android:startColor="#3B4272" android:endColor="#1D203B" />
+            </aapt:attr>
+        </path>
+        <path android:strokeColor="#FFD166" android:strokeWidth="2.4" android:strokeLineCap="round" android:pathData="M50,19 L74,20 L76,35" />
+        <path android:fillColor="#FFB703" android:pathData="M72.8,36 a3.4,3.4 0 1,0 6.8,0 a3.4,3.4 0 1,0 -6.8,0" />
     </group>
 </vector>

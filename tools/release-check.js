@@ -13,7 +13,7 @@ const allow = fs.existsSync(ALLOW_FILE)
   ? fs.readFileSync(ALLOW_FILE, "utf8").split(/\r?\n/).map(s => s.trim()).filter(s => s && !s.startsWith("#"))
   : [];
 
-const BINARY = /\.(png|jpe?g|gif|webp|ico|apk|aab|jar|pdf|zip|jks|keystore|ttf|otf|woff2?)$/i;
+const BINARY = /\.(png|jpe?g|gif|webp|ico|apk|aab|jar|pdf|zip|jks|keystore|ttf|otf|woff2?|mp3)$/i;
 const RULES = [
   { name: "e-posta adresi", re: /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g },
   { name: "Windows kullanıcı klasörü yolu", re: /[A-Za-z]\\?:[\\/]+Users[\\/]+[^\\/\s"'<>]+/gi },

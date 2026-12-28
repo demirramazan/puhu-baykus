@@ -1138,5 +1138,115 @@ window.PAST_KEYS = {
     "CDBBCDABAC"
    ]
   ]
+ },
+ "tedankara_2024A": {
+  "_neg": 3,
+  "_note": "Sınava 4. sınıf öğrencileri girdi; konular yıl sonuna kadar. 3 yanlış 1 doğruyu götürür. Anahtar kitapçığın son sayfasındadır. Okul 2025'ten beri açık uçlu soru soruyor.",
+  "A": [
+   [
+    "Türkçe",
+    "DBCACCBABBADABCCBDABCCDDA"
+   ],
+   [
+    "Matematik",
+    "CABADBCDDBADACBDCBCBCABCD"
+   ],
+   [
+    "Fen Bilimleri",
+    "ABBCDDCBBDACDCCABCBDACDAA"
+   ],
+   [
+    "Sosyal Bilgiler",
+    "BCADCACDBBABDCDACBDCDBADA"
+   ]
+  ]
+ },
+ "tedankara_2023A": {
+  "_neg": 3,
+  "_note": "Sınava 4. sınıf öğrencileri girdi; konular mart ayına kadar. 3 yanlış 1 doğruyu götürür. Anahtar kitapçığın son sayfasındadır. Okul 2025'ten beri açık uçlu soru soruyor.",
+  "A": [
+   [
+    "Türkçe",
+    "BABCCBDDACCDDBCABABDDCDBA"
+   ],
+   [
+    "Matematik",
+    "AABCADCBDADBADDCCACABCBDC"
+   ],
+   [
+    "Fen Bilimleri",
+    "CADBACBBDDACBCADCDDACBDBA"
+   ],
+   [
+    "Sosyal Bilgiler",
+    "CDABCDADCBACBDBABDBCAADCD"
+   ]
+  ]
+ },
+ "tedankara_2022A": {
+  "_neg": 3,
+  "_note": "Sınava 4. sınıf öğrencileri girdi; konular yıl sonuna kadar. 3 yanlış 1 doğruyu götürür. Anahtar kitapçığın son sayfasındadır. Okul 2025'ten beri açık uçlu soru soruyor.",
+  "A": [
+   [
+    "Türkçe",
+    "ABADCCABCCABDCBDCBCDBDCBA"
+   ],
+   [
+    "Matematik",
+    "DADCBABDCBDDABBDCAACDBCCB"
+   ],
+   [
+    "Fen Bilimleri",
+    "CDACDABCABBCDBACAABCDBADC"
+   ],
+   [
+    "Sosyal Bilgiler",
+    "ADCDDBCDAACDBCADBABCACBDB"
+   ]
+  ]
+ },
+ "tedankara_2021A": {
+  "_neg": 3,
+  "_note": "Sınava 4. sınıf öğrencileri girdi; konular yıl sonuna kadar. 3 yanlış 1 doğruyu götürür. Anahtar kitapçığın son sayfasındadır. Okul 2025'ten beri açık uçlu soru soruyor.",
+  "A": [
+   [
+    "Türkçe",
+    "CADCDADBBDABACCDACDBADBCC"
+   ],
+   [
+    "Matematik",
+    "BBACBADABDACBCACDBDADDCDA"
+   ],
+   [
+    "Fen Bilimleri",
+    "BCBBDABDCDACBACADCBBCAADD"
+   ],
+   [
+    "Sosyal Bilgiler",
+    "ABCABDDACDACCBADADCBDABDC"
+   ]
+  ]
+ },
+ "tedankara_2020A": {
+  "_neg": 3,
+  "_note": "Sınava 4. sınıf öğrencileri girdi; konular yıl sonuna kadar. 3 yanlış 1 doğruyu götürür. Anahtar kitapçığın son sayfasındadır. Okul 2025'ten beri açık uçlu soru soruyor.",
+  "A": [
+   [
+    "Türkçe",
+    "CCDBBCDCACADBCDAADBAABCBA"
+   ],
+   [
+    "Matematik",
+    "CABBCBADCBCADDBADACCBCDAA"
+   ],
+   [
+    "Fen Bilimleri",
+    "CDDBBCAABCBAADBCBDCACDDAD"
+   ],
+   [
+    "Sosyal Bilgiler",
+    "CBCBADABCDBACAADABDDCBACD"
+   ]
+  ]
  }
 };

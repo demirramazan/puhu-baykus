@@ -298,6 +298,8 @@ window.KAVRAMLAR = [
   ["mat", "m14", "Olasılık", "olasılık|imkânsız olay|kesin olay|imkansız", "Bir olayın gerçekleşmesini imkânsız, olabilir ya da kesin kelimeleriyle anlatırız.", "Zarda 7 gelmesi imkânsız, 4 gelmesi olabilir, 7'den küçük gelmesi kesindir."],
   ["tr", "t2", "Yan anlam", "yan anlam|yan anlamı|yan anlamda", "Kelimenin ilk anlamına benzetilerek kazandığı yeni gerçek anlamdır.", "Kapının kolu, masanın gözü, dağın eteği"],
   ["tr", "t3", "Yay ayraç", "yay ayraç|parantez", "Açıklamaların ve ek bilgilerin yazıldığı ( ) işaretidir.", "Muhtar (köyün yöneticisi) toplantı yaptı."],
+  ["tr", "t3", "İki nokta", "iki nokta|iki nokta üst üste", "Kendisinden sonra örnek verilecek ya da açıklama yapılacak cümlenin sonuna konur ( : ).", "Çantama şunları koydum: kalem, defter, silgi."],
+  ["tr", "t3", "Noktalama işaretleri", "noktalama|noktalama işareti", "Yazının doğru okunup anlaşılması için kullanılan işaretlerdir: nokta (.), virgül (,), soru işareti (?), ünlem (!), iki nokta (:), üç nokta (…), kesme işareti (') gibi.", "Eyvah, geç kaldık! Sen de gelecek misin?"],
   ["tr", "t4", "Pekiştirmeli sözcük", "pekiştirme|pekiştirmeli sözcük|pekiştirmeli", "Anlamı güçlendirilmiş sözcüktür, her zaman bitişik yazılır.", "bembeyaz, masmavi, tertemiz"],
   ["tr", "t13", "Dilekçe", "dilekçe|dilekçeyi", "Bir kuruma istek ya da şikâyet bildiren resmî yazıdır. Tarih, ad soyad, imza ve adres bulunur.", "“Gereğini saygılarımla arz ederim.”"],
   ["tr", "t13", "Yönerge", "yönerge|yönergeyi", "Bir işin adım adım nasıl yapılacağını anlatan yazıdır.", "Yemek tarifi ve oyun kuralları birer yönergedir."],

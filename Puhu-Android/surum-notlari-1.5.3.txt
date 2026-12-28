@@ -1,0 +1,7 @@
+<tr-TR>
+• Yeni: Çalışma Takibim – okunan konular, çözülen testler, izlenen videolar ve yapılan denemeler tek ekranda
+• Konu listelerinde 📖 okundu · ✏️ çözüldü · 🎬 izlendi işaretleri
+• Videolar oynatılınca kendiliğinden izlendi sayılır; izlenen süre gösterilir
+• Sesli dinleme artık durdurulup kaldığı yerden devam ettirilebilir
+• "Sıradaki adım" önerisiyle ne çalışacağını kolayca seç
+</tr-TR>

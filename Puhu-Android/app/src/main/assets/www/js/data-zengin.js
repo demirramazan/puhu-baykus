@@ -65,6 +65,27 @@ window.ZENGIN = {
     links: ["tr.t6", "tr.t8"]
   },
 
+  "fen.f1": {
+    goals: ["Dünya'nın katmanlarını (yer kabuğu, manto, çekirdek) tanımayı", "Kayaç, maden ve fosillerin nasıl oluştuğunu açıklamayı", "Dünya'nın dönme ve dolanma hareketleri arasındaki farkı kavramayı"],
+    fig: { 0: "katman", 4: "hareket" },
+    chk: {
+      0: { q: "Dünya'yı bir şeftaliye benzetirsek erimiş kayaçlardan (magma) oluşan manto şeftalinin neresine benzer?", o: ["Meyve (etli) kısmına", "İnce dış kabuğuna", "En içteki çekirdeğine", "Sapına"], a: 0, e: "Kabuk → yer kabuğu, meyve kısmı → manto, çekirdek → çekirdek!" },
+      2: { q: "Milyonlarca yıl önce yaşamış canlıların kayaçlar içinde korunmuş iz ve kalıntılarına ne denir?", o: ["Fosil", "Maden", "Magma", "Erozyon"], a: 0, e: "Fosiller geçmişte yaşamış canlılar hakkında bilgi verir; onları inceleyen bilim insanlarına paleontolog denir." },
+      4: { q: "Gece ve gündüzün art arda oluşmasının nedeni nedir?", o: ["Dünya'nın kendi ekseni etrafında dönmesi", "Dünya'nın Güneş etrafında dolanması", "Ay'ın Dünya etrafında dolanması", "Güneş'in kendi etrafında dönmesi"], a: 0, e: "Dünya kendi ekseni etrafında batıdan doğuya 24 saatte döner; Güneş'e bakan yüzde gündüz, diğer yüzde gece olur." },
+      5: { q: "4 yılda bir Şubat ayının 29 gün çekmesinin (artık yıl) nedeni nedir?", o: ["Her yıl artan 6 saatlerin 4 yılda 1 gün (24 saat) etmesi", "Dünya'nın daha yavaş dönmesi", "Ay'ın 29 günde dolanması", "Mevsimlerin değişmesi"], a: 0, e: "Dünya Güneş etrafında 365 gün 6 saatte dolanır: 4 × 6 saat = 24 saat = 1 gün!" }
+    },
+    life: "Sabah uyanıp okula giderken, akşam güneş batarken Dünya'nın kendi etrafında döndüğünü yaşarsın. Bir doğum gününden diğerine geçtiğinde ise Dünya Güneş'in etrafında tam bir tur (1 yıl) atmış olur!",
+    oops: [
+      ["Dünya'nın en sıcak katmanı mantodur.", "Manto çok sıcaktır ama en sıcak ve en içteki katman çekirdektir."],
+      ["Gece ve gündüz, Dünya'nın Güneş etrafında dolanmasıyla oluşur.", "Gece-gündüz kendi ekseni etrafında dönme (24 saat), yıl ise Güneş etrafında dolanma (365 gün 6 saat) ile oluşur."],
+      ["Her kayaç aynı zamanda bir madendir.", "Ekonomik değeri olan, işimize yarayan özel kayaç ve minerallere maden denir (bor, demir, bakır gibi)."]
+    ],
+    fact: "Dünya kendi ekseni etrafında Ekvator'da saatte yaklaşık 1.670 km hızla döner; ama her şey (hava, denizler ve biz) onunla birlikte döndüğü için bu hızı hiç hissetmeyiz!",
+    exam: { q: "Aşağıdaki eşleştirmelerden hangisi yanlıştır?", o: ["Dolanma hareketi – Gece ve gündüz oluşur", "Dönme hareketi – 24 saatte tamamlanır", "Yer kabuğu – Üzerinde yaşadığımız en dış katmandır", "Fosil – Geçmişteki canlılar hakkında bilgi verir"], a: 0, e: "Gece ve gündüz dönme hareketiyle oluşur; dolanma hareketi 365 gün 6 saatte tamamlanır ve 1 yılı oluşturur." },
+    sum: ["Katmanlar (dıştan içe): Yer kabuğu → Manto (magma) → Çekirdek (en sıcak)", "Şeftali benzetmesi: kabuk = yer kabuğu, meyve = manto, çekirdek = çekirdek", "Maden: değerli ve sınırlı kayaç/mineraller (Türkiye bor zengini!)", "Fosil: geçmiş canlıların taşlaşmış kalıntı veya izleri", "Dönme: 24 saat (1 gün) → gece ve gündüz", "Dolanma: 365 gün 6 saat (1 yıl) → 4 yılda bir artık yıl (Şubat 29)"],
+    links: ["fen.f3", "fen.f6"]
+  },
+
   "fen.f2": {
     goals: ["Besinlerdeki temel maddeleri (karbonhidrat, yağ, protein, vitamin, mineral, su) tanımayı", "Her besin grubunun vücudumuzdaki görevini açıklamayı", "Dengeli beslenmenin ve bilinçli tüketimin önemini kavramayı"],
     fig: { 3: "besin" },
@@ -126,5 +147,267 @@ window.ZENGIN = {
     exam: { q: "Aşağıdaki olaylardan hangisi diğerlerinden önce gerçekleşmiştir?", o: ["Mustafa Kemal'in Samsun'a çıkması", "TBMM'nin açılması", "Cumhuriyetin ilanı", "Büyük Zafer"], a: 0, e: "Sıralama: Samsun'a çıkış (19 Mayıs 1919) → TBMM (23 Nisan 1920) → Büyük Zafer (30 Ağustos 1922) → Cumhuriyet (29 Ekim 1923). Tarih sıralama soruları sınavlarda çok çıkar; zaman şeridini hatırla!" },
     sum: ["19 Mayıs 1919: Millî Mücadele başladı (Samsun)", "23 Nisan 1920: TBMM açıldı", "12 Mart 1921: İstiklal Marşı kabul edildi", "30 Ağustos 1922: Büyük Zafer", "13 Ekim 1923: Ankara başkent oldu", "29 Ekim 1923: Cumhuriyet ilan edildi"],
     links: ["sos.s2", "sos.s6"]
+  },
+
+  "fen.f3": {
+    goals: ["İtme ve çekme kuvvetinin cisimler üzerindeki 5 etkisini tanımayı", "Mıknatısın çektiği ve çekmediği maddeleri ayırt etmeyi", "Aynı kutupların birbirini ittiğini, zıt kutupların çektiğini kavramayı"],
+    fig: { 2: "miknatis" },
+    chk: {
+      1: { q: "Oyun hamuruna bastırıp şeklini değiştirmek kuvvetin hangi etkisidir?", o: ["Şekil değiştirme", "Durdurma", "Hızlandırma", "Yön değiştirme"], a: 0, e: "Kuvvet esnek ya da yumuşak cisimlerin şeklini değiştirebilir." },
+      2: { q: "İki mıknatısın N ve S kutupları yaklaştırılırsa ne olur?", o: ["Birbirlerini çekerler", "Birbirlerini iterler", "Hiçbir şey olmaz", "Kutupları kaybolur"], a: 0, e: "Zıt kutuplar (N–S) birbirini çeker, aynı kutuplar (N–N, S–S) birbirini iter." }
+    },
+    life: "Buzdolabı kapağının sıkıca kapanması, pusulanın kuzeyi göstermesi ve hurdalıklarda demirlerin ayrılması hep mıknatıs sayesinde olur.",
+    oops: [
+      ["Mıknatıs bütün metalleri çeker.", "Mıknatıs demir, nikel ve kobaltı çeker; bakır, alüminyum ve altını çekmez!"],
+      ["Mıknatıs ikiye kırılırsa tek kutuplu olur.", "Kırılan her parça yeniden hem N hem S kutuplu küçük bir mıknatıs olur."]
+    ],
+    fact: "Dünya'nın kendisi de dev bir mıknatıs gibidir! Pusulanın ibresi bu yüzden hep kuzey-güney doğrultusunu gösterir.",
+    exam: { q: "Aşağıdakilerden hangisi mıknatıs tarafından çekilmez?", o: ["Alüminyum folyo", "Demir çivi", "Toplu iğne", "Çelik ataş"], a: 0, e: "Alüminyum bir metal olmasına rağmen mıknatıs tarafından çekilmez." },
+    sum: ["Kuvvet = itme veya çekme", "5 etki: hareket ettirme, durdurma, hızlandırma/yavaşlatma, yön değiştirme, şekil değiştirme", "Mıknatıs: demir, nikel, kobaltı çeker", "Aynı kutup iter · Zıt kutup çeker"],
+    links: ["fen.f4", "fen.f7"]
+  },
+
+  "fen.f4": {
+    goals: ["Katı, sıvı ve gaz hâllerinin özelliklerini ayırt etmeyi", "Kütle (terazi) ve hacim (dereceli kap) ölçmeyi", "Karışımları ayırma yöntemlerini (mıknatıs, eleme, süzme, buharlaştırma) seçmeyi"],
+    fig: { 1: "madde" },
+    chk: {
+      1: { q: "Konulduğu kabın şeklini alan ama belirli bir hacmi olan madde hâli hangisidir?", o: ["Sıvı", "Katı", "Gaz", "Kayaç"], a: 0, e: "Sıvılar akışkandır, konulduğu kabın şeklini alır." },
+      3: { q: "Tuzlu sudan tuzu geri elde etmek için hangi yöntem kullanılır?", o: ["Buharlaştırma", "Eleme", "Süzme", "Mıknatısla ayırma"], a: 0, e: "Tuz suda çözünür; su buharlaşınca tuz kapta kalır." }
+    },
+    life: "Çay demlerken süzgeçle yaprakları ayırmak (süzme), makarnayı süzmek, unu elemek (eleme) günlük hayattaki karışım ayırma yöntemleridir.",
+    oops: [
+      ["Tuzlu suyu süzgeçle ayırabiliriz.", "Tuz suda çözündüğü için süzgeçten geçer; yalnızca buharlaştırmayla ayrılır."],
+      ["Küçük taneli katılar (tuz, kum, pirinç) sıvıdır.", "Konuldukları kabın şeklini alsalar da her bir taneciğin şekli sabittir; yani katıdırlar!"]
+    ],
+    fact: "Su doğada aynı anda hem katı (buz), hem sıvı (deniz), hem gaz (su buharı) hâlinde bulunabilen çok özel bir maddedir.",
+    exam: { q: "Demir tozu + kum + su karışımından demir tozunu ayırmak için önce hangi yöntem kullanılır?", o: ["Mıknatısla ayırma", "Eleme", "Buharlaştırma", "Karıştırma"], a: 0, e: "Mıknatıs demir tozlarını hemen çeker." },
+    sum: ["Katı: şekli ve hacmi belli", "Sıvı: kabın şeklini alır, hacmi belli", "Gaz: ortama yayılır", "Kütle → terazi (g, kg) · Hacim → dereceli kap (mL, L)", "Ayırma: mıknatıs, eleme, süzme, buharlaştırma"],
+    links: ["fen.f3", "fen.f6"]
+  },
+
+  "fen.f5": {
+    goals: ["Doğal ve yapay ışık kaynaklarını ayırmayı", "Işık ve ses kirliliğinin zararlarını ve çözümlerini bilmeyi", "Sesin titreşimle oluştuğunu kavramayı"],
+    fig: { 0: "isik" },
+    chk: {
+      0: { q: "Aşağıdakilerden hangisi ışık kaynağı DEĞİLDİR?", o: ["Ay", "Güneş", "Ateş böceği", "LED ampul"], a: 0, e: "Ay kendi ışığını üretmez, Güneş'ten aldığı ışığı yansıtır." },
+      2: { q: "Aşağıdakilerden hangisi ışık kirliliğinin bir sonucudur?", o: ["Gece yıldızları görememek", "Havanın soğuması", "Ağaçların büyümesi", "Sesin azalması"], a: 0, e: "Gereksiz ve yanlış yönlendirilmiş ışıklar gökyüzünü aydınlatır, yıldızları gizler." }
+    },
+    life: "Sokak lambalarının üstüne şapka takılarak ışığın sadece yere verilmesi hem gökyüzünü korur hem elektrik tasarrufu sağlar.",
+    oops: [
+      ["Ay doğal bir ışık kaynağıdır.", "Ay ışık kaynağı değildir! Güneş'in ışığını yansıtır."],
+      ["Ne kadar çok ışık olursa o kadar iyi görürüz.", "Gereğinden fazla ve göze vuran ışık gözü yorar ve ışık kirliliği yapar."]
+    ],
+    fact: "Göçmen kuşlar ve yumurtadan yeni çıkan deniz kaplumbağaları (caretta caretta) gece yönlerini ay ışığıyla bulur; kıyıdaki parlak ışıklar yollarını şaşırtır.",
+    exam: { q: "Aşağıdakilerden hangisi hem enerji tasarrufu sağlar hem de ışık kirliliğini azaltır?", o: ["Işığı yere yönlendiren LED armatür kullanmak", "Gündüz de lambaları yakmak", "Gökyüzüne projektör tutmak", "Eski tip akkor ampul kullanmak"], a: 0, e: "LED ampuller az enerji harcar ve ışığın yere yönlenmesi kirliliği önler." },
+    sum: ["Doğal ışık: Güneş, yıldızlar, ateş böceği, şimşek", "Yapay ışık: ampul, LED, mum, el feneri", "Ay ışık kaynağı değildir!", "Ses titreşimle oluşur · Gürültü ses kirliliği yapar"],
+    links: ["fen.f6", "fen.f7"]
+  },
+
+  "fen.f6": {
+    goals: ["Bilinçli tüketici davranışlarını (TSE, SKT, fiş) uygulamayı", "Geri dönüştürülebilen atıkları ve atık pilleri doğru ayırmayı", "Su ve elektrik tasarrufu alışkanlığı kazanmayı"],
+    fig: { 1: "geridonusum" },
+    chk: {
+      1: { q: "Biten piller nereye atılmalıdır?", o: ["Atık pil toplama kutusuna", "Mutfak çöpüne", "Kâğıt kutusuna", "Toprağa"], a: 0, e: "Atık piller ağır metaller içerir, toprağı ve suyu zehirler." }
+    },
+    life: "Diş fırçalarken musluğu kapattığında tek seferde yaklaşık 10–15 litre suyu kurtarmış olursun!",
+    oops: [
+      ["Meyve ve sebze kabukları geri dönüşüm kutusuna atılır.", "Yiyecek artıkları organik atıktır; geri dönüşüm kutusuna kâğıt, cam, plastik ve metal atılır."]
+    ],
+    fact: "1 ton atık kâğıdın geri dönüştürülmesi tam 17 yetişkin ağacın kesilmesini önler!",
+    exam: { q: "Bilinçli bir tüketici alışverişte aşağıdakilerden hangisine dikkat ETMEZ?", o: ["Reklamının çok renkli olmasına", "Son kullanma tarihine", "TSE damgasına", "Fiş veya fatura almaya"], a: 0, e: "Bilinçli tüketici reklama göre değil ihtiyaca, kaliteye ve son kullanma tarihine göre alışveriş yapar." },
+    sum: ["Bilinçli tüketici: ihtiyaç kadar alır, SKT ve TSE'ye bakar, fiş ister", "Geri dönüşüm: kâğıt, cam, plastik, metal", "Atık piller → atık pil kutusuna!", "Su ve elektriği tasarruflu kullan"],
+    links: ["fen.f5", "fen.f2"]
+  },
+
+  "fen.f7": {
+    goals: ["Basit elektrik devresinin 4 elemanını (pil, ampul, anahtar, kablo) tanımayı", "Anahtar açık/kapalı olduğunda ampulün neden yanıp söndüğünü kavramayı", "Elektriği güvenli kullanma kurallarını uygulamayı"],
+    fig: { 0: "devre" },
+    chk: {
+      0: { q: "Basit bir elektrik devresinde ampulün yanması için anahtar nasıl olmalıdır?", o: ["Kapalı (devre tamamlanmış)", "Açık", "Kablodan kopuk", "Pilsiz"], a: 0, e: "Anahtar kapalı olunca elektrik yolu kesintisiz tamamlanır ve ampul yanar." }
+    },
+    life: "Odanın duvarındaki ışık düğmesine bastığında aslında gizli bir anahtarı kapatıp elektrik devresini tamamlamış olursun!",
+    oops: [
+      ["Anahtar 'açık' olunca ampul yanar.", "Dikkat! Günlük dilde 'ışığı aç' desek de fen bilimlerinde anahtar KAPALI olunca devre tamamlanır ve ampul yanar; anahtar AÇIK olunca devre kesilir ve ampul söner!"]
+    ],
+    fact: "Evdeki prizlerdeki elektrik (220 Volt) çok tehlikelidir; bu yüzden okul ve ev deneyleri her zaman küçük pillerle (1,5 Volt) yapılır.",
+    exam: { q: "Pil, kablo, ampul ve kapalı bir anahtardan oluşan devrede ampul yanmıyorsa sebebi hangisi OLABİLİR?", o: ["Pilin bitmiş olması veya ampulün patlak olması", "Anahtarın kapalı olması", "Kablonun sağlam olması", "Pilin (+) ve (−) kutuplarının doğru bağlanması"], a: 0, e: "Enerji kaynağı (pil) bitmişse veya ampul arızalıysa devre çalışmaz." },
+    sum: ["Pil: enerji kaynağı (+ ve −)", "Ampul: elektriği ışığa çevirir", "Anahtar: devreyi açar/kapatır", "Kapalı anahtar = YANAR · Açık anahtar = SÖNER", "Islak elle prize dokunma, deneyleri pille yap"],
+    links: ["fen.f5", "fen.f3"]
+  },
+
+  "mat.m2": {
+    goals: ["Dört basamaklı sayılarla eldeli toplama ve onluk bozarak çıkarma yapmayı", "Zihinden toplama/çıkarma ve tahmin stratejilerini kullanmayı"],
+    fig: { 0: "toplama" },
+    chk: {
+      0: { q: "3 468 + 1 542 işleminin sonucu kaçtır?", o: ["5 010", "4 910", "5 000", "4 900"], a: 0, e: "Birlerden başlayıp eldeleri ekleyelim: 8+2=10 (elde 1), 6+4+1=11 (elde 1), 4+5+1=10 (elde 1), 3+1+1=5 → 5 010." }
+    },
+    life: "Alışverişte toplam tutarı ve para üstünü hesaplarken her gün toplama ve çıkarma yaparız.",
+    oops: [
+      ["Elde kalan 1'i yan basamağa eklemeyi unutmak.", "Her basamakta toplam 10 veya büyükse onlar basamağını hemen sol sütunun tepesine küçükçe yaz!"]
+    ],
+    fact: "Çıkarma işleminin doğruluğunu kontrol etmek için çıkan ile farkı toplayabilirsin: sonuç eksileni vermelidir!",
+    exam: { q: "Bir eksilen 4 000, çıkan 1 275 ise fark kaçtır?", o: ["2 725", "2 825", "3 725", "2 735"], a: 0, e: "Kontrol: 2 725 + 1 275 = 4 000 ✓" },
+    sum: ["Aynı basamakları alt alta hizala", "İşleme hep birler basamağından başla", "Çıkarma kontrolü: Çıkan + Fark = Eksilen"],
+    links: ["mat.m1", "mat.m3"]
+  },
+
+  "mat.m3": {
+    goals: ["Üç basamaklı sayıları iki basamaklı sayılarla çarpmayı", "10, 100 ve 1000 ile kısa yoldan zihinden çarpmayı"],
+    fig: { 0: "carpma" },
+    chk: {
+      0: { q: "37 × 100 işleminin kısa yoldan sonucu kaçtır?", o: ["3 700", "370", "37 000", "3 070"], a: 0, e: "100 ile çarparken sayının sağına 2 sıfır eklenir: 3 700." }
+    },
+    life: "Her kutuda 24 kalem varsa 10 kutuda kaç kalem olduğunu uzun uzun toplamak yerine 24 × 10 = 240 diye saniyede bulursun.",
+    oops: [
+      ["İki basamaklı çarpmada ikinci satırı bir basamak sola kaydırmayı unutmak.", "Onlar basamağıyla çarparken sonuç onlar basamağının altına yazılır!"]
+    ],
+    fact: "Çarpma işleminde sayıların yeri değişse de sonuç değişmez: 7 × 8 = 8 × 7 = 56.",
+    exam: { q: "Bir okulda 18 sınıf ve her sınıfta 25 öğrenci vardır. Okulda toplam kaç öğrenci vardır?", o: ["450", "400", "425", "475"], a: 0, e: "18 × 25 = 450 (Kısa yol: 25 × 4 = 100, 18 × 25 = 9 × 50 = 450)." },
+    sum: ["Çarpma = kısa yoldan tekrarlı toplama", "× 10 → 1 sıfır · × 100 → 2 sıfır · × 1000 → 3 sıfır", "Çarpanların yeri değişse de çarpım değişmez"],
+    links: ["mat.m2", "mat.m4"]
+  },
+
+  "mat.m4": {
+    goals: ["Kalanlı ve kalansız bölme işlemi yapmayı", "Kalan < Bölen kuralını ve bölme sağlamasını kullanmayı"],
+    fig: { 0: "bolme" },
+    chk: {
+      0: { q: "Bölenin 6 olduğu bir bölme işleminde kalan EN FAZLA kaç olabilir?", o: ["5", "6", "7", "4"], a: 0, e: "Kalan her zaman bölenden küçük olmalıdır: 6'dan küçük en büyük sayı 5'tir." }
+    },
+    life: "30 çileği 4 arkadaşa eşit paylaştırırken herkes 7 çilek alır, 2 çilek artar (kalan 2).",
+    oops: [
+      ["Kalanı bölenden büyük veya eşit bırakmak.", "Kalan bölenden büyükse bölme bitmemiştir; bir kez daha böl!"]
+    ],
+    fact: "Bölme işleminin sağlamasını çarpma ve toplama ile yapabilirsin: (Bölen × Bölüm) + Kalan = Bölünen.",
+    exam: { q: "Bir bölme işleminde bölen 7, bölüm 14 ve kalan 3 ise bölünen kaçtır?", o: ["101", "98", "95", "104"], a: 0, e: "7 × 14 = 98 · 98 + 3 = 101." },
+    sum: ["Bölünen = (Bölen × Bölüm) + Kalan", "Kalan her zaman bölenden küçüktür", "10, 100, 1000'e bölerken sondan sıfır silinir"],
+    links: ["mat.m3", "mat.m5"]
+  },
+
+  "mat.m6": {
+    goals: ["Saat, dakika, saniye ile yıl, ay, hafta, gün dönüşümlerini yapmayı", "Zaman problemlerini çözmeyi"],
+    fig: { 0: "saat" },
+    chk: {
+      0: { q: "2 saat 15 dakika toplam kaç dakikadır?", o: ["135 dakika", "125 dakika", "75 dakika", "115 dakika"], a: 0, e: "2 saat = 2 × 60 = 120 dk · 120 + 15 = 135 dk." }
+    },
+    life: "Film 14.20'de başlayıp 1 saat 45 dakika sürüyorsa kaçta biteceğini zaman toplama ile bulursun (16.05).",
+    oops: [
+      ["1 saati 100 dakika sanmak.", "Saat sisteminde 1 saat = 60 dakikadır; 60 dakikayı geçince 1 saat eklenir!"]
+    ],
+    fact: "Bir yılda 365 gün (artık yılda 366 gün), 12 ay ve 52 hafta vardır.",
+    exam: { q: "Saat 09.40'ta derse başlayan Zeynep 50 dakika çalışırsa saat kaçta bitirir?", o: ["10.30", "10.20", "09.90", "10.40"], a: 0, e: "40 + 50 = 90 dk = 1 saat 30 dk → 09.00 + 1 saat 30 dk = 10.30." },
+    sum: ["1 saat = 60 dk · 1 dk = 60 sn", "1 gün = 24 saat · 1 hafta = 7 gün · 1 yıl = 12 ay = 52 hafta", "Öğleden sonra saatler +12 eklenerek okunur"],
+    links: ["fen.f1", "mat.m2"]
+  },
+
+  "mat.m7": {
+    goals: ["Dar, dik, geniş ve doğru açıları tanıyıp ölçmeyi", "Kare, dikdörtgen ve üçgenlerin kenar-açı özelliklerini bilmeyi"],
+    fig: { 0: "aci" },
+    chk: {
+      0: { q: "Ölçüsü 115° olan bir açı hangi açı çeşididir?", o: ["Geniş açı", "Dar açı", "Dik açı", "Doğru açı"], a: 0, e: "90° ile 180° arasındaki açılar geniş açıdır." }
+    },
+    life: "Kapıyı az araladığında dar açı, tam köşe yaptığında dik açı, sonuna kadar açtığında geniş açı oluşur!",
+    oops: [
+      ["90°'yi geniş açı sanmak.", "Tam 90° dik açıdır; 91° ve üstü (179°'ye kadar) geniş açıdır."]
+    ],
+    fact: "Kare ve dikdörtgenin bütün köşeleri 90° (dik açı) olduğu için 4 açısının toplamı 360° eder.",
+    exam: { q: "En büyük dar açı ile en küçük geniş açının farkı kaç derecedir?", o: ["2°", "1°", "90°", "10°"], a: 0, e: "En büyük tam sayı dar açı 89°, en küçük geniş açı 91°'dir. 91 − 89 = 2°." },
+    sum: ["Dar açı: 1°–89° · Dik açı: 90°", "Geniş açı: 91°–179° · Doğru açı: 180°", "Kare: 4 kenarı eşit · Dikdörtgen: karşılıklı kenarları eşit"],
+    links: ["mat.m8", "man.l3"]
+  },
+
+  "tr.t2": {
+    goals: ["Eş anlamlı, zıt anlamlı ve eş sesli (sesteş) kelimeleri ayırt etmeyi", "Cümledeki anlama göre doğru kelimeyi seçmeyi"],
+    fig: { 0: "anlam" },
+    chk: {
+      0: { q: "Aşağıdaki kelime çiftlerinden hangisi EŞ ANLAMLIDIR?", o: ["konuk – misafir", "sıcak – soğuk", "gelmek – gelmemek", "gül – gül"], a: 0, e: "Konuk ve misafir yazılışları farklı ama anlamları aynı kelimelerdir." }
+    },
+    life: "Kompozisyon yazarken aynı kelimeyi tekrar etmek yerine eş anlamlısını (örneğin 'öğrenci' yerine 'talebe' veya 'yurt' yerine 'vatan') kullanmak yazını güzelleştirir.",
+    oops: [
+      ["Bir kelimenin olumsuzunu zıt anlamlısı sanmak ('gelmek – gelmemek').", "Olumsuzluk (-ma/-me) zıt anlam değildir! 'Gelmek' fiilinin zıttı 'gitmek'tir."]
+    ],
+    fact: "'Yüz' kelimesi tam 3 farklı anlamda kullanılabilen meşhur bir eş seslidir: sayı (100), insan yüzü ve suda yüzmek!",
+    exam: { q: "“Yaz mevsiminde bahçedeki gülü suladım.” cümlesinde hangi kelimeler eş seslidir?", o: ["Yaz ve gül", "Mevsim ve bahçe", "Suladım ve bahçe", "Sadece mevsim"], a: 0, e: "Yaz (mevsim / yazmak) ve gül (çiçek / gülmek) eş seslidir." },
+    sum: ["Eş anlamlı: yazılış farklı, anlam aynı (al = kırmızı)", "Zıt anlamlı: anlamca ters (uzun ↔ kısa)", "Eş sesli: yazılış aynı, anlam farklı (çay, kaz, yüz)", "Olumsuzluk zıt anlam değildir!"],
+    links: ["tr.t1", "tr.t6"]
+  },
+
+  "tr.t3": {
+    goals: ["Nokta, virgül, soru işareti, ünlem, kesme işareti ve iki noktayı doğru yerde kullanmayı"],
+    fig: { 0: "nokta" },
+    chk: {
+      0: { q: "“Eyvah, kalemimi evde unuttum( )” cümlesinin sonuna hangi işaret gelmelidir?", o: ["Ünlem (!)", "Soru işareti (?)", "Virgül (,)", "İki nokta (:)"], a: 0, e: "Telaş ve şaşırma bildiren cümlelerin sonuna ünlem (!) konur." }
+    },
+    life: "Mesajlaşırken tek bir virgül anlamı değiştirebilir: “Elif, öğretmen geldi.” cümlesinde Elif'e haber veriyoruz; “Elif öğretmen geldi.” cümlesinde ise gelen kişi, adı Elif olan öğretmendir!",
+    oops: [
+      ["Özel isimlere gelen yapım eklerini kesme işaretiyle ayırmak (Türk'çe ❌).", "Yapım ekleri kesme işaretiyle AYRILMAZ: Türkçe, İzmirli, Ankaralı ✅."]
+    ],
+    fact: "Tarih yazarken gün, ay ve yıl arasına nokta konur (29.10.1923); saat ve dakika arasına da tek nokta konur (14.30)!",
+    exam: { q: "Aşağıdakilerin hangisinde kesme işareti (') YANLIŞ kullanılmıştır?", o: ["İzmir'li arkadaşım geldi.", "Ankara'ya yarın gideceğiz.", "Atatürk'ün sözünü okuduk.", "Türkiye'nin başkenti Ankara'dır."], a: 0, e: "'-li' yapım ekidir, özel isimden kesme işaretiyle ayrılmaz: İzmirli." },
+    sum: ["Nokta (.): cümle sonu, tarih, saat, sıra (4.)", "Soru (?): soru cümlesi · Ünlem (!): duygu, seslenme", "Virgül (,): eş görevli kelimeleri ayırır", "Kesme ('): özel isim + çekim eki (yapım ekinde kullanılmaz!)"],
+    links: ["tr.t4", "tr.t7"]
+  },
+
+  "sos.s3": {
+    goals: ["Ana ve ara yönleri pusula ve doğadaki ipuçlarıyla bulmayı", "Deprem, sel, heyelan gibi doğal afetlere karşı hazırlıklı olmayı"],
+    fig: { 0: "pusula" },
+    chk: {
+      0: { q: "Sağ kolumuzu Güneş'in doğduğu yöne uzatırsak yüzümüz hangi yönü gösterir?", o: ["Kuzey", "Güney", "Batı", "Doğu"], a: 0, e: "Sağ kol Doğu, sol kol Batı, önümüz Kuzey, arkamız Güney olur." }
+    },
+    life: "Doğada yürüyüş yaparken ağaçların yosunlu tarafı (kuzey), karınca yuvalarının ağzı (güney) ve Kutup Yıldızı (kuzey) pusulasız yön bulmanı sağlar.",
+    oops: [
+      ["Deprem anında merdivenlere veya asansöre koşmak.", "Deprem anında merdiven/asansör en tehlikeli yerdir! Sağlam bir eşyanın yanında ÇÖK–KAPAN–TUTUN yapmalıyız."]
+    ],
+    fact: "Kutup Yıldızı gökyüzünde yeri değişmeyen tek yıldız gibidir ve her zaman tam kuzeyi gösterir.",
+    exam: { q: "Deprem anında yapılması gereken doğru davranış hangisidir?", o: ["Sağlam bir eşyanın yanında çök-kapan-tutun yapmak", "Asansöre binip aşağı inmek", "Balkondan atlamak", "Pencere kenarında beklemek"], a: 0, e: "Çök–Kapan–Tutun hareketi düşen cisimlerden korunmamızı sağlar." },
+    sum: ["Ana yönler: Kuzey, Güney, Doğu, Batı", "Ara yönler: KD, KB, GD, GB", "Kutup Yıldızı ve yosunlar → Kuzey", "Deprem anında: ÇÖK – KAPAN – TUTUN · Deprem çantası hazırla"],
+    links: ["sos.s10", "fen.f1"]
+  },
+
+  "ing.e1": {
+    goals: ["Sınıf içi İngilizce yönergeleri (Stand up, Sit down, Open/Close, Be quiet) anlamayı", "1'den 50'ye kadar İngilizce sayıları söylemeyi"],
+    fig: { 0: "ing_sinif" },
+    chk: {
+      0: { q: "Öğretmenin “Be quiet, please!” dediğinde ne yapmalısın?", o: ["Sessiz olmalısın", "Tahtayı silmelisin", "Pencereyi açmalısın", "Ayağa kalkmalısın"], a: 0, e: "Be quiet = Sessiz ol! Please = Lütfen." }
+    },
+    life: "İngilizce oyunlarda ve derslerde 'Give me the pencil, please' veya 'May I come in?' gibi kalıpları her gün kullanabilirsin.",
+    oops: [
+      ["'Close' ile 'Open' kelimelerini karıştırmak.", "Open = Aç (O harfi açık bir ağız gibi!), Close = Kapat."]
+    ],
+    fact: "İngilizcede bir şey isterken cümlenin sonuna 'please' (lütfen) eklemek çok kibar bir davranıştır.",
+    exam: { q: "“May I come in?” sorusunun Türkçe anlamı nedir?", o: ["İçeri girebilir miyim?", "Dışarı çıkabilir miyim?", "Oturabilir miyim?", "Kalemini alabilir miyim?"], a: 0, e: "Come in = içeri girmek · May I ...? = ...ebilir miyim?" },
+    sum: ["Stand up (Kalk) · Sit down (Otur)", "Open (Aç) · Close (Kapat) · Be quiet (Sessiz ol)", "May I come in? (İçeri girebilir miyim?)", "Give me ..., please. (Bana ... ver lütfen.)"],
+    links: ["ing.e2", "ing.e3"]
+  },
+
+  "din.d1": {
+    goals: ["Günlük hayatta kullandığımız dinî ifadeleri (Besmele, Selam, Hamd, Şükür, Dua) doğru yerde kullanmayı"],
+    fig: { 0: "selam" },
+    chk: {
+      0: { q: "Yemek yedikten sonra Allah'a teşekkür etmek için hangi ifadeyi söyleriz?", o: ["Elhamdülillah", "İnşallah", "Maşallah", "Estağfurullah"], a: 0, e: "Elhamdülillah = Allah'a hamdolsun / şükürler olsun." }
+    },
+    life: "Sabah evden çıkarken 'Bismillah', bir arkadaşımızla karşılaşınca 'Selamünaleyküm', güzel bir şey görünce 'Maşallah' demek günlük hayatımızı güzelleştirir.",
+    oops: [
+      ["'İnşallah' ile 'Maşallah'ı karıştırmak.", "İnşallah = Allah dilerse (gelecekteki işler için), Maşallah = Allah korusun / ne güzel (beğenilen şeyler için)."]
+    ],
+    fact: "Selam vermek sünnet, verilen selamı 'Aleykümselam' diyerek almak ise çok güzel bir sorumluluktur ve insanlar arasında sevgiyi artırır.",
+    exam: { q: "Gelecekte yapmayı planladığımız bir iş için hangi ifadeyi kullanırız?", o: ["İnşallah", "Elhamdülillah", "Sübhanallah", "Aleykümselam"], a: 0, e: "İnşallah, 'Allah izin verirse' demektir." },
+    sum: ["Besmele: hayırlı işlere başlarken", "Elhamdülillah: şükrederken", "İnşallah: gelecek planlarda · Maşallah: güzel bir şey görünce", "Selamlaşmak sevgi ve barışı artırır"],
+    links: ["din.d4", "din.d6"]
+  },
+
+  "man.l1": {
+    goals: ["Sayı ve şekil örüntülerinde artış/azalış kuralını bulmayı", "Harf-sayı şifrelerini adım adım çözmeyi"],
+    fig: { 0: "oruntu" },
+    chk: {
+      0: { q: "3, 7, 11, 15, ? örüntüsünde '?' yerine hangi sayı gelmelidir?", o: ["19", "18", "20", "17"], a: 0, e: "Her adımda +4 artıyor: 15 + 4 = 19." }
+    },
+    life: "Takvimdeki günler, müzikteki ritimler ve halı desenleri hep birer örüntüdür!",
+    oops: [
+      ["Sadece ilk iki sayıya bakıp kuralı kesinleştirmek.", "Kuralı mutlaka en az 3 ardışık terimde doğrula (bazen +2, +4, +6 gibi artabilir!)."]
+    ],
+    fact: "Doğadaki ayçiçeği çekirdekleri ve çam kozalakları bile matematiksel bir örüntü (Fibonacci) ile dizilir!",
+    exam: { q: "2, 4, 8, 16, ? örüntüsünde sıradaki sayı kaçtır?", o: ["32", "24", "20", "30"], a: 0, e: "Her sayı bir öncekinin 2 katı (×2): 16 × 2 = 32." },
+    sum: ["Ardışık sayılar arasındaki farka (+, −) veya kata (×) bak", "Kuralı en az 3 adımda kontrol et", "Şifre sorularında aynı harflerin aynı rakama geldiğini yakala"],
+    links: ["man.l2", "mat.m1"]
   }
 };

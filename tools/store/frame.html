@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <title>Puhu mağaza görseli</title>
 <style>
-  html, body { margin: 0; width: 540px; height: 960px; overflow: hidden; font-family: "Segoe UI", "Nunito", system-ui, sans-serif; }
+  @font-face { font-family: "Nunito"; src: url("/fonts/nunito-latin-ext.woff2") format("woff2"); font-weight: 200 1000; unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20C0; }
+  @font-face { font-family: "Nunito"; src: url("/fonts/nunito-latin.woff2") format("woff2"); font-weight: 200 1000; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F; }
+  html, body { margin: 0; width: 540px; height: 960px; overflow: hidden; font-family: "Nunito", "Segoe UI", system-ui, sans-serif; }
   #bg { position: absolute; inset: 0; background: linear-gradient(160deg, var(--a, #5B3FD9), var(--b, #9B5DE5)); }
   #bg i { position: absolute; border-radius: 50%; background: rgba(255,255,255,.10); }
   #cap { position: absolute; top: 40px; left: 28px; right: 28px; text-align: center; color: #fff; }
@@ -33,7 +35,11 @@ function today() { const d = new Date(); return d.getFullYear() + "-" + (d.getMo
 // Mağaza görsellerinde dolu görünen örnek bir öğrenci profili
 function demoState() {
   const best = { best: 100, plays: 3 }, ok = { best: 80, plays: 2 };
+  // Kamp ekranı için: yaklaşık üç hafta sonraki cumartesi
+  const s = new Date(); s.setDate(s.getDate() + 20); s.setDate(s.getDate() + (6 - s.getDay()));
+  const iso = s.getFullYear() + "-" + String(s.getMonth() + 1).padStart(2, "0") + "-" + String(s.getDate()).padStart(2, "0");
   return {
+    burs: { date: iso, neg: 0, res: {} },
     name: "Elif", onboarded: true, stars: 186, sound: false, big: false,
     streak: { last: today(), count: 6 }, answered: 312, correct: 271, pin: "", past: {}, exams: [], wrong: [],
     topics: { "mat.m1": best, "mat.m2": best, "mat.m3": ok, "mat.m5": ok, "tr.t1": best, "tr.t2": ok, "fen.f1": best, "fen.f3": ok, "sos.s1": ok, "ing.e1": best }
@@ -63,18 +69,20 @@ async function ask(w, text) {
 const norm = s => String(s).replace(/\[\[(\d+)\/(\d+)\]\]/g, "$1$2").replace(/<[^>]+>/g, "").replace(/[^0-9a-zçğıöşüA-ZÇĞİÖŞÜ]/g, "");
 
 const SHOTS = [
-  { a: "#5B3FD9", b: "#9B5DE5", h: "Puhu ile 5. sınıfa hazırlan! 🦉", p: "Konu anlatımı · deneme · oyun · sesli soru",
+  { a: "#5B3FD9", b: "#9B5DE5", h: "4. sınıfta Puhu yanında! 🦉", p: "Konu anlatımı · test · deneme · oyun",
     run: async w => {} },
+  { a: "#C2410C", b: "#F3722C", h: "Bursluluk Kampı 🎯", p: "10 özgün deneme, sınav sayacı, günlük program",
+    run: async w => { w.AB.go({ name: "burs" }); await sl(300); } },
   { a: "#06A77D", b: "#118AB2", h: "Konular çocuk diliyle", p: "Örnekler, ipuçları ve sesli okuma 🔊",
     run: async w => { const { click } = tools(w); click("[data-act=subject][data-s=fen]"); click("[data-act=topic][data-t=f1]"); await sl(300); } },
-  { a: "#7B2CBF", b: "#EF476F", h: "Sor, Puhu cevaplasın 💬", p: "Yaz ya da 🎤 ile sesli sor",
+  { a: "#7B2CBF", b: "#EF476F", h: "Sor, Puhu şekille anlatsın 💬", p: "Yaz ya da 🎤 ile sesli sor",
     run: async w => {
-      const { click, qa } = tools(w); click("[data-act=chat]"); await sl(300);
-      await ask(w, "Medeni hâl nedir?"); await ask(w, "125 × 4 kaç eder?");
+      const { click, qa } = tools(w); w.AB.go({ name: "chat" }); await sl(300);
+      await ask(w, "Mıknatıs nedir?");
       const first = qa(".msg.me")[0]; w.scrollTo(0, first.getBoundingClientRect().top + w.scrollY - 40); await sl(300);
     } },
   { a: "#F3722C", b: "#EF476F", h: "15 eğitici oyun 🎮", p: "Kaçış odası, laboratuvar, kesirler, kelime avı…",
-    run: async w => { const { click } = tools(w); click("[data-act=games]"); await sl(300); w.scrollTo(0, 150); await sl(200); } },
+    run: async w => { w.AB.go({ name: "games" }); await sl(300); w.scrollTo(0, 0); await sl(200); } },
   { a: "#118AB2", b: "#5B3FD9", h: "Testler ve denemeler ✏️", p: "Anında açıklama, otomatik puan",
     run: async w => {
       const { click, q, qa } = tools(w);
@@ -86,9 +94,9 @@ const SHOTS = [
       const opt = qa(".opt").find(o => right !== null && norm(o.querySelector(".ot").innerHTML) === right) || qa(".opt")[0];
       opt.click(); await sl(400); w.scrollTo(0, 0); await sl(200);
     } },
-  { a: "#9B5DE5", b: "#F15BB5", h: "257 kavramlık sözlük 📒", p: "Medeni hâl, kafiye, açınım… örnekleriyle",
+  { a: "#9B5DE5", b: "#F15BB5", h: "292 kavramlık sözlük 📒", p: "Medeni hâl, kafiye, açınım… örnekleriyle",
     run: async w => {
-      const { click, qa } = tools(w); click("[data-act=kavram]"); await sl(300);
+      const { click, qa } = tools(w); w.AB.go({ name: "kavram", s: "all", q: "" }); await sl(300);
       // rakamla başlayan kavramlar yerine "A" harfinden göster, ilk iki kavramı aç
       const L = qa(".kv-letter").find(x => x.textContent.trim() === "A");
       let d = L.nextElementSibling, k = 0;
@@ -96,7 +104,7 @@ const SHOTS = [
       w.scrollTo(0, L.getBoundingClientRect().top + w.scrollY - 92); await sl(200);
     } },
   { a: "#2B2D42", b: "#5B3FD9", h: "Geçmiş sınavlarla pratik 📂", p: "Gerçek kitapçıklar, otomatik puanlama",
-    run: async w => { const { click } = tools(w); click("[data-act=past]"); await sl(200); click("[data-act=accToggle][data-k=tevfik]"); await sl(300);
+    run: async w => { const { click } = tools(w); w.AB.go({ name: "past" }); await sl(200); click("[data-act=accToggle][data-k=tevfik]"); await sl(300);
       const m = w.document.querySelector("[data-act=mebBooks]"); w.scrollTo(0, m.getBoundingClientRect().top + w.scrollY - 100); await sl(200); } }
 ];
 
@@ -109,7 +117,11 @@ window.shot = async function (i) {
   document.getElementById("p").textContent = S.p;
   const w = await load();
   await S.run(w);
-  await sl(400);
+  // Windows bayrak emojisini "GB" diye çizer: telefonda görünen bayrak yerine uygulamanın İngilizce simgesini koy
+  const D = w.document, it = D.createTreeWalker(D.body, 4), L = [];
+  while (it.nextNode()) if (it.currentNode.data.includes("🇬🇧")) L.push(it.currentNode);
+  L.forEach(n => { const e = D.createElement("span"), px = Math.round(parseFloat(w.getComputedStyle(n.parentNode).fontSize) * 1.25); e.style.verticalAlign = "middle"; e.innerHTML = w.IC.svg("ing", px); const r = n.data.replace("🇬🇧", ""); n.data = r; n.parentNode.insertBefore(e, n); });
+  await document.fonts.ready; await sl(400);
   // uygulamanın scrollIntoView çağrısı dış sayfayı da kaydırabiliyor: çekimden önce sıfırla
   window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0;
   await sl(100);

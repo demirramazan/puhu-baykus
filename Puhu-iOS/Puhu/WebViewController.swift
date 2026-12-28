@@ -54,7 +54,33 @@ final class AssetSchemeHandler: NSObject, WKURLSchemeHandler {
     }
 
     private func respond(_ task: WKURLSchemeTask, _ url: URL, _ data: Data, _ type: String) {
-        let headers = ["Content-Type": type, "Cache-Control": "no-cache"]
+        let total = data.count
+        if let rangeHdr = task.request.value(forHTTPHeaderField: "Range"),
+           rangeHdr.hasPrefix("bytes="), total > 0 {
+            let parts = rangeHdr.dropFirst(6).split(separator: "-", omittingEmptySubsequences: false)
+            let start = max(0, Int(parts.first ?? "0") ?? 0)
+            let reqEnd = parts.count > 1 && !parts[1].isEmpty ? (Int(parts[1]) ?? (total - 1)) : (total - 1)
+            let end = min(total - 1, max(start, reqEnd))
+            let slice = data.subdata(in: start..<(end + 1))
+            let headers = [
+                "Content-Type": type,
+                "Content-Length": "\(slice.count)",
+                "Content-Range": "bytes \(start)-\(end)/\(total)",
+                "Accept-Ranges": "bytes",
+                "Cache-Control": "no-cache"
+            ]
+            let resp = HTTPURLResponse(url: url, statusCode: 206, httpVersion: "HTTP/1.1", headerFields: headers)!
+            task.didReceive(resp)
+            task.didReceive(slice)
+            task.didFinish()
+            return
+        }
+        let headers = [
+            "Content-Type": type,
+            "Content-Length": "\(total)",
+            "Accept-Ranges": "bytes",
+            "Cache-Control": "no-cache"
+        ]
         let resp = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: headers)!
         task.didReceive(resp)
         task.didReceive(data)
@@ -82,6 +108,10 @@ final class AssetSchemeHandler: NSObject, WKURLSchemeHandler {
         case "svg": return "image/svg+xml"
         case "png": return "image/png"
         case "jpg", "jpeg": return "image/jpeg"
+        case "mp3": return "audio/mpeg"
+        case "ogg": return "audio/ogg"
+        case "wav": return "audio/wav"
+        case "m4a": return "audio/mp4"
         default: return "application/octet-stream"
         }
     }

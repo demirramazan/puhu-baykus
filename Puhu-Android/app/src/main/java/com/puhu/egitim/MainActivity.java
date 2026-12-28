@@ -101,7 +101,9 @@ public class MainActivity extends Activity {
                 }
                 try {
                     InputStream in = getAssets().open("www" + path);
-                    WebResourceResponse r = new WebResourceResponse(mime(path), "utf-8", in);
+                    String m = mime(path);
+                    String enc = m.startsWith("text/") || m.equals("application/json") || m.equals("image/svg+xml") ? "utf-8" : null;
+                    WebResourceResponse r = new WebResourceResponse(m, enc, in);
                     HashMap<String, String> hd = new HashMap<>();
                     hd.put("Cache-Control", "no-cache");
                     r.setResponseHeaders(hd);
@@ -154,6 +156,8 @@ public class MainActivity extends Activity {
 
         // Android 15+ uygulamayı kenardan kenara çizer: durum çubuğu ve gezinme çubuğu boşluklarını sayfaya bildir.
         if (Build.VERSION.SDK_INT >= 35) {
+            // Tuşların arkasına sistem beyaz perde çekmesin; zemini sayfadaki alt şerit çizer
+            getWindow().setNavigationBarContrastEnforced(false);
             web.setOnApplyWindowInsetsListener((v, insets) -> {
                 Insets b = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
                 float d = getResources().getDisplayMetrics().density;
@@ -181,6 +185,7 @@ public class MainActivity extends Activity {
         }
 
         prefs = getSharedPreferences("puhu", MODE_PRIVATE);
+        if (prefs.getBoolean("dark", false)) applyDark(true);
         speechRate = prefs.getFloat("rate", 0.95f);
         // Türkçe sesi en doğal olan Google motorunu tercih et; yoksa cihazın varsayılan motoru
         initTts(isInstalled(GOOGLE_TTS) ? GOOGLE_TTS : null);
@@ -192,6 +197,28 @@ public class MainActivity extends Activity {
     private static final String GOOGLE_TTS = "com.google.android.tts";
     private static final int REQ_SPEECH = 77;
     private android.content.SharedPreferences prefs;
+
+    private boolean darkBars = false;
+
+    /** Akşam Modu: açılış zemini koyu, sistemin gezinme tuşları açık renk olur. */
+    @SuppressWarnings("deprecation")
+    private void applyDark(boolean dark) {
+        darkBars = dark;
+        int bg = Color.parseColor(dark ? "#17152B" : "#F5F2FF");
+        web.setBackgroundColor(bg);
+        // Android 14 ve öncesi: tuşların zemini uygulamadan gelir (15+ kenardan kenara, zemini sayfa çizer)
+        if (Build.VERSION.SDK_INT >= 27 && Build.VERSION.SDK_INT < 35) getWindow().setNavigationBarColor(bg);
+        if (Build.VERSION.SDK_INT >= 27 && Build.VERSION.SDK_INT < 30) {
+            View dv = getWindow().getDecorView();
+            int f = dv.getSystemUiVisibility();
+            dv.setSystemUiVisibility(dark ? f & ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : f | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        }
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController c = getWindow().getInsetsController();
+            if (c != null) c.setSystemBarsAppearance(dark ? 0 : WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
+                    WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+        }
+    }
     private float speechRate = 0.95f;
 
     private boolean isInstalled(String pkg) {
@@ -204,7 +231,7 @@ public class MainActivity extends Activity {
             int r = status == TextToSpeech.SUCCESS ? tts.setLanguage(new Locale("tr", "TR")) : TextToSpeech.LANG_NOT_SUPPORTED;
             ttsReady = r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED;
             if (!ttsReady && engine != null) { tts.shutdown(); tts = null; initTts(null); return; }
-            if (ttsReady) { tts.setSpeechRate(speechRate); tts.setPitch(1.0f); pickVoice(prefs.getString("voice", "")); listenTts(); }
+            if (ttsReady) { tts.setSpeechRate(speechRate); tts.setPitch(1.04f); pickVoice(prefs.getString("voice", "")); listenTts(); }
         };
         tts = engine == null ? new TextToSpeech(this, l) : new TextToSpeech(this, l, engine);
     }
@@ -222,6 +249,8 @@ public class MainActivity extends Activity {
                 if (v.getFeatures() != null && v.getFeatures().contains("notInstalled")) continue;
                 if (v.getName().equals(wanted)) { best = v; break; }
                 int s = v.getQuality() + (v.isNetworkConnectionRequired() ? (online ? 60 : -1000) : 0);
+                String vn = v.getName().toLowerCase(Locale.ROOT);
+                if (vn.contains("efu") || vn.contains("ama") || vn.contains("mfm")) s += 15;
                 if (s > bestScore) { bestScore = s; best = v; }
             }
             if (best != null && (tts.getVoice() == null || !best.getName().equals(tts.getVoice().getName()))) tts.setVoice(best);
@@ -323,6 +352,7 @@ public class MainActivity extends Activity {
         for (int i = from; i < items.size(); i++) {
             boolean isEn = (Boolean) items.get(i)[0];
             if (isEn != curEn && (isEn ? en : tr) != null) { try { tts.setVoice(isEn ? en : tr); } catch (Exception ignored) { } curEn = isEn; }
+            if (i > from) tts.playSilentUtterance(130, TextToSpeech.QUEUE_ADD, "sil" + i);
             tts.speak((String) items.get(i)[1], i == from ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, null, "p" + (i + 1));
         }
         if (curEn && tr != null) { try { tts.setVoice(tr); } catch (Exception ignored) { } }
@@ -494,6 +524,9 @@ public class MainActivity extends Activity {
         if (p.endsWith(".png")) return "image/png";
         if (p.endsWith(".jpg") || p.endsWith(".jpeg")) return "image/jpeg";
         if (p.endsWith(".json")) return "application/json";
+        if (p.endsWith(".mp3")) return "audio/mpeg";
+        if (p.endsWith(".ogg")) return "audio/ogg";
+        if (p.endsWith(".wav")) return "audio/wav";
         return "application/octet-stream";
     }
 
@@ -519,6 +552,7 @@ public class MainActivity extends Activity {
         fullView = null;
         if (fullCb != null) { fullCb.onCustomViewHidden(); fullCb = null; }
         setSystemBars(true);
+        applyDark(darkBars);
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
     }
 
@@ -822,6 +856,12 @@ public class MainActivity extends Activity {
     }
 
     public class Bridge {
+        @JavascriptInterface
+        public void setDark(boolean dark) {
+            prefs.edit().putBoolean("dark", dark).apply();
+            runOnUiThread(() -> applyDark(dark));
+        }
+
         @JavascriptInterface
         public void checkUpdate() {
             runOnUiThread(MainActivity.this::checkForUpdate);

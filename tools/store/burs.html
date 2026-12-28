@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Puhu · bursluluk mağaza görselleri</title>
+<!-- node store-shots.js burs [ilk-son]  · 8 görsel yan yana tek bir manzara oluşturur: kamp gecesinden zirvede sabaha -->
+<style>
+  @font-face { font-family: "Nunito"; src: url("/fonts/nunito-latin-ext.woff2") format("woff2"); font-weight: 200 1000; unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20C0; }
+  @font-face { font-family: "Nunito"; src: url("/fonts/nunito-latin.woff2") format("woff2"); font-weight: 200 1000; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F; }
+  @font-face { font-family: "Emo"; src: url("/__emoji.ttf"); }
+  html, body { margin: 0; width: 540px; height: 960px; overflow: hidden; font-family: "Nunito", "Emo", sans-serif; background: #1b1446; }
+  #manzara { position: absolute; left: 0; top: 0; width: 4320px; height: 960px; }
+  #cap { position: absolute; top: 44px; left: 24px; right: 24px; text-align: center; color: #fff; z-index: 3; }
+  #cap span { display: inline-block; font-size: 14px; font-weight: 900; letter-spacing: 1.6px; padding: 5px 15px 4px; border-radius: 99px; color: #3b1d00; background: #FFD166; }
+  #cap h1 { margin: 13px 0 0; font-size: 44px; font-weight: 900; line-height: 1.07; letter-spacing: -.8px; text-shadow: 0 3px 18px rgba(20,8,60,.45); }
+  #cap h1 b { color: #FFD166; font-weight: 900; }
+  #tel { position: absolute; left: 50%; top: 226px; width: 375px; height: 812px; padding: 9px; border-radius: 54px; z-index: 2; transform-origin: 50% 0;
+         background: linear-gradient(145deg, #4b4b5c, #14141c 28%, #0d0d13 70%, #3a3a49); box-shadow: 0 0 0 1.5px #5b5b6e inset, 0 40px 70px rgba(10,4,40,.55), 0 8px 20px rgba(10,4,40,.35); }
+  #ekran { position: relative; width: 375px; height: 812px; border-radius: 46px; overflow: hidden; background: #F5F2FF; }
+  #ekran iframe { width: 375px; height: 812px; border: 0; display: block; }
+  #durum { position: absolute; top: 0; left: 0; right: 0; height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px 0 34px; color: #fff; font-size: 14px; font-weight: 800; }
+  #durum i { position: absolute; top: 10px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #0d0d13; }
+  .rozet { position: absolute; z-index: 5; display: flex; align-items: center; gap: 9px; background: #fff; color: #241c4a; border-radius: 22px; padding: 11px 17px 11px 13px; box-shadow: 0 16px 34px rgba(10,4,40,.42); font-size: 15px; font-weight: 700; line-height: 1.1; }
+  .rozet b { display: block; font-size: 25px; font-weight: 900; color: #D9480F; line-height: 1; }
+  .rozet em { font: normal 32px "Emo"; line-height: 1; }
+  #puhu { position: absolute; z-index: 4; filter: drop-shadow(0 14px 18px rgba(10,4,40,.45)); }
+  #puhu svg { width: 100%; height: 100%; display: block; }
+</style>
+</head>
+<body>
+<div id="manzara"></div>
+<div id="cap"><span id="us"></span><h1 id="h"></h1></div>
+<div id="tel"><div id="ekran"><iframe id="app" title="Puhu"></iframe><div id="durum"><span>09:41</span><i></i><span><svg width="17" height="12" viewBox="0 0 17 12" fill="#fff"><path d="M8.5 11.5 0 3.2a12 12 0 0 1 17 0z"/></svg> <svg width="13" height="13" viewBox="0 0 13 13" fill="#fff"><path d="M13 0v13H0z"/></svg> <svg width="10" height="15" viewBox="0 0 10 15" fill="#fff" style="vertical-align:-1px"><rect x="3" width="4" height="2" rx="1"/><rect y="1.5" width="10" height="13.5" rx="2"/></svg></span></div></div></div>
+<div id="puhu"></div>
+<div id="ek"></div>
+<script>
+"use strict";
+const sl = ms => new Promise(r => setTimeout(r, ms)), $ = s => document.getElementById(s);
+
+const RESIM = location.search.includes("resim");
+// ---------- Manzara: 8 × 540 piksel, tek parça ----------
+(function () {
+  if (RESIM) { // resim kare kare sağa kayar: gece kampından zirvedeki bayrağa
+    $("manzara").innerHTML = '<img src="/__burs-arka.jpg" alt="" style="position:absolute;left:0;top:-30px;height:1020px;display:block"><div id="perde" style="position:absolute;inset:0"></div>'; $("manzara").style.width = "1813px"; return;
+  }
+  const W = 4320, H = 960; let s = 0; const r = () => (s = (s * 16807 + 11) % 2147483647) / 2147483647; s = 77;
+  const grad = (id, L) => `<linearGradient id="${id}" x1="0" x2="1" y1="0" y2="0">${L.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("")}</linearGradient>`;
+  let d = grad("ust", [[0, "#1B1450"], [.3, "#3B2391"], [.55, "#7A2F9E"], [.78, "#C2437F"], [1, "#E8663D"]]) + grad("alt", [[0, "#4B2FA8"], [.3, "#8A43C4"], [.55, "#D65A9A"], [.78, "#FF8F5C"], [1, "#FFC259"]]) +
+    '<linearGradient id="or" x1="0" x2="0" y1="0" y2="1"><stop offset=".12" stop-color="#000"/><stop offset=".72" stop-color="#fff"/></linearGradient><mask id="m"><rect width="4320" height="960" fill="url(#or)"/></mask>' +
+    '<radialGradient id="gun"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".22" stop-color="#FFE08A" stop-opacity=".9"/><stop offset="1" stop-color="#FFB347" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="ay"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>' +
+    [["t1", "#4A2E9B", "#B4508F", "#E98552"], ["t2", "#36217F", "#8A3C86", "#C4573F"], ["t3", "#22155C", "#5A2869", "#8C3A35"]].map(([i, a, b, c]) => grad(i, [[0, a], [.6, b], [1, c]])).join("");
+  let g = `<rect width="${W}" height="${H}" fill="url(#ust)"/><rect width="${W}" height="${H}" fill="url(#alt)" mask="url(#m)"/>`;
+  for (let i = 0; i < 210; i++) { const x = r() * 2700, y = r() * 560; g += `<circle cx="${x}" cy="${y}" r="${.7 + r() * 1.7}" fill="#fff" opacity="${(.85 - x / 3400) * (.4 + r() * .6)}"/>`; }
+  g += '<circle cx="478" cy="236" r="120" fill="url(#ay)"/><circle cx="478" cy="236" r="33" fill="#FFF6DC"/><circle cx="466" cy="228" r="6" fill="#EADDB8"/><circle cx="487" cy="246" r="8" fill="#EADDB8"/>';
+  g += '<circle cx="3830" cy="560" r="460" fill="url(#gun)"/>';
+  const bulut = (x, y, k, o) => `<g transform="translate(${x} ${y}) scale(${k})" fill="#fff" opacity="${o}"><ellipse cx="0" cy="0" rx="70" ry="17"/><circle cx="-22" cy="-12" r="22"/><circle cx="16" cy="-18" r="28"/></g>`;
+  [[1080, 250, .8, .13], [1625, 330, 1, .15], [2150, 240, .9, .2], [2690, 320, 1.1, .24], [3250, 250, 1, .3], [3770, 330, 1.1, .4], [4270, 250, 1, .45]].forEach(b => g += bulut(...b));
+  // sıra dağlar: sağa doğru yükselir
+  const dag = (id, taban, yuk, f, faz) => { let p = `M0 ${H}`; for (let x = 0; x <= W; x += 12) p += ` L${x} ${(taban - yuk * x / W - 46 * Math.abs(Math.sin(x / f + faz)) - 24 * Math.sin(x / (f * .37) + faz * 2)).toFixed(1)}`; return `<path d="${p} L${W} ${H}Z" fill="url(#${id})"/>`; };
+  g += dag("t1", 700, 150, 170, .4);
+  const cam = (x, y, k, c) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0-60 17-32H9L25-8H14L31 18H4V30H-4V18H-31L-14-8H-25L-9-32H-17Z" fill="${c}"/>`;
+  g += dag("t2", 790, 90, 230, 1.7);
+  for (let x = 14; x < W; x += 34 + r() * 52) g += cam(x, 800 - 90 * x / W - r() * 26, .55 + r() * .5, x < 1700 ? "#2A1A6B" : x < 3000 ? "#6A2F78" : "#A3483F");
+  g += dag("t3", 890, 40, 300, .9);
+  for (let x = 24; x < W; x += 50 + r() * 90) g += cam(x, 905 - 40 * x / W - r() * 14, .8 + r() * .7, x < 1700 ? "#170E45" : x < 3000 ? "#431D55" : "#6B2B2E");
+  $("manzara").innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><defs>${d}</defs>${g}</svg>`;
+})();
+
+// ---------- Uygulama ekranı ----------
+const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+function durum(res) {
+  const n = new Date(), s = new Date(); s.setDate(s.getDate() + 14); s.setDate(s.getDate() + (6 - s.getDay()));
+  const best = { best: 100, plays: 3 }, ok = { best: 80, plays: 2 };
+  return { burs: { date: iso(s), neg: 0, res: res || {} }, name: "Elif", onboarded: true, stars: 186, sound: false, big: false, streak: { last: n.getFullYear() + "-" + (n.getMonth() + 1) + "-" + n.getDate(), count: 6 },
+    answered: 312, correct: 271, pin: "", past: {}, exams: [], wrong: [], topics: { "mat.m1": best, "mat.m2": best, "mat.m3": ok, "tr.t1": best, "tr.t2": ok, "fen.f1": best, "sos.s1": ok, "ing.e1": best } };
+}
+async function ac(res) {
+  localStorage.setItem("puhu4", JSON.stringify(durum(res)));
+  const f = $("app"); await new Promise(r => { f.onload = r; f.src = "/index.html?t=" + Date.now(); }); await sl(350);
+  const w = f.contentWindow, st = w.document.createElement("style");
+  // Android'in emoji yazı tipi; konfeti ve bildirim kutusu yazıların üstüne binmesin
+  st.textContent = '@font-face{font-family:"Emo";src:url("/__emoji.ttf")} body,button,input,textarea,select{font-family:"Nunito","Emo",sans-serif!important} .confetti,#toast{display:none!important} *{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}';
+  w.document.head.appendChild(st); w.document.documentElement.style.setProperty("--sat", "34px");
+  if (w.speechSynthesis) w.speechSynthesis.speak = () => {};
+  return w;
+}
+const norm = s => String(s).replace(/\[\[(\d+)\/(\d+)\]\]/g, "$1$2").replace(/<[^>]+>/g, "").replace(/[^0-9a-zçğıöşüA-ZÇĞİÖŞÜ]/g, "");
+const arac = w => ({ q: s => w.document.querySelector(s), qa: s => [...w.document.querySelectorAll(s)], tik: s => { const e = w.document.querySelector(s); if (!e) throw new Error("bulunamadı: " + s); e.click(); } });
+const kay = (w, e, ust) => w.scrollTo(0, e.getBoundingClientRect().top + w.scrollY - ust);
+async function deneme(w, key) {
+  const { tik, qa, q } = arac(w), D = w.BURS_DENEME.find(d => d.key === key);
+  w.AB.go({ name: "burs" }); await sl(150); tik('[data-act=bursRun][data-k="' + key + '"]'); await sl(150); tik("[data-act=modalOk]"); await sl(250);
+  const git = i => tik('[data-act=jump][data-k="' + i + '"]');
+  const sec = dogru => {
+    const L = qa("[data-act=epick]"), m = norm(q(".qtext").innerHTML), x = D.qs.filter(k => norm(k.q) === m), c = L.find(o => x.some(k => norm(o.querySelector(".ot").innerHTML) === norm(k.o[0])));
+    if (!c) throw new Error("doğru şık bulunamadı: " + m); (dogru ? c : L.find(o => o !== c)).click();
+  };
+  return { D, git, sec };
+}
+async function sonuc(w) {
+  const { tik } = arac(w), { D, git, sec } = await deneme(w, "b7"), yanlis = [12, 19, 27], bos = [36];
+  for (let i = 0; i < D.qs.length; i++) if (!bos.includes(i)) { git(i); sec(!yanlis.includes(i)); }
+  const N = w.Date.now; w.Date.now = () => N.call(w.Date) + 47 * 60000 + 12000; // süre 47 dakika görünsün
+  tik("[data-act=finishAsk]"); await sl(150); tik("[data-act=modalOk]"); await sl(700);
+}
+const R = (x, y, e, b, t, aci) => `<div class="rozet" style="${x < 0 ? "right:" + -x : "left:" + x}px;top:${y}px;transform:rotate(${aci || 0}deg)"><em>${e}</em><div><b>${b}</b>${t}</div></div>`;
+const coz = { b1: { best: 78, n: 1, d: 1 }, b2: { best: 85, n: 2, d: 1 }, b3: { best: 82, n: 1, d: 1 } };
+
+// h: başlık (<b> sarı) · tel: [yatay kayma, dönüş, ölçek] · puhu: [sol, üst, boy, dönüş]
+const S = [
+  { us: "4. SINIF", h: "Bursluluk sınavına<br><b>Puhu ile</b> hazırlan", tel: [0, 0, 1.06], top: 318, puhu: [178, 176, 184, 0], ek: "",
+    run: async w => { w.AB.go({ name: "burs" }); await sl(200); } },
+  { us: "BURSLULUK KAMPI", h: "<b>10 deneme</b>,<br>420 özgün soru", tel: [0, -2.5, 1.09], ek: "", res: coz,
+    run: async w => { w.AB.go({ name: "burs" }); await sl(200); kay(w, w.document.querySelector(".burs-yol"), 104); await sl(100); } },
+  { us: "SÜRELİ DENEME", h: "Sınav gibi çöz,<br><b>süreni yönet</b>", tel: [0, 2.5, 1.09], ek: "",
+    run: async w => { const { git, sec } = await deneme(w, "b8"); for (let i = 0; i < 9; i++) { git(i); sec(true); } git(9); w.scrollTo(0, 0); await sl(150); } },
+  { us: "ANINDA SONUÇ", h: "Puanını ve netini<br><b>hemen gör</b>", tel: [0, -2.5, 1.09], ek: "", 
+    run: async w => { await sonuc(w); w.scrollTo(0, 0); await sl(150); } },
+  { us: "YANLIŞTAN ÖĞREN", h: "Her sorunun<br><b>açıklaması var</b>", tel: [0, 2.5, 1.09], ek: "",
+    run: async w => { const { tik, qa } = arac(w); await sonuc(w); tik("[data-act=review]"); await sl(250); kay(w, qa(".rv.bad")[0], 116); await sl(100); } },
+  { us: "KONU ANLATIMI", h: "Eksik konunu<br><b>kolayca tamamla</b>", tel: [0, -2.5, 1.09], ek: "",
+    run: async w => { const { tik } = arac(w); tik("[data-act=subject][data-s=mat]"); await sl(100); tik("[data-act=topic][data-t=m4]"); await sl(250); } },
+  { us: "PUHU'YA SOR", h: "Takılınca sor,<br><b>şekille anlatsın</b>", tel: [0, 2.5, 1.09], ek: "",
+    run: async w => { const { q, qa, tik } = arac(w); w.AB.go({ name: "chat" }); await sl(200); q("#chatIn").value = "Mıknatıs nedir?"; tik("[data-act=chatSend]"); await sl(900); kay(w, qa(".msg.me")[0], 124); await sl(200); } },
+  { us: "SINAV GÜNÜ NOTLARI", h: "Sınav gününe<br><b>hazır gir</b>", tel: [0, 0, 1.06], top: 318, puhu: [178, 176, 184, 0], ek: "", res: coz,
+    run: async w => { const { qa } = arac(w); w.AB.go({ name: "burs", not: 1 }); await sl(200); kay(w, w.document.getElementById("burs-not"), 126); await sl(100); } }
+];
+window.shotCount = S.length;
+window.shot = async function (i) {
+  const s = S[i], t = s.tel;
+  if (RESIM) { $("manzara").style.left = -(20 + 1230 * i / 7) + "px"; $("perde").style.background = `linear-gradient(rgba(${40 + 3 * i},20,${96 + 3 * i},${.5 + .045 * i}) 0, rgba(${54 + 6 * i},${26 + i},${112 + 2 * i},${.42 + .045 * i}) 190px, rgba(110,50,130,0) 500px)`; }
+  else $("manzara").style.left = -540 * i + "px"; $("us").textContent = s.us; $("h").innerHTML = s.h;
+  $("tel").style.cssText = `top:${s.top || 214}px;transform:translateX(calc(-50% + ${t[0]}px)) rotate(${t[1]}deg) scale(${t[2]})`;
+  $("ek").innerHTML = typeof s.ek === "function" ? s.ek() : s.ek;
+  const p = $("puhu"); p.style.display = s.puhu ? "" : "none";
+  if (s.puhu) { p.style.cssText += `;left:${s.puhu[0]}px;top:${s.puhu[1]}px;width:${s.puhu[2]}px;height:${s.puhu[2]}px;transform:rotate(${s.puhu[3]}deg)`; if (!p.innerHTML) p.innerHTML = await (await fetch("/__owl.svg")).text(); }
+  const w = await ac(s.res); await s.run(w);
+  await Promise.all([document.fonts.load('20px Emo', "🏆"), w.document.fonts.load('20px Emo', "🏆")]); await document.fonts.ready; await w.document.fonts.ready; await sl(250);
+  window.scrollTo(0, 0); document.documentElement.scrollTop = document.body.scrollTop = 0; await sl(60);
+  return "ok " + i;
+};
+// Öne çıkan görsel (1024 × 500): aynı manzaranın gün doğumu bölümü
+window.kapak = async function () {
+  document.documentElement.style.cssText = document.body.style.cssText = "width:512px;height:250px";
+  ["tel", "ek", "cap"].forEach(x => $(x).style.display = "none");
+  $("manzara").style.cssText = "left:-1330px;top:-318px;transform:scale(.62);transform-origin:0 0;left:-1560px;top:-330px";
+  const p = $("puhu"); p.innerHTML = await (await fetch("/__owl.svg")).text(); p.style.cssText = "left:22px;top:34px;width:196px;height:196px";
+  const y = document.createElement("div"); y.style.cssText = "position:absolute;left:232px;top:0;bottom:0;right:14px;display:flex;flex-direction:column;justify-content:center;color:#fff;z-index:5";
+  y.innerHTML = '<div style="font-size:47px;font-weight:900;line-height:.98;letter-spacing:-1px;text-shadow:0 3px 16px rgba(20,8,60,.5)">Bursluluk<br><span style="color:#FFD166">Kampı</span></div>' +
+    '<div style="font-size:16.5px;font-weight:800;margin:9px 0 11px;text-shadow:0 2px 10px rgba(20,8,60,.55)">4. sınıflar için sınav hazırlığı</div><div style="display:flex;gap:7px">' +
+    ["🏆 10 deneme", "✏️ 420 soru"].map(x => '<span style="background:#fff;color:#241c4a;border-radius:99px;padding:6px 12px 5px;font-size:14px;font-weight:900;box-shadow:0 6px 14px rgba(10,4,40,.3)">' + x + "</span>").join("") + "</div>";
+  if (RESIM) { // yazı gece göğünde, Puhu zirvede bayrağın yanında
+    $("manzara").style.cssText = "left:-6px;top:-42px;width:524px;height:295px"; const im = $("manzara").querySelector("img"); im.style.cssText = "width:524px;height:295px;display:block";
+    $("perde").style.background = "linear-gradient(90deg, rgba(34,18,88,.62), rgba(34,18,88,.42) 45%, rgba(34,18,88,0) 68%)";
+    p.style.cssText = "left:292px;top:48px;width:152px;height:152px"; y.style.left = "24px"; y.style.right = "auto"; y.style.justifyContent = "flex-start"; y.style.top = "24px";
+  }
+  document.body.appendChild(y); await document.fonts.load("20px Emo", "🏆"); await document.fonts.ready; await sl(200); return 1;
+};
+</script>
+</body>
+</html>

@@ -5,7 +5,19 @@
   "use strict";
   var A = window.AB; if (!A) return;
   var h = A.h, fmt = A.fmt, COLOR = "#2E7D5B";
-  var T = null, timer = null, warned = false;
+  var T = null, timer = null, warned = false, aud = null;
+
+  // ---------- S0 Karma Doğal Ses (23 Zengin Konu Diyalog + Diğer Bölümler Aydın) ----------
+  function useNatural() { return A.st().natV !== 0; }
+  function stopAud() {
+    if (!aud) return;
+    try { aud.onended = null; aud.onerror = null; aud.onplaying = null; aud.ontimeupdate = null; aud.pause(); aud.src = ""; } catch (e) { }
+    aud = null;
+  }
+  function audRate() {
+    var r = +(A.st().rate || 0.95);
+    return r < 0.85 ? 0.8 : r < 1.05 ? 1.0 : r < 1.25 ? 1.18 : 1.35;
+  }
 
   // ---------- metin araçları ----------
   function plain(s) { return (window.GRAFIK ? GRAFIK.oku(s) : String(s)).replace(/\[\[(\d+)\/(\d+)\]\]/g, "$1/$2").replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&[a-z]+;/g, " ").replace(/\s+/g, " ").trim(); }
@@ -27,12 +39,26 @@
   }
 
   // ---------- sahneler ----------
-  function lessonScene(S, Tp, L, first) {
-    var segs = [{ k: "title", raw: noEmoji(L.h), say: (first ? (nm() ? nm() + ", " : "") + "hadi birlikte öğrenelim! " : "") + plain(noEmoji(L.h)) + "." }];
-    sentences(L.x).forEach(function (x) { segs.push({ k: "line", raw: x }); });
-    if (L.ex) segs.push({ k: "ex", raw: L.ex, say: A.rnd(["Bir örnek verelim.", "Mesela şöyle:", "Gel, bir örnekle bakalım."]) + " " + L.ex });
-    if (L.tip) segs.push({ k: "tip", raw: L.tip, say: A.rnd(["Küçük bir ipucu:", "Sana bir sır vereyim:", "Bunu sakın unutma:"]) + " " + L.tip });
-    return { emoji: emojiOf(L.h), src: S.emoji + " " + h(S.name) + " › " + h(Tp.name), S: S, segs: segs };
+  function lessonScene(S, Tp, L, first, secIdx) {
+    var PS = window.PUHU_SES || {}, secKey = secIdx != null ? (S.key + "." + Tp.key + "." + secIdx) : "";
+    var dlg = secKey && PS.dlg && PS.dlg[secKey], ayd = secKey && PS.aydin && PS.aydin[secKey];
+    var hasNat = !!(dlg || ayd), nat = hasNat && useNatural();
+    var segs;
+    if (nat && dlg) {
+      segs = dlg.map(function (d) {
+        return { k: "dlg", who: d.who, kat: d.kat, ui: d.ui, vis: d.vis, raw: d.raw, say: d.raw, aud: d.aud };
+      });
+    } else if (nat && ayd) {
+      var body = L.x + (L.ex ? '<div class="bex"><b>Örnek</b> ' + L.ex + "</div>" : "") + (L.tip ? '<div class="btip">💡 ' + L.tip + "</div>" : "");
+      segs = [{ k: "aydin", head: noEmoji(L.h), raw: body, say: plain(noEmoji(L.h) + ". " + L.x), aud: ayd }];
+    } else {
+      segs = [{ k: "title", raw: noEmoji(L.h), say: (first ? (nm() ? nm() + ", " : "") + "hadi birlikte öğrenelim! " : "") + plain(noEmoji(L.h)) + "." }];
+      sentences(L.x).forEach(function (x) { segs.push({ k: "line", raw: x }); });
+      if (L.ex) segs.push({ k: "ex", raw: L.ex, say: A.rnd(["Bir örnek verelim.", "Mesela şöyle:", "Gel, bir örnekle bakalım."]) + " " + L.ex });
+      if (L.tip) segs.push({ k: "tip", raw: L.tip, say: A.rnd(["Küçük bir ipucu:", "Sana bir sır vereyim:", "Bunu sakın unutma:"]) + " " + L.tip });
+    }
+    var fid = window.ZG && ZG.figOf && secIdx != null ? ZG.figOf(S.key, Tp.key, secIdx) : null;
+    return { emoji: emojiOf(L.h), title: noEmoji(L.h), src: S.emoji + " " + h(S.name) + " › " + h(Tp.name), S: S, fig: fid, hasNat: hasNat, isDlg: !!(nat && dlg), segs: segs };
   }
   // Puhu'ya Sor cevabının HTML'inden sahne çıkarır (başlık, cümleler, örnek, ipucu, işlem adımları)
   function htmlScene(html, q) {
@@ -197,20 +223,45 @@
     if (hidden) { T.sus = true; T.paused = false; return; }
     T.paused = false;
     var s = seg();
+    if (s.kat && window.ZG && ZG.setKat) ZG.setKat(s.kat);
+    if (s.ui && window.ZG && ZG.setUi) ZG.setUi(s.ui[0], s.ui[1]);
     // Her cümlede farklı bir hareket: tahtayı göster, başını eğ, başını salla, kanatlarını aç
     T.g = s.k === "ask" ? "wave" : s.k === "quiz" ? "g2" : s.k === "title" ? "g4" : A.rnd(["g1", "g2", "g3", "g4", "g1"].filter(function (x) { return x !== T.g; }));
     A.render(); scrollBoard();
-    if (s.k !== "quiz" && s.k !== "ask") writeNow(s.say || s.raw);
+    if (s.k !== "quiz" && s.k !== "ask" && !s.aud) writeNow(s.say || s.raw);
     say(s.say || s.raw, function () {
       if (s.k === "quiz" && s.ans == null) return; // çocuğun cevabını bekle
       if (s.k === "ask") return;
       next();
-    }, s.k === "title" ? 450 : 220);
+    }, s.k === "title" ? 380 : 180, s.aud);
   }
-  function say(text, cb, gap) {
-    clearTimeout(timer);
+  function say(text, cb, gap, audSrc) {
+    clearTimeout(timer); stopAud();
     T.cb = cb; T.gap = gap || 380; T.t0 = Date.now(); T.wait = true;
     mood("speaking");
+    if (audSrc) {
+      try {
+        A.stopSpeak();
+        var a = new Audio(audSrc), started = false;
+        aud = a;
+        a.playbackRate = audRate();
+        a.onplaying = function () {
+          if (started || aud !== a) return;
+          started = true;
+          var durMs = a.duration && isFinite(a.duration) ? (a.duration * 1000 / (a.playbackRate || 1)) : 0;
+          writeNow(text, durMs);
+        };
+        a.onended = function () { if (aud === a) { aud = null; stopWrite(); finished(); } };
+        a.onerror = function () { if (aud === a) { aud = null; writeNow(text); say(text, cb, gap, null); } };
+        var p = a.play();
+        if (p && p.catch) p.catch(function () { if (aud === a) { aud = null; writeNow(text); say(text, cb, gap, null); } });
+        // Uzun anlatımlar (80 sn'yi bulur) kesilmesin: süre sınırı yok, yalnızca ses 8 sn hiç ilerlemezse geçilir
+        var bekci = function () { if (aud !== a) return; clearTimeout(timer); timer = setTimeout(finished, 8000); };
+        a.ontimeupdate = bekci;
+        timer = setTimeout(finished, 12000);
+        return;
+      } catch (e) { stopAud(); writeNow(text); }
+    }
     var silent = false;
     try { silent = !!(window.Android && Android.ttsOk && !Android.ttsOk()); } catch (e) { }
     if (silent) { if (!warned) { warned = true; A.toast("Telefonunda Türkçe ses yok; Puhu yazarak anlatacak 📝"); } }
@@ -226,7 +277,7 @@
   }
   // Ekran kapanınca anlatım duraklar, açılınca o cümleden devam eder
   var hidden = false;
-  function appPause() { hidden = true; stopWrite(); if (T && !T.paused && T.wait && onTalk()) { T.sus = true; T.wait = false; clearTimeout(timer); A.stopSpeak(); mood(""); } }
+  function appPause() { hidden = true; stopWrite(); stopAud(); if (T && !T.paused && T.wait && onTalk()) { T.sus = true; T.wait = false; clearTimeout(timer); A.stopSpeak(); mood(""); } }
   function appResume() { hidden = false; if (T && T.sus) { T.sus = false; if (onTalk() && !T.paused) setTimeout(function () { if (T && !T.paused && !T.wait && onTalk()) play(); }, 600); } }
   window.onAppPause = appPause; window.onAppResume = appResume;
   document.addEventListener("visibilitychange", function () { if (document.hidden) appPause(); else appResume(); });
@@ -245,7 +296,7 @@
       play();
     }
   }
-  function pause() { if (!T) return; stopWrite(); T.paused = true; T.wait = false; clearTimeout(timer); A.stopSpeak(); mood(""); A.render(); }
+  function pause() { if (!T) return; stopWrite(); stopAud(); T.paused = true; T.wait = false; clearTimeout(timer); A.stopSpeak(); mood(""); A.render(); }
   // ---------- kalemle yazma ----------
   // Tahtadaki yeni satır, kalemin ucuyla birlikte harf harf yazılır; hızı konuşmanın süresine göre ayarlanır.
   var wr = null;
@@ -256,7 +307,7 @@
     if (w.pen.parentNode) w.pen.parentNode.removeChild(w.pen);
     w.el.classList.remove("writing");
   }
-  function writeNow(text) {
+  function writeNow(text, durMs) {
     stopWrite();
     var b = document.getElementById("board"); if (!b) return;
     var el = b.querySelector(".now"); if (!el) return;
@@ -265,8 +316,8 @@
     if (!total) return;
     el.classList.add("writing");
     var pen = document.createElement("span"); pen.className = "pen"; pen.setAttribute("aria-hidden", "true"); pen.textContent = "✏️"; b.appendChild(pen);
-    var est = Math.max(1200, plain(text || "").length * 64 / (A.st().rate || 0.95));
-    var step = Math.max(14, Math.min(85, est * 0.8 / total)), per = 1;
+    var est = durMs && durMs > 400 ? durMs * 0.92 : Math.max(1200, plain(text || "").length * 64 / (A.st().rate || 0.95));
+    var step = Math.max(14, Math.min(85, est * 0.85 / total)), per = 1;
     if (step < 32) { per = Math.ceil(32 / step); step = step * per; }
     var ni = 0, ci = 0;
     function place(node, len) {
@@ -329,19 +380,20 @@
   // ---------- görünüm ----------
   function talkOwl() {
     // Parçalar ayrı gruplarda: gövde nefes alır, baş eğilir/sallanır, kanatlar el sallar ve tahtayı gösterir
+    var pal = window.AV && AV.palette ? AV.palette() : { b: "#8D5B3A", d: "#6E4528", k: "#F1D2AE" };
     return '<div class="towl-wrap"><svg class="towl" width="118" height="118" viewBox="0 0 100 100" aria-hidden="true"><g class="t-all">' +
-      '<g class="tw-l"><path d="M22 72 Q10 58 19 44" stroke="#6E4528" stroke-width="7" fill="none" stroke-linecap="round"/></g>' +
-      '<g class="tw-r"><path d="M78 72 Q90 58 81 44" stroke="#6E4528" stroke-width="7" fill="none" stroke-linecap="round"/></g>' +
-      '<ellipse cx="50" cy="58" rx="34" ry="36" fill="#8D5B3A"/><ellipse cx="50" cy="67" rx="22" ry="24" fill="#F1D2AE"/>' +
-      '<path d="M40 78 Q50 84 60 78" stroke="#D9B48C" stroke-width="2" fill="none"/><path d="M42 86 Q50 91 58 86" stroke="#D9B48C" stroke-width="2" fill="none"/>' +
+      '<g class="tw-l"><path d="M22 72 Q10 58 19 44" stroke="' + pal.d + '" stroke-width="7" fill="none" stroke-linecap="round"/></g>' +
+      '<g class="tw-r"><path d="M78 72 Q90 58 81 44" stroke="' + pal.d + '" stroke-width="7" fill="none" stroke-linecap="round"/></g>' +
+      '<ellipse cx="50" cy="58" rx="34" ry="36" fill="' + pal.b + '"/><ellipse cx="50" cy="67" rx="22" ry="24" fill="' + pal.k + '"/>' +
+      '<path d="M40 78 Q50 84 60 78" stroke="' + pal.d + '" stroke-opacity=".35" stroke-width="2" fill="none"/><path d="M42 86 Q50 91 58 86" stroke="' + pal.d + '" stroke-opacity=".35" stroke-width="2" fill="none"/>' +
       '<g class="t-head">' +
       '<ellipse class="tblush" cx="27" cy="56" rx="5" ry="3" fill="#FF8FA3"/><ellipse class="tblush" cx="73" cy="56" rx="5" ry="3" fill="#FF8FA3"/>' +
       '<circle cx="36" cy="45" r="14" fill="#fff"/><circle cx="64" cy="45" r="14" fill="#fff"/>' +
       '<g class="tpup"><circle cx="38" cy="46" r="6.5" fill="#222"/><circle cx="62" cy="46" r="6.5" fill="#222"/>' +
       '<circle cx="40" cy="43.5" r="2.2" fill="#fff"/><circle cx="64" cy="43.5" r="2.2" fill="#fff"/></g>' +
-      '<g class="tlid"><ellipse cx="36" cy="45" rx="14.5" ry="14.5" fill="#8D5B3A"/><ellipse cx="64" cy="45" rx="14.5" ry="14.5" fill="#8D5B3A"/></g>' +
+      '<g class="tlid"><ellipse cx="36" cy="45" rx="14.5" ry="14.5" fill="' + pal.b + '"/><ellipse cx="64" cy="45" rx="14.5" ry="14.5" fill="' + pal.b + '"/></g>' +
       '<g class="tjoy"><path d="M27 47 Q36 38 45 47" stroke="#222" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M55 47 Q64 38 73 47" stroke="#222" stroke-width="3.2" fill="none" stroke-linecap="round"/></g>' +
-      '<path class="tbrow" d="M25 29 Q34 25 43 29 M57 29 Q66 25 75 29" stroke="#5A3920" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+      '<path class="tbrow" d="M25 29 Q34 25 43 29 M57 29 Q66 25 75 29" stroke="' + pal.d + '" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
       '<path class="bk-l" d="M45.5 58 L54.5 58 L50 65 Z" fill="#E09400"/><path class="bk-u" d="M44 54 L56 54 L50 61 Z" fill="#FFB703"/>' +
       '<g class="tcap"><path d="M50 9 L78 19 L50 29 L22 19 Z" fill="#2B2D42"/><rect x="34" y="21" width="32" height="7" rx="2" fill="#2B2D42"/>' +
       '<path class="ttas" d="M74 20 L76 34" stroke="#FFB703" stroke-width="2"/><circle class="ttas" cx="76" cy="35" r="3" fill="#FFB703"/></g></g>' +
@@ -372,6 +424,10 @@
       case "ans": return '<div class="bans' + cls + '"' + d + "><b>✅ Cevap:</b> " + fmt(s.raw) + "</div>";
       case "why": return '<div class="bwhy' + cls + '"' + d + "><b>🔎 Neden?</b> " + fmt(s.raw) + "</div>";
       case "calc": return '<div class="bcalc' + cls + '"' + d + ">" + fmt(s.raw) + "</div>";
+      case "dlg": return '<div class="bdlg ' + (s.who || "puhu") + cls + '"' + d + '>' +
+        '<div class="bdlg-h"><b>' + (s.who === "elif" ? "👧 Elif" : "🦉 Puhu (Aydın)") + "</b>" + (s.vis ? '<span class="bvis">' + h(s.vis) + "</span>" : "") + "</div>" +
+        '<div class="bdlg-t">' + fmt(s.raw) + "</div></div>";
+      case "aydin": return '<h3 class="bt">' + fmt(s.head) + '</h3><div class="bl' + cls + '"' + d + ">" + fmt(s.raw) + "</div>";
       case "quiz": return quizHtml(s);
       case "ask": return askHtml(s);
       default: return '<p class="bl' + (s.k === "step" ? " st" : "") + cls + '"' + d + ">" + fmt(s.raw) + pie(s.raw) + "</p>";
@@ -410,35 +466,74 @@
     play: '<svg viewBox="0 0 24 24" width="28" height="28"><path d="M8 4.5v15L20 12z" fill="currentColor"/></svg>',
     pause: '<svg viewBox="0 0 24 24" width="28" height="28"><rect x="6" y="4.5" width="4.2" height="15" rx="1.4" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.4" fill="currentColor"/></svg>'
   };
+  var SPEEDS = [
+    { r: 0.75, l: "🐢 0.75×", n: "Yavaş" },
+    { r: 0.95, l: "1×", n: "Normal" },
+    { r: 1.15, l: "1.15×", n: "Hızlı" },
+    { r: 1.35, l: "🚀 1.35×", n: "Çok hızlı" }
+  ];
+  function curSpeedIdx() {
+    var r = +(A.st().rate || 0.95), best = 1, bd = 9;
+    SPEEDS.forEach(function (x, i) { var d = Math.abs(x.r - r); if (d < bd) { bd = d; best = i; } });
+    return best;
+  }
+  function setSpeed(r) {
+    var st = A.st(); st.rate = +r; A.save();
+    try { if (window.Android && Android.setRate) Android.setRate(String(st.rate)); } catch (e) { }
+  }
   function controls(s) {
     if (s.k === "ask" || T.thinking) {
       return '<div class="talk-bar ask"><div>' + (A.chatCanMic && A.chatCanMic() ? '<button class="mic" data-act="talkMic" aria-label="Sesli sor">🎤</button>' : "") +
         '<input id="talkIn" maxlength="200" placeholder="Puhu\'ya sor… (ör. fosil nedir?)" autocomplete="off" enterkeyhint="send"><button class="send" data-act="talkSend" aria-label="Gönder">➤</button></div></div>';
     }
-    var slow = (A.st().rate || 0.95) < 0.85;
-    return '<div class="talk-bar"><div class="tctl">' +
+    var si = curSpeedIdx();
+    var spd = '<div class="tspd" role="group" aria-label="Ses hızı"><span>🔊 Hız:</span>' + SPEEDS.map(function (x, i) {
+      return '<button type="button" class="sp-b' + (i === si ? " on" : "") + '" data-act="talkRate" data-r="' + x.r + '">' + x.l + "</button>";
+    }).join("") + "</div>";
+    return '<div class="talk-bar">' + spd + '<div class="tctl">' +
       '<button data-act="talkPrev" aria-label="Önceki"' + (T.i ? "" : " disabled") + ">" + ICO.prev + "</button>" +
       '<button class="big" data-act="talkPlay" aria-label="' + (T.paused ? "Devam et" : "Durdur") + '">' + (T.paused ? ICO.play : ICO.pause) + "</button>" +
-      '<button data-act="talkNext" aria-label="Sonraki">' + ICO.next + "</button>" +
-      '<button class="' + (slow ? "on" : "") + '" data-act="talkSlow" aria-label="Yavaş anlat">🐢</button></div></div>';
+      '<button data-act="talkNext" aria-label="Sonraki">' + ICO.next + "</button></div></div>";
   }
   function vTalk() {
     if (!T) { T = session([askScene("Merhaba" + (nm() ? " " + nm() : "") + "! 👋 Ben Puhu. Bana bir şey sor, sana tahtada anlatayım. Mikrofona dokunabilir ya da yazabilirsin.")]); T.scenes[0].segs[0].opts = []; }
     var p = pos(), sc = T.scenes[p.sc], s = seg();
-    var lines = T.thinking ? '<p class="bl think">🤔 Düşünüyorum…</p>' : sc.segs.slice(0, p.j + 1).map(function (x, k) { return segHtml(x, k === p.j); }).join("");
+    var figHtml = sc.fig && !T.thinking && window.ZG && ZG.figHtml ? '<div class="bfig">' + ZG.figHtml(sc.fig, "board") + "</div>" : "";
+    var lines;
+    if (T.thinking) {
+      lines = '<p class="bl think">🤔 Düşünüyorum…</p>';
+    } else if (sc.isDlg) {
+      // Diyalog sahnesi: başlık + görsel + yalnızca aktif konuşma balonu (ekrana %100 sığar!)
+      lines = '<h3 class="bt">' + fmt(sc.title || "") + "</h3>" + figHtml + segHtml(s, true);
+    } else if (sc.fig && p.j > 0 && (s.k === "line" || s.k === "ex" || s.k === "tip")) {
+      lines = segHtml(sc.segs[0], false) + figHtml + segHtml(s, true);
+    } else {
+      lines = sc.segs.slice(0, p.j + 1).map(function (x, k) {
+        return segHtml(x, k === p.j) + (k === 0 && figHtml ? figHtml : "");
+      }).join("");
+    }
     var pct = Math.round((T.i + 1) / T.flat.length * 100);
     var bubble = T.thinking ? "🙋 " + h(T.thinking) : sc.q ? "🙋 " + h(sc.q) : sc.src ? sc.src : "";
-    return A.header("🎬 Puhu Anlatıyor", COLOR, "") +
+    var vbar = "";
+    if (sc.hasNat && !T.thinking) {
+      var nat = useNatural();
+      vbar = '<div class="vbar" role="group" aria-label="Ses seçimi">' +
+        '<button type="button" class="vb' + (nat ? " on" : "") + '" data-act="talkNat" data-v="1">' + (sc.isDlg ? "🎭 Aydın & Elif" : "🎙️ Aydın") + "</button>" +
+        '<button type="button" class="vb' + (!nat ? " on" : "") + '" data-act="talkNat" data-v="0">🤖 Cihaz</button></div>';
+    }
+    return A.header("🎬 Puhu Anlatıyor", COLOR, T.flat.length > 2 ? '<span class="pill">' + (T.i + 1) + "/" + T.flat.length + "</span>" : "") +
       '<main class="talk ' + (T.g || "wave") + (T.paused ? " paused" : "") + '">' +
       '<div class="stage">' + talkOwl() + '<div class="sinfo">' + (bubble ? '<div class="sbub">' + bubble + "</div>" : "") + '<div class="tstate"></div></div></div>' +
       '<div class="board" id="board">' + (T.flat.length > 2 ? '<div class="bprog"><i style="width:' + pct + '%"></i></div>' : "") +
-      (sc.emoji && !T.thinking ? '<span class="bemoji">' + sc.emoji + "</span>" : "") + lines + "</div></main>" + controls(s);
+      vbar +
+      (sc.emoji && !T.thinking ? '<span class="bemoji">' + sc.emoji + "</span>" : "") + lines + "</div>" +
+      '<div class="btray" aria-hidden="true"><i class="ch1"></i><i class="ch2"></i><i class="ch3"></i><i class="spg"></i></div></main>' + controls(s);
   }
 
   // ---------- eylemler ----------
   function topicSession(sk, tk, from) {
-    var S = A.subj(sk), Tp = A.topic(sk, tk), scenes = [];
-    Tp.lesson.slice(+from || 0).forEach(function (L, k) { scenes.push(lessonScene(S, Tp, L, k === 0)); });
+    var S = A.subj(sk), Tp = A.topic(sk, tk), scenes = [], startIdx = +from || 0;
+    Tp.lesson.slice(startIdx).forEach(function (L, k) { scenes.push(lessonScene(S, Tp, L, k === 0, startIdx + k)); });
     var nl = scenes.length, z = quizScene(S, Tp); if (z) scenes.push(z);
     scenes.push(askScene(endText(true)));
     start(scenes, { s: sk, t: tk, nl: nl });
@@ -455,11 +550,11 @@
     return sc;
   }
   A.talk = { ask: ask, fromHtml: function (html, q) { start([htmlScene(html, q), askScene(endText())]); }, active: function () { return onTalk(); } };
-  A.onLeave.talk = function () { if (T) { T.paused = true; T.wait = false; T.thinking = null; } clearTimeout(timer); };
+  A.onLeave.talk = function () { stopAud(); if (T) { T.paused = true; T.wait = false; T.thinking = null; } clearTimeout(timer); };
   A.register({ talk: vTalk }, {
     talk: function () { T = null; A.go({ name: "talk" }); setTimeout(play, 450); },
     talkTopic: function (d) { topicSession(d.s, d.t, d.i); },
-    talkDoc: function (d) { var S = A.subj(d.s), Tp = A.topic(d.s, d.t); start([lessonScene(S, Tp, Tp.lesson[+d.i], true), askScene(endText(true))], { s: d.s, t: d.t }); T.sec = +d.i; },
+    talkDoc: function (d) { var S = A.subj(d.s), Tp = A.topic(d.s, d.t); start([lessonScene(S, Tp, Tp.lesson[+d.i], true, +d.i), askScene(endText(true))], { s: d.s, t: d.t }); T.sec = +d.i; },
     talkTips: function (d) { examTips({ s: d.s, t: d.t }); },
     talkQuiz: quizAct = function (d) { var S = d.s ? A.subj(d.s) : null, Tp = d.t ? A.topic(d.s, d.t) : null, z = quizScene(S, Tp, null, A.rnd(["Bir soru daha geliyor!", "Sıradaki soru!", "Hazır mısın? İşte yeni soru!", "Hadi bakalım, bu soruyu da bil!"])); if (z) start([z, quizAgain(d.s ? { s: d.s, t: d.t } : {})], d.s ? { s: d.s, t: d.t } : null); },
     talkReply: function (d) {
@@ -480,6 +575,20 @@
     talkSlow: function () {
       toggleSlow(); var st = A.st();
       A.toast(st.rate < 0.85 ? "🐢 Yavaş anlatıyorum" : "🙂 Normal hızda anlatıyorum"); play();
+    },
+    talkRate: function (d) {
+      var r = +d.r; if (!r) return;
+      setSpeed(r);
+      var sp = SPEEDS.filter(function (x) { return Math.abs(x.r - r) < 0.05; })[0];
+      A.toast("🔊 Hız: " + (sp ? sp.l + " (" + sp.n + ")" : r + "×"));
+      if (aud) { try { aud.playbackRate = audRate(); } catch (e) { } A.render(); return; }
+      if (T && !T.paused) play(); else A.render();
+    },
+    talkNat: function (d) {
+      var st = A.st(); st.natV = +d.v ? 1 : 0; A.save();
+      stopAud(); A.stopSpeak();
+      A.toast(st.natV ? "🎙️ Doğal stüdyo sesi açık" : "🤖 Cihaz sesi açık");
+      if (T && T.topic) topicSession(T.topic.s, T.topic.t, 0);
     },
     talkAns: function (d) {
       var s = seg(); if (!s || s.k !== "quiz" || s.ans != null) return;

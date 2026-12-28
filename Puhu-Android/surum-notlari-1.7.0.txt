@@ -1,0 +1,7 @@
+<tr-TR>
+🎯 Bursluluk Kampı: 6 özgün deneme (260 soru), sınav sayacı, günlük program ve püf noktaları
+🎨 Yenilenen tasarım: yeni simgeler, alt menü ve sade ana ekran
+🌙 Akşam ve Kâğıt görünümü: Ayarlar'dan seç, gözün yorulmasın
+💬 Puhu'ya Sor artık şekillerle anlatıyor, sınav sorusu da soruyor
+📱 Yazılar daha okunaklı; alt tuşlu telefonlarda ekran daha düzenli
+</tr-TR>

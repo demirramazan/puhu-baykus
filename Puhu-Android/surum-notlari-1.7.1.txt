@@ -1,0 +1,6 @@
+<tr-TR>
+🎯 Bursluluk Kampı büyüdü: 4 yeni deneme ve 160 yeni özgün soru
+🏆 Artık toplam 10 deneme, 420 soru var; hepsi açıklamalı
+📊 Yeni denemelerde grafik, tablo ve mantık soruları
+⏳ Sınav tarihini seç, Puhu her güne kısa bir program hazırlasın
+</tr-TR>

@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <title>Puhu öne çıkan görsel</title>
 <style>
-  html, body { margin: 0; width: 512px; height: 250px; overflow: hidden; font-family: "Segoe UI", "Nunito", system-ui, sans-serif; }
+  @font-face { font-family: "Nunito"; src: url("/fonts/nunito-latin-ext.woff2") format("woff2"); font-weight: 200 1000; unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20C0; }
+  @font-face { font-family: "Nunito"; src: url("/fonts/nunito-latin.woff2") format("woff2"); font-weight: 200 1000; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F; }
+  html, body { margin: 0; width: 512px; height: 250px; overflow: hidden; font-family: "Nunito", "Segoe UI", system-ui, sans-serif; }
   #bg { position: absolute; inset: 0; background: linear-gradient(120deg, #5B3FD9, #9B5DE5 60%, #F15BB5); }
   #bg i { position: absolute; border-radius: 50%; background: rgba(255,255,255,.10); }
   #owl { position: absolute; left: 28px; top: 28px; width: 194px; height: 194px; border-radius: 50%; background: #FFD166;
@@ -21,15 +23,15 @@
 <div id="owl"></div>
 <div id="txt">
   <h1>Puhu</h1>
-  <h2>5. Sınıfa Hazırlık</h2>
-  <p><span class="chip">📖 Konu anlatımı</span><span class="chip">🏆 Deneme</span><span class="chip">🎮 15 oyun</span><span class="chip">💬 Puhu'ya Sor</span></p>
+  <h2>4. Sınıf · Bursluluk Hazırlık</h2>
+  <p><span class="chip">📖 Konu anlatımı</span><span class="chip">🎯 Bursluluk Kampı</span><span class="chip">🎮 15 oyun</span><span class="chip">💬 Puhu'ya Sor</span></p>
 </div>
 <iframe id="app" style="display:none"></iframe>
 <script>
 // Baykuşu uygulamanın kendi çiziminden al
 window.ready = new Promise(r => {
   const f = document.getElementById("app");
-  f.onload = () => setTimeout(() => { document.getElementById("owl").innerHTML = f.contentWindow.AB.owl(160, ""); r("ok"); }, 400);
+  f.onload = () => setTimeout(() => { document.getElementById("owl").innerHTML = f.contentWindow.AB.owl(160, ""); document.fonts.ready.then(() => r("ok")); }, 600);
   f.src = "/index.html";
 });
 </script>

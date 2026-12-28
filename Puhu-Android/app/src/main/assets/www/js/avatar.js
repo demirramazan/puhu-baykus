@@ -242,6 +242,7 @@
 
   window.AV = {
     svg: svg, tuy: tuy, ic: F, ownCount: ownCount, has: function () { return !!st().av; },
+    palette: function () { var a = av(); return COLORS[a.c] || COLORS.kahve; },
     // Seviye atlayınca açılan parçalar (rozet bildirimi için)
     gifts: function (lv) { return ITEMS.filter(function (x) { return x.lv === lv; }); }
   };

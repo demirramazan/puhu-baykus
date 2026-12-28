@@ -21,6 +21,7 @@
   function uniq(a) { var o = {}, r = []; a.forEach(function (x) { if (!o[x]) { o[x] = 1; r.push(x); } }); return r; }
   function sim(a, b) {
     if (a === b) return 1;
+    if (/^noktala/.test(a) !== /^noktala/.test(b)) return 0;   // noktalama işaretleri ≠ geometrideki nokta
     var n = Math.min(a.length, b.length); if (n < 3) return 0;
     var i = 0; while (i < n && a[i] === b[i]) i++;
     if (i === n) return n >= 4 ? 0.9 : Math.max(a.length, b.length) <= 6 ? 0.7 : 0;
@@ -129,14 +130,19 @@
   }
 
   // ---------- cevap üreticiler ----------
-  function src(S, T) { return '<span class="src">' + S.emoji + " " + h(S.name) + " › " + h(T.name) + "</span>"; }
-  function lessonMsg(d, intro) {
+  function src(S, T) {
+    var ic = window.IC && IC.has(S.key) ? IC.svg(S.key, 18) : S.emoji;
+    return '<span class="src" style="--c:' + S.color + '">' + ic + "<span>" + h(S.name) + " › " + h(T.name) + "</span></span>";
+  }
+  function lessonMsg(d, intro, hint) {
     var L = d.L;
-    return {
+    var msg = {
       html: (intro ? "<p>" + intro + "</p>" : "") + src(d.s, d.t) + "<h4>" + L.h + "</h4><div>" + fmt(L.x) + "</div>" + (L.ex ? '<div class="ex"><b>Örnek:</b> ' + fmt(L.ex) + "</div>" : "") + (L.tip ? '<span class="tip">💡 ' + fmt(L.tip) + "</span>" : ""),
       say: plain(L.h + ". " + L.x + (L.ex ? ". Örnek: " + L.ex : "") + (L.tip ? ". " + L.tip : "")),
       acts: topicActs(d.s, d.t)
     };
+    if (window.ZG && ZG.has(d.s.key, d.t.key)) msg.rich = { s: d.s.key, t: d.t.key, i: d.i >= 0 ? d.i : null, hint: hint || L.h };
+    return msg;
   }
   function topicActs(S, T) {
     var a = [{ l: "📖 Konuyu aç", act: "topic", d: { s: S.key, t: T.key } }];
@@ -155,8 +161,10 @@
     var P = A.prep(q);
     return { quiz: { P: P, S: S, T: T, ans: null }, say: plain((q.p ? q.p + ". " : "") + q.q + ". " + P.opts.map(function (o, j) { return "ABCD"[j] + ") " + o.x; }).join(". ")) };
   }
-  function calcMsg(title, result, steps, tip) {
-    return { html: "<div>" + title + '</div><div class="calc">' + result + "</div>" + (steps ? '<div class="steps">' + steps + "</div>" : "") + (tip ? '<span class="tip">💡 ' + tip + "</span>" : ""), say: plain(title + " " + result + ". " + (steps || "")) };
+  function calcMsg(title, result, steps, tip, rich) {
+    var m = { html: "<div>" + title + '</div><div class="calc">' + result + "</div>" + (steps ? '<div class="steps">' + steps + "</div>" : "") + (tip ? '<span class="tip">💡 ' + tip + "</span>" : ""), say: plain(title + " " + result + ". " + (steps || "")) };
+    if (rich && window.ZG && ZG.has(rich.s, rich.t)) m.rich = rich;
+    return m;
   }
 
   // Matematik işlemi
@@ -184,15 +192,15 @@
       var steps = b === d ? "Paydalar eşit olduğu için <b>paylar " + (op === "+" ? "toplanır" : "çıkarılır") + "</b>, payda aynen yazılır: " + fmt("[[" + a + "/" + b + "]]") + " " + op + " " + fmt("[[" + c + "/" + d + "]]") + " = " + fmt("[[" + r + "/" + b + "]]") :
         "Paydalar farklı. Önce paydaları eşitleriz (" + L + "): " + fmt("[[" + na + "/" + L + "]]") + " " + op + " " + fmt("[[" + nc + "/" + L + "]]") + " = " + fmt("[[" + r + "/" + L + "]]");
       var g = gcd(Math.abs(r), L), res = r === 0 ? "0" : fmt("[[" + r + "/" + L + "]]") + (g > 1 && r % L !== 0 ? " = " + fmt("[[" + r / g + "/" + L / g + "]]") : "") + (r % L === 0 ? " = " + r / L + " bütün" : "");
-      return calcMsg("Kesir işlemi: " + fmt("[[" + a + "/" + b + "]]") + " " + op + " " + fmt("[[" + c + "/" + d + "]]"), res, steps, b === d ? "4. sınıfta paydaları eşit kesirlerle toplama ve çıkarma yaparız." : "Paydaları farklı kesirlerle işlem 5. sınıfta ayrıntılı işlenir.");
+      return calcMsg("Kesir işlemi: " + fmt("[[" + a + "/" + b + "]]") + " " + op + " " + fmt("[[" + c + "/" + d + "]]"), res, steps, b === d ? "4. sınıfta paydaları eşit kesirlerle toplama ve çıkarma yaparız." : "Paydaları farklı kesirlerle işlem 5. sınıfta ayrıntılı işlenir.", { s: "mat", t: "m5", i: 0 });
     }
     var v;
     try { v = parseExpr(e); } catch (err) { if (err === "zero") return calcMsg("Bir sayı <b>sıfıra bölünemez</b>! 🙅", "Tanımsız", "", "0'ı herhangi bir sayıya bölersek sonuç 0'dır; ama bir sayıyı 0'a bölemeyiz."); return null; }
     var bm = /^(\d+)([+\-*/])(\d+)$/.exec(e);
     if (!bm) return calcMsg("İşlemin sonucu:", dec(v), "", "<b>İşlem önceliği:</b> önce parantez içi, sonra çarpma ve bölme, en son toplama ve çıkarma yapılır.");
     var x = +bm[1], y = +bm[3], o = bm[2];
-    if (o === "+") return calcMsg(N(x) + " + " + N(y) + " =", N(v), "Sağlama: " + N(v) + " − " + N(y) + " = " + N(x) + " ✔", "Toplarken birler basamağından başla; 10'u geçince <b>elde</b> bir sonraki basamağa eklenir.");
-    if (o === "-") return calcMsg(N(x) + " − " + N(y) + " =", N(v), v >= 0 ? "Sağlama: " + N(v) + " + " + N(y) + " = " + N(x) + " ✔" : "Küçük sayıdan büyük sayıyı çıkarınca sonuç sıfırdan küçük (eksi) olur. Bunu ileriki sınıflarda öğreneceksin.", "Üstteki rakam küçükse yanındaki basamaktan <b>onluk bozarız</b>.");
+    if (o === "+") return calcMsg(N(x) + " + " + N(y) + " =", N(v), "Sağlama: " + N(v) + " − " + N(y) + " = " + N(x) + " ✔", "Toplarken birler basamağından başla; 10'u geçince <b>elde</b> bir sonraki basamağa eklenir.", { s: "mat", t: "m2", i: 0 });
+    if (o === "-") return calcMsg(N(x) + " − " + N(y) + " =", N(v), v >= 0 ? "Sağlama: " + N(v) + " + " + N(y) + " = " + N(x) + " ✔" : "Küçük sayıdan büyük sayıyı çıkarınca sonuç sıfırdan küçük (eksi) olur. Bunu ileriki sınıflarda öğreneceksin.", "Üstteki rakam küçükse yanındaki basamaktan <b>onluk bozarız</b>.", { s: "mat", t: "m2", i: 0 });
     if (o === "*") {
       var st;
       if (y === 10 || y === 100 || y === 1000 || x === 10 || x === 100 || x === 1000) { var z = Math.max(x, y) >= 10 && [10, 100, 1000].indexOf(y) >= 0 ? y : x, other = z === y ? x : y; st = N(other) + " sayısının sağına " + (String(z).length - 1) + " tane sıfır ekleriz → " + N(v); }
@@ -202,12 +210,12 @@
         else if (b1 >= 10) { var t = b1 - b1 % 10, u = b1 % 10; st = N(a1) + " × " + N(b1) + " = (" + N(a1) + " × " + N(t) + ")" + (u ? " + (" + N(a1) + " × " + u + ")" : "") + " = " + N(a1 * t) + (u ? " + " + N(a1 * u) : "") + " = " + N(v); }
         else st = x + " tane " + y + " = " + Array(x + 1).join(y + " + ").replace(/ \+ $/, "") + " = " + v;
       }
-      return calcMsg(N(x) + " × " + N(y) + " =", N(v), st, "Çarpmada sayıların yeri değişse de sonuç değişmez: " + N(x) + " × " + N(y) + " = " + N(y) + " × " + N(x));
+      return calcMsg(N(x) + " × " + N(y) + " =", N(v), st, "Çarpmada sayıların yeri değişse de sonuç değişmez: " + N(x) + " × " + N(y) + " = " + N(y) + " × " + N(x), { s: "mat", t: "m3", i: 0 });
     }
     var q = Math.floor(x / y), r = x % y;
     return calcMsg(N(x) + " ÷ " + N(y) + " =", N(q) + (r ? ' <small>(kalan ' + N(r) + ")</small>" : ""),
       "Bölünen: " + N(x) + " · Bölen: " + N(y) + " · Bölüm: " + N(q) + " · Kalan: " + N(r) + "<br>Sağlama: " + N(y) + " × " + N(q) + (r ? " + " + N(r) : "") + " = " + N(x) + " ✔",
-      r ? "Kalan her zaman bölenden küçük olmalıdır (" + N(r) + " < " + N(y) + ")." : [10, 100, 1000].indexOf(y) >= 0 ? "10, 100, 1000'e bölerken sondan o kadar sıfır sileriz." : "Kalan 0 olduğu için " + N(x) + ", " + N(y) + "'e tam bölünür.");
+      r ? "Kalan her zaman bölenden küçük olmalıdır (" + N(r) + " < " + N(y) + ")." : [10, 100, 1000].indexOf(y) >= 0 ? "10, 100, 1000'e bölerken sondan o kadar sıfır sileriz." : "Kalan 0 olduğu için " + N(x) + ", " + N(y) + "'e tam bölünür.", { s: "mat", t: "m4", i: 0 });
   }
 
   // Birim çevirme
@@ -248,10 +256,12 @@
     }).join("<br>");
     if (pairsU.length > 1) steps += "<br>Toplam: " + dec(res) + " " + target.u;
     var tip = { uzunluk: "km → m → cm → mm: büyük birimden küçüğe giderken çarparız, küçükten büyüğe giderken böleriz.", kütle: "1 kg = 1000 g, 1 ton = 1000 kg. Yarım kilogram = 500 g.", sıvı: "1 litre = 1000 mililitre. Yarım litre = 500 mL.", zaman: "1 saat = 60 dakika, 1 dakika = 60 saniye, 1 gün = 24 saat, 1 hafta = 7 gün.", takvim: "1 yıl = 12 ay = 52 hafta = 365 gün." }[F.f];
-    return calcMsg(from + " kaç " + target.u + "?", dec(res) + " " + target.u, steps, tip);
+    return calcMsg(from + " kaç " + target.u + "?", dec(res) + " " + target.u, steps, tip, F.f === "zaman" || F.f === "takvim" ? { s: "mat", t: "m6", i: 0 } : null);
   }
 
-  function numIn(s) { var m = /(\d[\d.]*)/.exec(s.replace(/(\d)\.(?=\d{3}(?!\d))/g, "$1")); return m ? +m[1].replace(/\./g, "") : null; }
+  // "352 847" gibi boşluklu yazılan sayıyı birleştirir
+  function birlesik(s) { return String(s).replace(/(^|[^\d.,])(\d{1,3}(?: \d{3})+)(?![\d.,])/g, function (_, a, b) { return a + b.replace(/ /g, ""); }); }
+  function numIn(s) { var m = /(\d[\d.]*)/.exec(birlesik(s).replace(/(\d)\.(?=\d{3}(?!\d))/g, "$1")); return m ? +m[1].replace(/\./g, "") : null; }
   function roundIntent(t) {
     var m = /(onluğ|yüzlüğ|binliğ|onluk|yüzlük|binlik)/.exec(t); if (!m || !/yuvarla|yakın/.test(t)) return null;
     var n = numIn(t); if (n == null) return null;
@@ -269,12 +279,12 @@
   }
   function placeIntent(t) {
     if (!/basamak|sayı değeri/.test(t)) return null;
-    var nums = (t.replace(/(\d)\.(?=\d{3}(?!\d))/g, "$1").match(/\d+/g) || []).map(Number);
+    var nums = (birlesik(t).replace(/(\d)\.(?=\d{3}(?!\d))/g, "$1").match(/\d+/g) || []).map(Number);
     if (!nums.length) return null;
     var n = nums[0], s = String(n), dig = nums.length > 1 && nums[1] < 10 ? nums[1] : null, rows = [];
     for (var i = 0; i < s.length; i++) { var d = +s[i], pos = s.length - 1 - i; if (dig == null || d === dig) rows.push("<b>" + d + "</b> → " + PLACES[pos] + " basamağı · basamak değeri: <b>" + N(d * Math.pow(10, pos)) + "</b>"); }
     if (!rows.length) return calcMsg(N(n) + " sayısında " + dig + " rakamı yok 🙂", "—");
-    return calcMsg(N(n) + " sayısının basamakları:", rows.length === 1 ? rows[0].replace(/.*: /, "") : N(n), rows.join("<br>"), "<b>Sayı değeri</b> rakamın kendisidir; <b>basamak değeri</b> ise bulunduğu basamağa göre değeridir.");
+    return calcMsg(N(n) + " sayısının basamakları:", rows.length === 1 ? rows[0].replace(/.*: /, "") : N(n), rows.join("<br>"), "<b>Sayı değeri</b> rakamın kendisidir; <b>basamak değeri</b> ise bulunduğu basamağa göre değeridir.", { s: "mat", t: "m1", i: 1 });
   }
   function oddIntent(t) {
     if (!W("tek|çift", "").test(t)) return null; var n = numIn(t); if (n == null) return null;
@@ -290,7 +300,7 @@
     else return null;
     if (!b) return null;
     var part = n / b, res = part * a;
-    return calcMsg(N(n) + " sayısının " + fmt("[[" + a + "/" + b + "]]") + " kadarı:", dec(res), "1) Bütünü paydaya böleriz: " + N(n) + " ÷ " + b + " = " + dec(part) + (a > 1 ? "<br>2) Sonucu payla çarparız: " + dec(part) + " × " + a + " = " + dec(res) : ""), n % b ? "Bu sayı " + b + "'e tam bölünmüyor; 4. sınıf sorularında genelde tam bölünen sayılar seçilir." : "Bir çokluğun kesrini bulmak için önce paydaya böl, sonra payla çarp.");
+    return calcMsg(N(n) + " sayısının " + fmt("[[" + a + "/" + b + "]]") + " kadarı:", dec(res), "1) Bütünü paydaya böleriz: " + N(n) + " ÷ " + b + " = " + dec(part) + (a > 1 ? "<br>2) Sonucu payla çarparız: " + dec(part) + " × " + a + " = " + dec(res) : ""), n % b ? "Bu sayı " + b + "'e tam bölünmüyor; 4. sınıf sorularında genelde tam bölünen sayılar seçilir." : "Bir çokluğun kesrini bulmak için önce paydaya böl, sonra payla çarp.", { s: "mat", t: "m5", i: 3, hint: "şerit" });
   }
   function dictIntent(raw) {
     var t = low(raw).replace(/[?!.]/g, " ").replace(/\s+/g, " ").trim();
@@ -350,7 +360,7 @@
     });
     return KAV;
   }
-  function wordHit(qw, aw) { return qw === aw || (aw.length >= 3 && qw.indexOf(aw) === 0 && qw.length - aw.length <= 5); }
+  function wordHit(qw, aw) { return qw === aw || (aw.length >= 3 && qw.indexOf(aw) === 0 && qw.length - aw.length <= 5 && !(aw === "nokta" && qw.indexOf("noktala") === 0)); }
   function findKavram(q) {
     var qt = rawToks(q), best = null, bestLen = 0;
     kavramlar().forEach(function (K) {
@@ -400,22 +410,26 @@
   }
   function farkMsg(K1, K2) {
     var one = function (K) { return '<div class="ex"><b>📒 ' + h(K.name) + ":</b> " + fmt(K.d) + (K.ex ? "<br><i>Örnek: " + fmt(K.ex) + "</i>" : "") + "</div>"; };
-    return {
+    var m = {
       html: "İkisini yan yana koyalım 🦉" + src(K1.S, K1.T) + one(K1) + one(K2),
       say: plain(K1.name + ". " + K1.d + " " + K2.name + ". " + K2.d),
       acts: topicActs(K1.S, K1.T)
     };
+    if (window.ZG && ZG.has(K1.S.key, K1.T.key)) m.rich = { s: K1.S.key, t: K1.T.key, i: null, hint: K1.name + " " + K2.name };
+    return m;
   }
   function kavramMsg(K, q) {
     var refs = bookRefs(K.name + " " + q, K.S.key);
     var lesson = search(K.name).res.filter(function (x) { return x.d.k === "L" && x.d.i >= 0 && x.d.t === K.T; })[0];
     var tip = lesson && lesson.d.L.tip && overlap(K.d, lesson.d.L.tip) < 0.6 ? lesson.d.L.tip : "";
-    return {
+    var m = {
       html: src(K.S, K.T) + "<h4>📒 " + h(K.name) + "</h4><div>" + fmt(K.d) + "</div>" + (K.ex ? '<div class="ex"><b>Örnek:</b> ' + fmt(K.ex) + "</div>" : "") + (tip ? '<span class="tip">💡 ' + fmt(tip) + "</span>" : ""),
       say: K.name + ". " + K.d + (K.ex ? " Örnek: " + K.ex : "") + (tip ? " " + plain(tip) : ""),
       acts: topicActs(K.S, K.T),
       more: (lesson ? [{ l: "📖 Konu anlatımı: " + plain(lesson.d.L.h), act: "chatDoc", d: { s: lesson.d.s.key, t: lesson.d.t.key, i: lesson.d.i } }] : []).concat(refs)
     };
+    if (window.ZG && ZG.has(K.S.key, K.T.key)) m.rich = { s: K.S.key, t: K.T.key, i: lesson ? lesson.d.i : null, hint: K.name + " " + q };
+    return m;
   }
 
   // ---------- MEB kitaplarında sayfa bulma (dizin yalnızca sayfa numarası içerir) ----------
@@ -477,7 +491,7 @@
       return { more: bookRefs(q, bq.d.s.key), html: "Bununla ilgili bir soru biliyorum! 🦉" + src(bq.d.s, bq.d.t) + (qq.p ? '<div class="ex">' + fmt(qq.p) + "</div>" : "") + "<p><b>" + fmt(qq.q) + "</b></p><p>✅ Cevap: <b>" + fmt(qq.o[0]) + "</b></p>" + (qq.e ? '<span class="tip">💡 ' + fmt(qq.e) + "</span>" : "") + glHtml, say: plain(qq.q + ". Cevap: " + qq.o[0] + ". " + (qq.e || "")), acts: topicActs(bq.d.s, bq.d.t) };
     }
     if (bl && (bl.cov >= 0.5 || (bl.tm && bl.cov >= 0.3))) {
-      var msg = lessonMsg(bl.d, gl ? "" : null);
+      var msg = lessonMsg(bl.d, gl ? "" : null, q);
       if (glHtml) msg.html = glHtml + msg.html;
       var more = L.slice(1).filter(function (x) { return x.d.i >= 0 && x.sc >= bl.sc * 0.7 && x.cov >= 0.5 && !(x.d.t === bl.d.t && x.d.i === bl.d.i); }).slice(0, 2);
       msg.more = more.map(function (x) { return { l: "👉 " + plain(x.d.L.h), act: "chatDoc", d: { s: x.d.s.key, t: x.d.t.key, i: x.d.i } }; }).concat(bookRefs(q, bl.d.s.key));
@@ -494,7 +508,64 @@
   }
 
   // ---------- görünüm ----------
-  var SUGG = ["Mıknatıs nedir?", "Dünya'nın katmanları", "125 × 4", "456 ÷ 7", "3 km kaç metre?", "2 saat 15 dakika kaç dakika?", "3/8 + 2/8", "347'yi en yakın onluğa yuvarla", "Sıfat nedir?", "Ana fikir nasıl bulunur?", "Besinler nelerdir?", "Cesur kelimesinin zıt anlamlısı", "Elma İngilizcesi", "Bana fen sorusu sor", "Bir bilmece sor"];
+  var SUGG = ["Dünya'nın katmanları", "Mıknatıs nedir?", "Basit elektrik devresi", "Kesir nedir?", "Maddenin hâlleri", "Açılar nelerdir?", "125 × 4", "456 ÷ 7", "3 km kaç metre?", "2 saat 15 dakika kaç dakika?", "3/8 + 2/8", "Besinler nelerdir?", "Ana fikir nasıl bulunur?", "Eş anlamlı kelimeler", "Millî Mücadele", "Elma İngilizcesi", "Bana fen sorusu sor", "Bir bilmece sor"];
+  var CATS = [
+    {
+      k: "pop", l: "🌟 Popüler", items: [
+        { q: "Dünya'nın katmanları", ic: "fen", r: 1 },
+        { q: "Mıknatıs nedir?", ic: "fen", r: 1 },
+        { q: "Kesir nedir?", ic: "mat", r: 1 },
+        { q: "Basit elektrik devresi", ic: "fen", r: 1 },
+        { q: "Açılar nelerdir?", ic: "mat", r: 1 },
+        { q: "Bana fen sorusu sor", ic: "oyunlar", r: 0 }
+      ]
+    },
+    {
+      k: "fen", l: "🔬 Fen", items: [
+        { q: "Dünya'nın katmanları", ic: "fen", r: 1 },
+        { q: "Mıknatıs nedir?", ic: "fen", r: 1 },
+        { q: "Maddenin hâlleri", ic: "fen", r: 1 },
+        { q: "Basit elektrik devresi", ic: "fen", r: 1 },
+        { q: "Besinler nelerdir?", ic: "fen", r: 1 },
+        { q: "Işık kirliliği nedir?", ic: "fen", r: 1 }
+      ]
+    },
+    {
+      k: "mat", l: "🔢 Matematik", items: [
+        { q: "Kesir nedir?", ic: "mat", r: 1 },
+        { q: "Açılar nelerdir?", ic: "mat", r: 1 },
+        { q: "352 847 basamak değeri", ic: "mat", r: 1 },
+        { q: "125 × 4", ic: "mat", r: 1 },
+        { q: "3/8 + 2/8", ic: "mat", r: 1 },
+        { q: "2 saat 15 dakika kaç dakika?", ic: "mat", r: 1 }
+      ]
+    },
+    {
+      k: "dig", l: "📖 Diğer", items: [
+        { q: "Ana fikir nasıl bulunur?", ic: "tr", r: 1 },
+        { q: "Eş anlamlı kelimeler", ic: "tr", r: 1 },
+        { q: "Noktalama işaretleri", ic: "tr", r: 1 },
+        { q: "Millî Mücadele", ic: "sos", r: 0 },
+        { q: "Pusula ile yön bulma", ic: "sos", r: 1 },
+        { q: "Elma İngilizcesi", ic: "ing", r: 0 }
+      ]
+    },
+    {
+      k: "oyn", l: "🎲 Test & Bilmece", items: [
+        { q: "Bana fen sorusu sor", ic: "fen", r: 0 },
+        { q: "Bana matematik sorusu sor", ic: "mat", r: 0 },
+        { q: "Bana Türkçe sorusu sor", ic: "tr", r: 0 },
+        { q: "Bir bilmece sor", ic: "man", r: 0 },
+        { q: "Ne çalışmalıyım?", ic: "takip", r: 0 },
+        { q: "3 km kaç metre?", ic: "mat", r: 0 }
+      ]
+    }
+  ];
+  var curCat = "pop";
+  function botAvatar(mood) {
+    if (!mood && window.AV && AV.has()) return AV.svg(38);
+    return A.owl(38, "", mood || "");
+  }
   function actsHtml(acts, mi) {
     if (!acts || !acts.length) return "";
     return '<div class="msg-acts">' + acts.map(function (a) {
@@ -504,10 +575,11 @@
   }
   function msgHtml(m, i) {
     if (m.me) return '<div class="msg me">' + h(m.me) + "</div>";
-    if (m.typing) return '<div class="bot-row">' + A.owl(38) + '<div class="msg bot typing"><span></span><span></span><span></span></div></div>';
-    var body = m.html || "";
+    if (m.typing) return '<div class="bot-row">' + botAvatar() + '<div class="msg bot typing"><span></span><span></span><span></span></div></div>';
+    var body = m.html || "", mood = "";
     if (m.quiz) {
       var Z = m.quiz, raw = Z.P.raw;
+      if (Z.ans !== null) mood = Z.P.opts[Z.ans].c ? "happy" : "encourage";
       body = src(Z.S, Z.T) + (raw.p ? '<div class="ex">' + fmt(raw.p) + "</div>" : "") + "<p><b>" + fmt(raw.q) + "</b></p>" +
         '<div class="opts">' + Z.P.opts.map(function (o, j) {
           var cls = Z.ans === null ? "" : o.c ? "ok" : Z.ans === j ? "bad" : "dim";
@@ -516,40 +588,70 @@
         (Z.ans !== null ? '<div class="fb ' + (Z.P.opts[Z.ans].c ? "ok" : "bad") + '"><div><b>' + (Z.P.opts[Z.ans].c ? "Doğru! ⭐ +1" : "Olmadı, doğrusu işaretli 💚") + "</b>" + (raw.e ? "<p>" + fmt(raw.e) + "</p>" : "") + "</div></div>" : "");
       m.acts = Z.ans !== null ? [{ l: "➡️ Bir soru daha", act: "chatQuiz", d: { s: Z.S.key, t: Z.T.key } }, { l: "📖 Konuyu aç", act: "topic", d: { s: Z.S.key, t: Z.T.key } }] : null;
     }
+    if (m.rich && window.ZG && ZG.has(m.rich.s, m.rich.t)) {
+      var R = m.rich;
+      body += ZG.chatFig(R.s, R.t, R.i, R.hint);
+      if (m.richOpen) {
+        body += '<button class="rich-tg on" data-act="chatRich" data-m="' + i + '">✨ Zengin anlatımı gizle ▴</button>' + ZG.chatFull(R.s, R.t, A.cur(), i);
+      } else {
+        body += ZG.chatFact(R.s, R.t) + '<button class="rich-tg" data-act="chatRich" data-m="' + i + '">✨ Zengin Anlatım: Özet, Sık Hatalar &amp; Sınav Sorusu ▾</button>';
+      }
+    }
     if (m.reveal) body += m.shown ? '<span class="tip">✅ Cevap: <b>' + h(m.reveal) + "</b></span>" : "";
     var acts = (m.acts || []).slice();
     if (m.reveal && !m.shown) acts.unshift({ l: "👀 Cevabı göster", act: "chatReveal", d: {} });
     if (m.say) acts.push({ l: "🔊 Dinle", act: "chatSpeak", d: {} });
-    if (!m.quiz && m.html && A.talk) acts.push({ l: "🎬 Puhu anlatsın", act: "chatTalk", d: {} });
-    return '<div class="bot-row">' + A.owl(38) + '<div class="msg bot">' + body + actsHtml(acts, i) + actsHtml(m.more, i) + "</div></div>";
+    if (!m.quiz && m.html && A.talk) acts.push({ l: "🎬 Tahtada anlat", act: "chatTalk", d: {} });
+    return '<div class="bot-row">' + botAvatar(mood) + '<div class="msg bot">' + body + actsHtml(acts, i) + actsHtml(m.more, i) + "</div></div>";
   }
-  // Öneri kartlarında gösterilecek simge (sorunun türüne göre)
   function sugIcon(s) {
-    if (/[×÷+]|\d\/\d|yuvarla|kaç (metre|dakika)/.test(s)) return "🧮";
-    if (/İngilizce/.test(s)) return "🇬🇧";
-    if (/bilmece|soru sor/i.test(s)) return "🎲";
-    if (/Atatürk/.test(s)) return "🏛️";
-    if (/Sıfat|Ana fikir|zıt|kelime/i.test(s)) return "📝";
-    return "🔬";
+    if (/[×÷+]|\d\/\d|yuvarla|kaç (metre|dakika)|Kesir|Açı|basamak/.test(s)) return "mat";
+    if (/İngilizce/.test(s)) return "ing";
+    if (/bilmece|soru sor/i.test(s)) return "oyunlar";
+    if (/Millî|Atatürk|Pusula|yön/.test(s)) return "sos";
+    if (/Sıfat|Ana fikir|zıt|Eş anlam|Noktalama|kelime/i.test(s)) return "tr";
+    return "fen";
   }
+  var PICKS = null;
   function vChat() {
     var nm = A.st().name, empty = !LOG.length;
-    var picks = A.shuffle(SUGG.slice()).slice(0, empty ? 6 : 5);
-    var welcome = '<div class="chat-hero">' + A.owl(84, "bounce") +
+    var catObj = CATS.filter(function (x) { return x.k === curCat; })[0] || CATS[0];
+    var heroOwl = window.AV && AV.has() ? AV.svg(86, null, "bounce") : A.owl(86, "bounce", "happy");
+    var welcome = '<div class="chat-hero chat-hero2"><div class="ch-glow">' + heroOwl + "</div>" +
       "<h2>Merhaba" + (nm ? " " + h(nm) : "") + "! 👋</h2>" +
-      "<p>Ben <b>Puhu</b>. Derslerle ilgili ne merak ediyorsan sor; konu anlatımlarından cevap bulurum, işlemleri adım adım çözerim, sana soru da sorarım!</p>" +
-      '<span class="chat-safe">🔒 İnternete bağlanmaz · cevaplar uygulamanın içinden</span></div>' +
-      '<button class="talk-cta" data-act="talk">' + A.owl(46) + '<span><b>🎬 Puhu tahtada anlatsın</b><small>Sorunu sesli sor, Puhu konuşarak anlatsın</small></span><i>▶</i></button>';
-    var grid = '<div class="sug-h">Şunları sorabilirsin</div><div class="sug-grid">' + picks.map(function (s) {
-      return '<button data-act="chatAsk" data-q="' + h(s) + '"><span>' + sugIcon(s) + "</span>" + h(s) + "</button>";
+      "<p>Ben <b>Puhu</b>! Konuları <b>etkileşimli şekillerle</b> anlatırım, işlemleri adım adım çözerim, istersen sana mini test de yaparım.</p>" +
+      '<div class="ch-badges"><span class="chat-safe">🔒 İnternetsiz &amp; Güvenli</span><span class="chat-safe hi">✨ Şekilli Zengin Anlatım</span></div></div>' +
+      '<button class="talk-cta talk-cta2" data-act="talk"><span class="tc-ic">' + (window.IC ? IC.svg("video", 42) : "🎬") + '</span><span><b>Puhu tahtada anlatsın</b><small>Sesli sor, Puhu yeşil tahtada çizerek anlatsın</small></span><i>▶</i></button>';
+    var catTabs = '<div class="chat-cats">' + CATS.map(function (x) {
+      return '<button class="' + (x.k === curCat ? "on" : "") + '" data-act="chatCat" data-k="' + x.k + '">' + x.l + "</button>";
     }).join("") + "</div>";
-    var row = empty ? "" : '<div class="sug-row">' + picks.map(function (s) { return '<button data-act="chatAsk" data-q="' + h(s) + '">' + sugIcon(s) + " " + h(s) + "</button>"; }).join("") + "</div>";
+    var grid = '<div class="sug-h">Merak ettiğin bir konuya dokun</div>' + catTabs + '<div class="sug-grid sug-grid2">' + catObj.items.map(function (it) {
+      var ic = window.IC && IC.has(it.ic) ? IC.svg(it.ic, 34) : "💡";
+      return '<button data-act="chatAsk" data-q="' + h(it.q) + '"><span class="sg-top">' + ic + (it.r ? '<em class="sg-rich">✨ Şekilli</em>' : "") + "</span><b>" + h(it.q) + "</b></button>";
+    }).join("") + "</div>";
+    // Öneriler yalnızca yeni soru sorulunca değişir, her dokunuşta değil
+    var nq = LOG.filter(function (m) { return m.me; }).length;
+    if (!PICKS || PICKS.n !== nq) PICKS = { n: nq, l: A.shuffle(SUGG.slice()).slice(0, 5) };
+    var picks = PICKS.l;
+    var row = empty ? "" : '<div class="sug-row">' + picks.map(function (s) {
+      var k = sugIcon(s), ic = window.IC && IC.has(k) ? IC.svg(k, 18) : "💡";
+      return '<button data-act="chatAsk" data-q="' + h(s) + '">' + ic + "<span>" + h(s) + "</span></button>";
+    }).join("") + "</div>";
     return A.header("💬 Puhu'ya Sor", COLOR, LOG.length ? '<button class="icon-btn emo" data-act="chatClear" aria-label="Sohbeti temizle">🧹</button>' : "") +
       '<main class="wrap chat2"><div class="chat" id="chat">' + (empty ? welcome + grid : LOG.map(msgHtml).join("")) + "</div></main>" +
       '<div class="chat-bar">' + row + "<div>" + (canMic() ? '<button class="mic' + (LISTENING ? " on" : "") + '" data-act="chatMic" aria-label="Sesli sor">🎤</button>' : "") +
-      '<input id="chatIn" maxlength="200" placeholder="' + (canMic() ? "Yaz ya da 🎤 ile sor…" : "Sorunu yaz… (ör. fosil nedir?)") + '" autocomplete="off" enterkeyhint="send"><button class="send" data-act="chatSend" aria-label="Gönder">➤</button></div></div>';
+      '<input id="chatIn" maxlength="200" placeholder="' + (canMic() ? "Yaz ya da 🎤 ile sor…" : "Sorunu yaz… (ör. Dünya'nın katmanları)") + '" autocomplete="off" enterkeyhint="send"><button class="send" data-act="chatSend" aria-label="Gönder">➤</button></div></div>';
   }
   function toBottom() { setTimeout(function () { window.scrollTo(0, document.body.scrollHeight); }, 30); }
+  // Uzun (şekilli) cevapta sayfa sona değil sorunun başına gelir: çocuk cevabı baştan okusun
+  function toAnswer() {
+    setTimeout(function () {
+      var q = document.querySelectorAll("#chat .msg.me"), b = q[q.length - 1], top = document.querySelector(".top"), y = b ? b.getBoundingClientRect().top + window.scrollY - (top ? top.getBoundingClientRect().bottom : 0) - 10 : 1e9;
+      window.scrollTo(0, Math.min(y, document.body.scrollHeight));
+    }, 30);
+  }
+  // Kaydırmalı kategori şeridinde seçili olan görünsün
+  function catShow() { var b = document.querySelector(".chat-cats .on"), s = b && b.parentNode; if (s) s.scrollLeft = b.offsetLeft - s.offsetLeft - (s.clientWidth - b.offsetWidth) / 2; }
   function push(m) { LOG.push(m); if (LOG.length > 60) LOG.splice(0, LOG.length - 60); }
   var LISTENING = false, webRec = null;
   function canMic() {
@@ -575,12 +677,12 @@
   function ask(q, keepFocus, voice) {
     q = String(q || "").trim(); if (!q) return;
     push({ me: (voice ? "🎤 " : "") + q }); var typing = { typing: true }; push(typing);
-    A.render(); toBottom();
+    A.renderSoft(); toBottom();
     setTimeout(function () {
       var r; try { r = answer(q); } catch (e) { r = { html: "Ups, bir şeyler karıştı 🙈 Soruyu başka şekilde yazar mısın?" }; }
       var i = LOG.indexOf(typing); if (i >= 0) LOG[i] = r || { html: "🤔" };
       if (A.cur().name !== "chat") return;
-      A.render(); toBottom();
+      A.renderSoft(); toAnswer();
       if (voice && r) { var sp = r.quiz ? r.say : sayOf(r); if (sp) A.speak(sp); }
       if (keepFocus) { var inp = document.getElementById("chatIn"); if (inp) inp.focus(); }
     }, 420);
@@ -591,6 +693,13 @@
     chat: function () { A.go({ name: "chat" }); toBottom(); },
     chatSend: function () { var inp = document.getElementById("chatIn"); if (!inp) return; var v = inp.value; inp.value = ""; ask(v, true); },
     chatAsk: function (d) { ask(d.q); },
+    chatCat: function (d) { curCat = d.k || "pop"; A.sfx.tap(); A.renderSoft(); catShow(); },
+    chatRich: function (d) { var m = LOG[+d.m]; if (m) {
+      // Düğme parmağın altında kalsın
+      var sel = '.rich-tg[data-m="' + d.m + '"]', b = document.querySelector(sel), y = b ? b.getBoundingClientRect().top : 0;
+      m.richOpen = !m.richOpen; A.sfx.tap(); A.renderSoft();
+      var n = document.querySelector(sel); if (n) window.scrollBy(0, n.getBoundingClientRect().top - y);
+    } },
     chatClear: function () { LOG = []; A.render(true); },
     chatMic: function () { startMic(); },
     chatBook: function (d) {
@@ -600,15 +709,15 @@
     },
     chatTalk: function (d) { var m = LOG[+d.m], q = null; for (var k = +d.m - 1; k >= 0; k--) if (LOG[k].me) { q = LOG[k].me.replace(/^🎤 /, ""); break; } if (m && m.html && A.talk) A.talk.fromHtml(m.html, q); },
     chatSpeak: function (d) { var m = LOG[+d.m]; if (m && m.say) A.speak(m.say); },
-    chatReveal: function (d) { var m = LOG[+d.m]; if (m) { m.shown = true; A.render(); } },
-    chatDoc: function (d) { push(lessonMsg(lessonDoc(d.s, d.t, d.i))); A.render(); toBottom(); },
-    chatQuiz: function (d) { var S = d.s ? A.subj(d.s) : null, T = d.t ? A.topic(d.s, d.t) : null; push(quizMsg(S, T)); A.render(); toBottom(); },
+    chatReveal: function (d) { var m = LOG[+d.m]; if (m) { m.shown = true; A.renderSoft(); } },
+    chatDoc: function (d) { push(lessonMsg(lessonDoc(d.s, d.t, d.i))); A.renderSoft(); toBottom(); },
+    chatQuiz: function (d) { var S = d.s ? A.subj(d.s) : null, T = d.t ? A.topic(d.s, d.t) : null; push(quizMsg(S, T)); A.renderSoft(); toBottom(); },
     chatAns: function (d) {
       var m = LOG[+d.m]; if (!m || !m.quiz || m.quiz.ans !== null) return;
       var j = +d.j, ok = m.quiz.P.opts[j].c, st = A.st(); m.quiz.ans = j; st.answered++;
       if (ok) { st.correct++; st.stars++; A.touchStreak(); A.sfx.ok(); } else { A.sfx.bad(); A.addWrong(m.quiz.P.raw, { k: "chat", t: "💬 Puhu'ya Sor" }); }
       A.logAct(m.quiz.P.raw.s, 1, ok ? 1 : 0, ok ? 1 : 0);
-      A.save(); A.render();
+      A.save(); A.renderSoft();
     }
   });
   document.addEventListener("keydown", function (ev) {

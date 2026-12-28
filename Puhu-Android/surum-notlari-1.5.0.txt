@@ -1,0 +1,7 @@
+<tr-TR>
+• Puhu Anlatıyor: Puhu konuları tahtada konuşarak anlatıyor, sonunda soru soruyor
+• İngilizce kelimeler artık İngiliz aksanıyla okunuyor
+• Anlaşılmayan konular daha çok örnekle yeniden anlatılıyor, sınav ipuçları eklendi
+• Konu videoları 219'a çıktı
+• Geçmiş sınavlara yeni okullar eklendi; puan otomatik hesaplanıyor
+</tr-TR>
