@@ -1,0 +1,7 @@
+<tr-TR>
+🎧 Konuları Elif ile Puhu konuşarak anlatıyor: 159 yeni sesli durak
+✍️ Matematikte yeni "Yazarak çöz": işlemi ekranda elle ya da rakam tuşlarıyla yap
+🔢 Sesli anlatımda yanlış okunan sayılar düzeltildi
+🌟 Tahtadaki yazılar daha okunaklı
+🧩 Cevap seçince oluşan boşluk giderildi
+</tr-TR>

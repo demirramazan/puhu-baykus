@@ -71,7 +71,7 @@ Bu komut otomatik olarak:
 iPhone sürümü için web dosyalarını güncellerken: `cd tools; npm run ios`
 
 Çıktı: `Puhu-Android\app\build\outputs\bundle\release\app-release.aab`
-Her yeni yüklemede `app/build.gradle` içindeki `versionCode` bir artırılmalıdır (şu an **16**, sürüm **1.7.1**).
+Her yeni yüklemede `app/build.gradle` içindeki `versionCode` bir artırılmalıdır (şu an **17**, sürüm **1.8.0**).
 
 ---
 
