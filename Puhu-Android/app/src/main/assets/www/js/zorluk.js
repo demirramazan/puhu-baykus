@@ -8,8 +8,13 @@
 
   function plain(s) { return (window.GRAFIK ? GRAFIK.oku(s || "") : String(s || "")).replace(/\[\[(\d+)\/(\d+)\]\]/g, "$1/$2").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(); }
 
-  function score(q, subjKey, topicName) {
-    var t = plain(q.q), sc = 0;
+  // Sorunun temizlenmiş metin ölçüleri: puan ve değer aynı ölçüleri kullanır, metin bir kez temizlenir
+  function sizes(q) {
+    return { t: plain(q.q), avg: q.o.reduce(function (a, o) { return a + plain(o).length; }, 0) / q.o.length, e: plain(q.e).length };
+  }
+  function score(q, subjKey, topicName, z) {
+    z = z || sizes(q);
+    var t = z.t, sc = 0;
     if (q.p) sc += 2;
     if (t.length >= 110) sc++;
     if (t.length >= 180) sc++;
@@ -21,9 +26,8 @@
     if (VISUAL.test(t)) sc++;
     // Senaryolu (uygulama) sorusu: soru kökünden önce en az bir anlatım cümlesi var
     if (t.split(/[.!?…]\s+(?=[A-ZÇĞİÖŞÜ"“0-9])/).length >= 2) sc++;
-    var avg = q.o.reduce(function (a, o) { return a + plain(o).length; }, 0) / q.o.length;
-    if (avg > 35) sc++;
-    if (plain(q.e).length > 140) sc++;
+    if (z.avg > 35) sc++;
+    if (z.e > 140) sc++;
     if (subjKey === "man" || /yeni nesil/i.test(topicName || "")) sc++;
     return sc;
   }
@@ -33,9 +37,8 @@
     return sc <= 1 ? 1 : sc <= 3 ? 2 : 3;
   }
   // Puan eşitliklerini çözmek için sürekli bir "zorluk değeri": yapısal puan + metin, şık ve açıklama uzunlukları
-  function value(q, subjKey, topicName) {
-    var avg = q.o.reduce(function (a, o) { return a + plain(o).length; }, 0) / q.o.length;
-    return score(q, subjKey, topicName) * 100 + plain(q.q).length + plain(q.p).length / 3 + avg + plain(q.e).length / 4;
+  function value(q, sc, z) {
+    return sc * 100 + z.t.length + plain(q.p).length / 3 + z.avg + z.e / 4;
   }
   // Bir konunun sorularına seviye ver: belirgin zor sorular (puan ≥ 4) her zaman Zor; kalanlar konu içinde
   // zorluk değerine göre sıralanır: en kolay %40 Kolay, sonraki %40 Orta, en zor %20 Zor. Elle yazılmış "d" korunur.
@@ -43,8 +46,9 @@
     var free = [];
     qs.forEach(function (q) {
       if (q.d === 1 || q.d === 2 || q.d === 3) return;
-      if (score(q, subjKey, topicName) >= 4) { q.d = 3; return; }
-      free.push({ q: q, v: value(q, subjKey, topicName), s: score(q, subjKey, topicName) });
+      var z = sizes(q), sc = score(q, subjKey, topicName, z);
+      if (sc >= 4) { q.d = 3; return; }
+      free.push({ q: q, v: value(q, sc, z), s: sc });
     });
     free.sort(function (a, b) { return a.v - b.v; });
     var n = free.length;

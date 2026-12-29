@@ -42,6 +42,10 @@
   function lessonScene(S, Tp, L, first, secIdx) {
     var PS = window.PUHU_SES || {}, secKey = secIdx != null ? (S.key + "." + Tp.key + "." + secIdx) : "";
     var dlg = secKey && PS.dlg && PS.dlg[secKey], ayd = secKey && PS.aydin && PS.aydin[secKey];
+    // Kısa biçim: her satır "E Elif'in sözü" ya da "P Puhu'nun sözü"; ses adı sırasından bulunur
+    if (typeof dlg === "string") dlg = dlg.split("\n").map(function (x, i) {
+      return { who: x.charAt(0) === "E" ? "elif" : "puhu", raw: x.slice(2), vis: L.h, aud: "audio/dlg/" + secKey.replace(/\./g, "-") + "-" + i + ".ogg" };
+    });
     var hasNat = !!(dlg || ayd), nat = hasNat && useNatural();
     var segs;
     if (nat && dlg) {
@@ -235,6 +239,14 @@
       next();
     }, s.k === "title" ? 380 : 180, s.aud);
   }
+  // Sıradaki ses şimdiki çalarken hazırlanır; konuşmalar arasında bekleme olmaz
+  var pre = null;
+  function preload() {
+    var n = T && T.flat[T.i + 1], s = n && T.scenes[n.sc].segs[n.j];
+    if (!s || !s.aud) { pre = null; return; }
+    if (pre && pre.src === s.aud) return;
+    try { var a = new Audio(); a.preload = "auto"; a.src = s.aud; a.load(); pre = { src: s.aud, a: a }; } catch (e) { pre = null; }
+  }
   function say(text, cb, gap, audSrc) {
     clearTimeout(timer); stopAud();
     T.cb = cb; T.gap = gap || 380; T.t0 = Date.now(); T.wait = true;
@@ -242,12 +254,13 @@
     if (audSrc) {
       try {
         A.stopSpeak();
-        var a = new Audio(audSrc), started = false;
+        var a = pre && pre.src === audSrc && !pre.a.error ? pre.a : new Audio(audSrc), started = false;
+        pre = null;
         aud = a;
         a.playbackRate = audRate();
         a.onplaying = function () {
           if (started || aud !== a) return;
-          started = true;
+          started = true; preload();
           var durMs = a.duration && isFinite(a.duration) ? (a.duration * 1000 / (a.playbackRate || 1)) : 0;
           writeNow(text, durMs);
         };
@@ -425,7 +438,7 @@
       case "why": return '<div class="bwhy' + cls + '"' + d + "><b>🔎 Neden?</b> " + fmt(s.raw) + "</div>";
       case "calc": return '<div class="bcalc' + cls + '"' + d + ">" + fmt(s.raw) + "</div>";
       case "dlg": return '<div class="bdlg ' + (s.who || "puhu") + cls + '"' + d + '>' +
-        '<div class="bdlg-h"><b>' + (s.who === "elif" ? "👧 Elif" : "🦉 Puhu (Aydın)") + "</b>" + (s.vis ? '<span class="bvis">' + h(s.vis) + "</span>" : "") + "</div>" +
+        '<div class="bdlg-h"><b>' + (s.who === "elif" ? "👧 Elif" : "🦉 Puhu (Aydın)") + "</b>" + (s.vis ? '<span class="bvis">' + fmt(h(s.vis)) + "</span>" : "") + "</div>" +
         '<div class="bdlg-t">' + fmt(s.raw) + "</div></div>";
       case "aydin": return '<h3 class="bt">' + fmt(s.head) + '</h3><div class="bl' + cls + '"' + d + ">" + fmt(s.raw) + "</div>";
       case "quiz": return quizHtml(s);
@@ -433,9 +446,11 @@
       default: return '<p class="bl' + (s.k === "step" ? " st" : "") + cls + '"' + d + ">" + fmt(s.raw) + pie(s.raw) + "</p>";
     }
   }
+  var kgNo = 0; // tahta sorularının karalama kâğıdı numarası
   function quizHtml(s) {
     var P = s.P, raw = P.raw;
     return '<div class="bquiz">' + (raw.p ? '<div class="bpas">' + fmt(raw.p) + "</div>" : "") + '<p class="bq">❓ ' + fmt(raw.q) + "</p>" +
+      (window.KG ? KG.kart(P.kg = P.kg || "tahta" + ++kgNo, { ders: raw.s, p: raw.p, q: raw.q, o: P.opts.map(function (o) { return o.x; }), act: "talkAns", cevap: s.ans != null }) : "") +
       '<div class="bopts">' + P.opts.map(function (o, j) {
         var c = s.ans == null ? "" : o.c ? " ok" : s.ans === j ? " bad" : " dim";
         return '<button class="bopt' + c + '" data-act="talkAns" data-j="' + j + '"' + (s.ans != null ? " disabled" : "") + "><b>" + "ABCD"[j] + "</b> " + fmt(o.x) + "</button>";

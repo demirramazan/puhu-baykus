@@ -139,11 +139,11 @@
     var svg = '<svg class="kt-svg" viewBox="0 0 260 110" role="img" aria-label="Mıknatıs kutupları etkileşimi">' +
       '<rect width="260" height="110" rx="14" fill="#0F243F"/>' +
       // Sol mıknatıs (S - N)
-      '<rect x="' + lx + '" y="36" width="37" height="38" rx="6" fill="#3A86FF"/><rect x="' + (lx + 37) + '" y="36" width="37" height="38" rx="6" fill="#E63946"/>' +
+      '<rect x="' + lx + '" y="36" width="37" height="38" rx="6" fill="#1F5FD0"/><rect x="' + (lx + 37) + '" y="36" width="37" height="38" rx="6" fill="#C92A38"/>' +
       '<text x="' + (lx + 18) + '" y="61" text-anchor="middle" fill="#fff" font-size="16" font-weight="900">S</text>' +
       '<text x="' + (lx + 55) + '" y="61" text-anchor="middle" fill="#fff" font-size="16" font-weight="900">N</text>' +
       // Sağ mıknatıs (cek: S-N, it: N-S)
-      '<rect x="' + rx + '" y="36" width="37" height="38" rx="6" fill="' + (cek ? "#3A86FF" : "#E63946") + '"/><rect x="' + (rx + 37) + '" y="36" width="37" height="38" rx="6" fill="' + (cek ? "#E63946" : "#3A86FF") + '"/>' +
+      '<rect x="' + rx + '" y="36" width="37" height="38" rx="6" fill="' + (cek ? "#1F5FD0" : "#C92A38") + '"/><rect x="' + (rx + 37) + '" y="36" width="37" height="38" rx="6" fill="' + (cek ? "#C92A38" : "#1F5FD0") + '"/>' +
       '<text x="' + (rx + 18) + '" y="61" text-anchor="middle" fill="#fff" font-size="16" font-weight="900">' + (cek ? "S" : "N") + '</text>' +
       '<text x="' + (rx + 55) + '" y="61" text-anchor="middle" fill="#fff" font-size="16" font-weight="900">' + (cek ? "N" : "S") + '</text>' +
       // Oklar
@@ -218,7 +218,7 @@
       '<path d="M52 92 H30 V34 H105 M155 34 H230 V92 H155 M105 92 H78" fill="none" stroke="' + (on ? "#FFD166" : "#64748B") + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
       // Pil (sol alt)
       '<rect x="52" y="78" width="26" height="28" rx="4" fill="#2FA866"/><rect x="78" y="86" width="5" height="12" rx="1" fill="#FFD166"/>' +
-      '<text x="65" y="96" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">PİL</text>' +
+      '<text x="65" y="96" text-anchor="middle" fill="#06281A" font-size="11" font-weight="900">PİL</text>' +
       '<text x="45" y="84" fill="#94A3B8" font-size="12" font-weight="900">−</text><text x="86" y="84" fill="#FFD166" font-size="12" font-weight="900">+</text>' +
       // Ampul (üst orta)
       (on ? '<circle cx="130" cy="34" r="24" fill="#FFD166" opacity=".28"/><circle cx="130" cy="34" r="16" fill="#FFF3B0"/>' : '<circle cx="130" cy="34" r="15" fill="#334155" stroke="#94A3B8" stroke-width="2"/>') +
@@ -383,7 +383,7 @@
   function qCard(cls, title, Q, key, c) {
     var ans = (c.zg || {})[key], done = ans != null;
     return '<div class="zg-q ' + cls + '"><div class="zg-qt">' + title + "</div>" + (Q.p ? '<div class="zg-p">' + fmt(Q.p) + "</div>" : "") +
-      "<p><b>" + fmt(Q.q) + "</b></p><div class=\"zg-opts\">" +
+      "<p><b>" + fmt(Q.q) + "</b></p>" + (window.KG ? KG.kart(key, { ders: (/(?:^|\.)(mat|man)\./.exec(key) || [])[1], p: Q.p, q: Q.q, o: Q.o, act: "zgAns", cevap: done, ses: 1 }) : "") + "<div class=\"zg-opts\">" +
       Q.o.map(function (o, j) {
         var st = !done ? "" : j === Q.a ? " ok" : j === ans ? " no" : " dim";
         return '<button class="zg-o' + st + '" data-act="zgAns" data-k="' + key + '" data-j="' + j + '"' + (done ? " disabled" : "") + ">" + "ABCD".charAt(j) + ") " + fmt(o) + "</button>";

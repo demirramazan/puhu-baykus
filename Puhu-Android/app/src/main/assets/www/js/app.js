@@ -174,10 +174,33 @@
   // Ekrandaki metni kulağa doğal gelecek şekilde okunuşa çevirir (sembol, birim, kısaltma, kesir).
   var UNIT_W = { "km²": "kilometrekare", "m²": "metrekare", "cm²": "santimetrekare", "mm²": "milimetrekare", "m³": "metreküp", "cm³": "santimetreküp", km: "kilometre", cm: "santimetre", mm: "milimetre", m: "metre", kg: "kilogram", g: "gram", mL: "mililitre", ml: "mililitre", L: "litre", sn: "saniye", dk: "dakika", sa: "saat", TL: "lira" };
   var UFRAC_P = { "½": [1, 2], "¼": [1, 4], "¾": [3, 4], "⅓": [1, 3], "⅔": [2, 3] };
+  // Sayının okunuşu: 45728 → "kırk beş bin yedi yüz yirmi sekiz"
+  function numSay(d) {
+    var n = +d, out = [], bas = ["", " bin", " milyon", " milyar"], i = 0;
+    if (!n || d.length > 12) return n ? d : "sıfır";
+    for (; n; n = Math.floor(n / 1000), i++) {
+      var u = n % 1000, y = Math.floor(u / 100), o = Math.floor(u / 10) % 10, b = u % 10;
+      if (!u) continue;
+      var w = (y ? (y > 1 ? NUM_W[y] + " " : "") + "yüz " : "") + (o ? ["", "on", "yirmi", "otuz", "kırk", "elli", "altmış", "yetmiş", "seksen", "doksan"][o] + " " : "") + (b ? NUM_W[b] : "");
+      out.unshift(i === 1 && u === 1 ? "bin" : w.trim() + bas[i]);
+    }
+    return (d.match(/^0+/) ? d.match(/^0+/)[0].replace(/0/g, "sıfır ") : "") + out.join(" ");
+  }
+  // Cümle sonundaki "= 8." sıra sayısı ("sekizinci") sanılmasın; "4. sınıf", "Baştan 4., sondan 6." olduğu gibi kalır
+  function numEnd(t, en) {
+    return t.replace(/(^|[^\d.,]|[^\d][.,])(\d+(?:[.,]\d+)?)(?:\.{2,}(?:\s*,)?|\.(?:\s*,)?(?=\s*$|\s+[^\sa-zçğıöşü]|\s+(?:ikide|üçte|dörtte|beşte|altıda|yedide|sekizde|dokuzda|onda) ))/g, function (m, pre, d, at) {
+      var once = t.slice(0, at) + pre, son = /^\s*$/.test(t.slice(at + m.length)), sonra = t.slice(at + m.length).trim();
+      if (/(baştan|sondan|soldan|sağdan)\s*$/i.test(once) || /^(Sınıf|Dünya|Yüzyıl|Ünite|Bölüm|Dönem|Murat|Mehmet|Mahmut|Selim)(?![a-zçğıöşü])/.test(sonra)) return m;
+      if (en || /[.,]/.test(d)) return pre + d + (son ? "" : ",");
+      return pre + numSay(d) + (!son && /(^|[.!?:]\s*)$/.test(once) ? "," : ".");
+    });
+  }
   function speechText(html, en) {
     // İngilizce metinde "I" (ben) Roma rakamı sanılmasın
     var t = en ? plain(html).replace(/\bI(?=['’\s])/g, "\u0001") : plain(html);
-    return t
+    return numEnd(t
+      // Üçerli gruplanmış sayılar tek sayı olarak okunsun: "45 728" → "45728"
+      .replace(/(^|[^\d.,])(\d{1,3}(?: \d{3})+)(?!\d)/g, function (m, pre, d) { return pre + d.replace(/ /g, ""); })
       .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, " ve ").replace(/&quot;/g, "")
       .replace(/([½¼¾⅓⅔])(?:['’]([a-zçğıöşü]+))?/gi, function (m, c, x) { var p = UFRAC_P[c]; return p ? fracSay(p[0], p[1], x) : m; })
       .replace(/\(s\.a\.v\.?\)/gi, " sallallahu aleyhi ve sellem ").replace(/\bHz\./g, "Hazreti")
@@ -203,7 +226,7 @@
       // Parantez içleri kısa bir duraklamayla okunsun
       .replace(/\s*\(([^()]{1,120})\)/g, ", $1,")
       .replace(/\s+([.,!?;:])/g, "$1").replace(/([,;:])\s*(?=[,.!?])/g, "").replace(/([?!])\s*\./g, "$1").replace(/\.\s*\./g, ".")
-      .replace(/,{2,}/g, ",").replace(/^[\s.,]+/, "").replace(/\s+/g, " ").replace(/\u0001/g, "I").trim();
+      .replace(/,{2,}/g, ",").replace(/^[\s.,]+/, "").replace(/\s+/g, " ").replace(/\u0001/g, "I").trim(), en);
   }
   var spTok = 0;
   // ---------- İngilizce okuma ----------
@@ -356,6 +379,7 @@
   function back() {
     if (modalOpen) { closeModal(); return true; }
     if (window.PZ && PZ.close()) return true;
+    if (window.KG && KG.close()) return true;
     if (stack.length <= 1) return false;
     var c = cur();
     if (c.name === "quiz" && quiz && !quiz.finished) {
@@ -405,7 +429,7 @@
         xn = x.nextSibling;
         if (!x.isEqualNode(y) && !((k = icoKey(x)) && k === icoKey(y))) {
           if (x.nodeType === 3 && y.nodeType === 3) x.data = y.data;
-          else if (benzer(x, y)) { ozellik(x, y); morph(x, y); }
+          else if (benzer(x, y)) { ozellik(x, y); if (!/(^| )exq .*done/.test(sinif(x))) morph(x, y); }
           else a.replaceChild(y, x);
         }
         x = xn;
@@ -421,8 +445,8 @@
     return a.split(" ")[0] === b.split(" ")[0] && /typing/.test(a) === /typing/.test(b);
   }
   function ozellik(x, y) {
-    // Bu öğelerin sınıf ve biçimini kaydırma sırasında dersUI yönetir
-    if (/^(journey|lcard|lprog)\b/.test(sinif(x)) || /\blesson journey\b/.test(sinif(x)) || (x.nodeName === "I" && x.hasAttribute("data-i"))) return;
+    // Bu öğelerin sınıf ve biçimini dersUI ve exPick yönetir; silinirse kart görünmez olur, açılan cevap kapanır
+    if (/(^| )(journey|lcard|lprog|exq|exo)( |$)/.test(sinif(x)) || (x.nodeName === "I" && x.hasAttribute("data-i"))) return;
     [].slice.call(x.attributes).forEach(function (t) { if (t.name !== "open" && !y.hasAttribute(t.name)) x.removeAttribute(t.name); });
     [].slice.call(y.attributes).forEach(function (t) { if (x.getAttribute(t.name) !== t.value) x.setAttribute(t.name, t.value); });
   }
@@ -434,7 +458,7 @@
     var c = cur(), html = "", nav = hasBnav(c.name);
     var V = { home: vHome, onboard: vOnboard, subject: vSubject, topic: vTopic, quiz: vQuiz, result: vResult, review: vReview, wrong: vWrong, exams: vExams, past: vPast, videos: vVideos, player: vPlayer, pastSetup: vPastSetup, pastExam: vPastExam, pastKey: vPastKey, pastResult: vPastResult, pdfView: vPdfView, pastWait: vPastWait, mebBooks: vMebBooks, mebBook: vMebBook, lessons: vLessons, kavram: vKavram, settings: vSettings, about: vAbout, progress: vProgress };
     html = (V[c.name] || EXTRA_VIEWS[c.name] || vHome)(c);
-    if (soft) { var tp = document.createElement("template"); tp.innerHTML = html + (nav ? bnavHtml(c.name) : ""); morph($app, tp.content); return; }
+    if (soft) { var tp = document.createElement("template"); tp.innerHTML = html + (nav ? bnavHtml(c.name) : ""); morph($app, tp.content); if (window.KG) KG.sync(); fbBoy(); return; }
     $app.innerHTML = html + (nav ? bnavHtml(c.name) : "");
     document.body.classList.toggle("has-bnav", nav);
     document.documentElement.classList.toggle("big", !!st.big);
@@ -447,7 +471,11 @@
     if (scrollTop) window.scrollTo(0, 0);
     vwAttach();
     dersUI();
+    if (window.KG) KG.sync();
+    fbBoy();   // kâğıt kapandıktan sonra ölçülür
   }
+  // Cevap paneli ne kadar yer kaplıyorsa sorunun altında o kadar pay bırakılır
+  function fbBoy() { var f = document.getElementById("fb"); if (f && f.offsetHeight) document.documentElement.style.setProperty("--fbh", f.offsetHeight + "px"); }
 
   function header(title, color, right) {
     var showBack = stack.length > 1 && !hasBnav(cur().name);
@@ -519,7 +547,7 @@
       (window.AV ? '<button data-act="avatar"' + (AV.has() ? "" : ' class="new"') + '><span class="hi">' + (AV.has() ? AV.svg(34) : owl(34, "", "happy")) + "</span><b>Baykuşum</b><small>" + (AV.has() ? AV.ownCount() + " parça" : "Oluştur!") + "</small></button>" : "") +
       "</nav>" +
       "</section>" +
-      '<main class="wrap">' + (window.BURS && BURS.acik() ? BURS.kart() + oneri() : oneri() + (window.BURS ? BURS.kart() : "")) +
+      '<main class="wrap">' + (window.BURS ? BURS.kart() : "") + oneri() +
       '<h2 class="sec ilk">📚 Dersler</h2><div class="dersler">' +
       SUBJ.map(function (s) {
         return '<button style="--c:' + s.color + '" data-act="subject" data-s="' + s.key + '"><span class="e">' + ico(s.key, 42, s.emoji) + "</span><b>" + kisa(s.key) + '</b><span class="bar"><i style="width:' + subjProgress(s) + '%"></i></span></button>';
@@ -707,7 +735,7 @@
         e.target.classList.add("in");
         var d = dots[+e.target.getAttribute("data-i")]; if (d) d.classList.add("on");
       });
-    }, { threshold: 0.12 });
+    }, { rootMargin: "0px 0px 160px 0px" });   // kart ekrana girmeden belirir, altta boşluk görünmez
     [].forEach.call(ls.querySelectorAll(".lcard"), function (x) { dIO.observe(x); });
   }
   function dersScroll() {
@@ -880,7 +908,7 @@
       (Q.mode !== "practice" && S ? '<span class="chip" style="--c:' + S.color + '">' + S.emoji + " " + S.name + "</span>" : "") +
       (run >= 2 ? '<span class="qrun">🔥 ' + run + " seri</span>" : "") + levelTag(raw.d) + "</div>" +
       (raw.p ? '<div class="passage">' + fmt(raw.p) + "</div>" : "") +
-      '<div class="qcard"><div class="qtext">' + fmt(raw.q) + '</div><button class="spk" data-act="speakQ" aria-label="Soruyu oku">🔊</button></div>' +
+      '<div class="qcard"><div class="qtext">' + fmt(raw.q) + '</div><button class="spk" data-act="speakQ" aria-label="Soruyu oku">🔊</button></div>' + (window.KG ? KG.btn(Q) : "") +
       '<div class="opts">' + opts + "</div></main>" + fb;
   }
 
@@ -899,7 +927,7 @@
       '<main class="wrap quiz">' +
       '<div class="exam-meta"><span class="chip" style="--c:' + S.color + '">' + S.emoji + " " + S.name + "</span><span>Soru <b>" + (Q.i + 1) + "</b> / " + n + "</span></div>" +
       (raw.p ? '<div class="passage">' + fmt(raw.p) + "</div>" : "") +
-      '<div class="qcard"><div class="qtext">' + fmt(raw.q) + '</div><button class="spk" data-act="speakQ" aria-label="Soruyu oku">🔊</button></div>' +
+      '<div class="qcard"><div class="qtext">' + fmt(raw.q) + '</div><button class="spk" data-act="speakQ" aria-label="Soruyu oku">🔊</button></div>' + (window.KG ? KG.btn(Q) : "") +
       '<div class="opts">' + opts + "</div>" +
       '<div class="exam-tools"><button class="tool" data-act="eclear">○ Boş Bırak</button>' +
       '<button class="tool ' + (Q.flag[Q.i] ? "on" : "") + '" data-act="eflag">🚩 ' + (Q.flag[Q.i] ? "İşaretli" : "Sonra Bakacağım") + "</button></div>" +
@@ -2339,7 +2367,7 @@
   });
 
   // ---------- İhtiyaç anında yüklenen büyük veri dosyaları ----------
-  // MEB kitap dizini (~660 KB) açılışta okunmaz; ana ekran çizildikten sonra arka planda yüklenir.
+  // MEB kitap dizini (~660 KB) açılışta okunmaz; Puhu'ya Sor ya da Puhu Anlatıyor açılınca yüklenir.
   var LAZY = { mebdizin: { src: "js/data-mebdizin.js", ok: function () { return !!window.MEB_INDEX; } } }, lazyCb = {};
   function need(name, cb) {
     var L = LAZY[name]; if (!L) return;
@@ -2358,7 +2386,7 @@
     need: need, BADGES: BADGES, badge: badge,
     st: function () { return st; }, save: save, go: go, back: back, cur: cur, render: render, renderSoft: renderSoft, header: header, owl: owl,
     h: h, fmt: fmt, shuffle: shuffle, rnd: rnd, mmss: mmss, sfx: sfx, confetti: confetti, toast: toast,
-    startQuiz: startQuiz, pickFromSubject: pickFromSubject,
+    startQuiz: startQuiz, quiz: function () { return quiz; }, pickFromSubject: pickFromSubject,
     subj: subj, topic: topic, SUBJ: SUBJ, ORDER: ORDER, prep: prep, starsHtml: starsHtml, confirmModal: confirmModal,
     closeModal: closeModal, touchStreak: touchStreak, checkAch: checkAch, markStudy: markStudy, topicStatus: topicStatus, isWatched: isWatched, fmtDur: fmtDur, vidId: vidId, addWrong: addWrong, logAct: logAct, speak: speak, stopSpeak: stopSpeak, enText: function (x) { return enMark(speechText(x, true)); },
     register: function (views, acts) { var k; for (k in views) EXTRA_VIEWS[k] = views[k]; for (k in acts) ACT[k] = acts[k]; },
@@ -2376,7 +2404,7 @@
   }
   window.onUpdateReady = function () { updReady = true; offerUpdate(); };
   var render0 = render;
-  render = function (scrollTop, soft) { render0(scrollTop, soft); if (updReady) setTimeout(offerUpdate, 600); else if (cur().name === "home") setTimeout(offerReview, 1200); };
+  render = function (scrollTop, soft) { render0(scrollTop, soft); if (/^(chat|talk)$/.test(cur().name)) setTimeout(function () { need("mebdizin"); }, 600); if (updReady) setTimeout(offerUpdate, 600); else if (cur().name === "home") setTimeout(offerReview, 1200); };
 
   // ---------- Play'de puan ve yorum isteği ----------
   // Yeterince kullanılınca (7 farklı gün ve 100 soru) Play'in kendi penceresi istenir; Google'ın kuralı gereği öncesinde soru sorulmaz.
@@ -2402,6 +2430,5 @@
   // İlk çizim bütün modüller (oyunlar, takip, baykuşum…) yüklendikten sonra
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { render(true); });
   else setTimeout(function () { render(true); }, 0);
-  setTimeout(function () { need("mebdizin"); }, 2500);
   setTimeout(function () { try { if (window.Android && Android.checkUpdate) Android.checkUpdate(); } catch (e) { } }, 1500);
 })();

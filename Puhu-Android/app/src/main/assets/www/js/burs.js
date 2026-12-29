@@ -227,5 +227,5 @@
     }
   });
   document.addEventListener("change", function (ev) { if (ev.target && ev.target.id === "burs-date" && ev.target.value) tarih(ev.target.value); });
-  window.BURS = { kart: kart, acik: function () { var k = kalan(); return Date.now() < SON && k != null && k >= 0; }, KAPSAM: KAPSAM };
+  window.BURS = { kart: kart, KAPSAM: KAPSAM };
 })();
