@@ -1,0 +1,9 @@
+<tr-TR>
+🗓️ Bugünün planı: her gün 3 kısa iş, bitince sandık açılır
+🔀 Bu mu, O mu?: de/da, çevre/alan gibi 28 karışan ikili ve 168 örnek
+🧠 Mantık ve Muhakeme: 5 yeni konu, 119 yeni soru
+✏️ Geçmiş sınavları tam ekranda, sayfanın üstüne yazarak çöz
+🔔 Veli isterse günlük hatırlatıcı (başta kapalı)
+✉️ Ayarlar'da yeni "Görüş bildir"
+🦉 Tahtadaki yazı sesle birlikte ilerliyor
+</tr-TR>
