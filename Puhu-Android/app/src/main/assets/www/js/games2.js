@@ -4,7 +4,7 @@
   var A = window.AB; if (!A || !A.MATCH_SETS) return;
   var h = A.h, fmt = A.fmt;
   function G() { var st = A.st(); st.game = st.game || {}; st.game.best = st.game.best || {}; return st.game; }
-  function finish(key, stars, add) { var g = G(); g.best[key] = Math.max(g.best[key] || 0, stars); var st = A.st(); st.stars += add; A.touchStreak(); A.save(); if (stars >= 2) A.confetti(); A.sfx.win(); }
+  function finish(key, stars, add) { var g = G(); g.best[key] = Math.max(g.best[key] || 0, stars); var st = A.st(); st.stars += add; A.touchStreak(); A.save(); A.gameDone(); if (stars >= 2) A.confetti(); A.sfx.win(); }
   function ri(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function resultHtml(title, color, stars, head, lines, again) {

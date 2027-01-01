@@ -8,13 +8,14 @@ Hazırlayan: **Ramazan Demir**
 
 ## Özellikler
 - **7 ders:** Türkçe, Matematik, Fen Bilimleri, Sosyal Bilgiler, İngilizce, Din Kültürü, Mantık-Muhakeme
-- **1207 özgün soru** (MEB 4. sınıf programına uygun) + sınırsız matematik işlem sorusu, her soruda açıklama
+- **1326 özgün soru** (MEB 4. sınıf programına uygun) + sınırsız matematik işlem sorusu, her soruda açıklama
 - Çocuk diliyle **konu anlatımı**, sesli okuma (Türkçe)
 - **Deneme sınavları:** proje okulu (70 soru/120 dk), Türkçe-Mat-Fen (60 soru), bursluluk (40 soru), mini deneme, ders denemeleri
   — sınav bitene kadar cevaplar değiştirilebilir, boş bırakılabilir, işaretlenebilir
 - **Geçmiş sınavlar:** okulların kendi sitelerinde yayımladığı resmî kitapçıklar uygulama içinde açılır;
   optik cevap kâğıdı, süre ve otomatik puanlama
 - **Yönetici (veli) şifresi:** cevap anahtarları ve doğru cevaplar çocuktan korunur
+- **Bu mu, O mu? kartları:** de/da, çevre/alan gibi sık karışan 28 ikili, kolay yolu ve 168 kısa örnekle
 - **Oyunlar:** Bilgi Macerası (bölümler, 3 can), Kare Bulmaca, Eşleştirme, Hız Yarışı
 - **Video dersler:** seçilmiş YouTube oynatma listeleri uygulamanın içinde oynar
 - Yıldız, rozet, günlük seri, "Yanlışlarım" tekrar listesi

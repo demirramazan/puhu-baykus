@@ -15,7 +15,7 @@
 | 9 | iOS: Apple'ın zorunlu gizlilik bildirimi (PrivacyInfo.xcprivacy) yoktu | ✅ Eklendi: veri toplanmıyor, izleme yok |
 | 10 | iOS: MEB kitaplarının tüm sayfaları baştan çiziliyordu (yavaş, bellek sorunu) | ✅ Android gibi sayfa açıldıkça çiziliyor; aynı indirme kuralları |
 
-Zaten iyi olanlar: uygulama yalnızca `INTERNET` iznini istiyor (mikrofon izni yok; sesli soru sistemin kendi
+Zaten iyi olanlar: uygulama internet ve bildirim izni kullanıyor (bildirim yalnızca veli hatırlatıcıyı açarsa sorulur; mikrofon izni yok; sesli soru sistemin kendi
 ekranıyla yapılıyor), reklam / analiz / üçüncü taraf SDK yok, şifre düz metin saklanmıyor, kullanıcı girdileri
 ekrana yazılırken kaçış işlemi uygulanıyor, şifresiz (http) bağlantı yok.
 
@@ -114,7 +114,10 @@ reklamsız ve internetsiz de çalışan bir eğitim uygulamasıdır. Bilge bayku
 📖 Konu Anlatımları – Türkçe, Matematik, Fen Bilimleri, Sosyal Bilgiler, İngilizce ve Din Kültürü konuları,
 çocuğun anlayacağı dille, örnekler ve sesli okuma ile.
 📒 Kavram Sözlüğü – 250'den fazla kavram: medeni hâl, kafiye, açınım, iletken-yalıtkan… tanım ve örnekleriyle.
-✏️ 1.200'den Fazla Özgün Soru – Okul, bursluluk ve proje okulu sınavları tarzında; her sorunun açıklaması var.
+🗓️ Bugünün Planı – Her gün üç kısa iş: bir konu, birkaç soru, bir oyun. Bitince sandık açılır.
+🔀 Bu mu, O mu? – de/da, çevre/alan, deyim/atasözü gibi sık karışan ikililer; farkı ve kısa örnekleriyle.
+🧠 Mantık ve Muhakeme – Örüntü, şifre, tablo, terazi ve robot yolu: proje okulu sınavlarına hazırlık.
+✏️ 1.300'den Fazla Özgün Soru – Okul, bursluluk ve proje okulu sınavları tarzında; her sorunun açıklaması var.
 🎯 Bursluluk Kampı – 400'den fazla özgün soruluk denemeler, sınav gününe sayaç, günlük çalışma programı ve püf noktaları.
 🏆 Deneme Sınavları – Süre tutulan, optik formlu denemeler; bitirince otomatik puan ve yanlış analizi.
 📂 Geçmiş Sınavlar – Okulların resmî sitelerinde yayımladığı sınav kitapçıkları ve MEB çalışma kitapları

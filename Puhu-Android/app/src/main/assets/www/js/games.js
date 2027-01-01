@@ -4,7 +4,7 @@
   var A = window.AB; if (!A) return;
   var h = A.h, fmt = A.fmt;
   function G() { var st = A.st(); st.game = st.game || {}; var g = st.game; g.adv = g.adv || {}; g.cw = g.cw || {}; g.match = g.match || {}; g.speed = g.speed || { best: 0 }; return g; }
-  function addStars(n) { var st = A.st(); st.stars += n; A.touchStreak(); A.save(); }
+  function addStars(n) { var st = A.st(); st.stars += n; A.touchStreak(); A.save(); A.gameDone(); }
   var COLOR = "#F3722C";
 
   // =============== OYUN MERKEZİ ===============

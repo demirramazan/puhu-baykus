@@ -1,0 +1,33 @@
+// "Akılda tut" kartları: konunun kısa yolu ya da kodu (Puhu Anlatıyor tahtası, dersin sonunda). 4. sınıf diliyle, en çok üç satır.
+// "ders.konu": { b: başlık, k: tahtaya büyük yazılan kod, o: kodun okunuşu (gerekirse), x: [açıklama satırları] }
+window.AKILDA = {
+  "tr.t1": { b: "Ana düşünceyi bul", k: "Yazar bana ne öğretiyor?", x: ["Konu: Metin neyi anlatıyor?", "Ana düşünce: Yazar bana ne öğretmek istiyor?", "Cevap çoğu zaman metnin sonundadır."] },
+  "tr.t2": { b: "Yerine koy, dene", k: "Koy → Oku → Karar ver", o: "Koy, oku, karar ver", x: ["Kelimenin yerine şıktaki kelimeyi koy.", "Anlam aynı kaldıysa eş anlamlıdır.", "Anlam tersine döndüyse zıt anlamlıdır."] },
+  "tr.t4": { b: "“de” ayrı mı, bitişik mi?", k: "Çıkar ve oku", x: ["“de” kelimesini cümleden çıkar.", "Cümle bozulmadıysa ayrı yazılır: Ben de geldim.", "Cümle bozulduysa bitişik yazılır: Kitap evde kaldı."] },
+  "tr.t5": { b: "Sıfatı bulan soru", k: "Nasıl? Hangi? Kaç?", x: ["Bu soruları isme sor.", "Nasıl elma? Kırmızı elma.", "Kaç elma? Üç elma."] },
+  "tr.t10": { b: "Kaç hece var?", k: "Ünlü say, heceyi bul", x: ["Kelimedeki ünlü harfleri say.", "Kaç ünlü varsa o kadar hece vardır.", "ka-lem-lik: a, e, i. Üç ünlü, üç hece."] },
+  "mat.m1": { b: "Yuvarlama", k: "0-1-2-3-4 geri · 5-6-7-8-9 ileri", o: "Sıfırdan dörde kadar geri, beşten dokuza kadar ileri", x: ["Yuvarlayacağın basamağın sağına bak.", "5'ten küçükse aşağı yuvarla: 43 → 40.", "5 ya da büyükse yukarı yuvarla: 47 → 50."] },
+  "mat.m2": { b: "Çıkarmayı kontrol et", k: "Fark + Çıkan = Eksilen", o: "Fark artı çıkan, eşittir eksilen", x: ["Bulduğun farkla çıkanı topla.", "Eksilen sayıyı bulduysan işlemin doğrudur.", "52 − 17 = 35, çünkü 35 + 17 = 52."] },
+  "mat.m3": { b: "Kısa yoldan çarpma", k: "×10 → bir sıfır · ×100 → iki sıfır", o: "Onla çarparken bir sıfır, yüzle çarparken iki sıfır", x: ["Sayının sağına sıfırları ekle: 34 × 100 = 3400.", "5 ile çarpmak için 10 ile çarp, yarısını al.", "18 × 5: 180'in yarısı 90."] },
+  "mat.m4": { b: "Bölmeyi kontrol et", k: "Bölen × Bölüm + Kalan = Bölünen", o: "Bölen çarpı bölüm artı kalan, eşittir bölünen", x: ["Kalan her zaman bölenden küçüktür.", "17 ÷ 5: bölüm 3, kalan 2.", "5 × 3 + 2 = 17. Doğru!"] },
+  "mat.m5": { b: "Pay ve payda", k: "Payda aşağıda, pay yukarıda", x: ["Payda: Bütün kaç eş parça?", "Pay: Kaç parçasını aldık?", "Paydalar aynıysa payı büyük olan kesir büyüktür."] },
+  "mat.m6": { b: "Zaman ölçüleri", k: "1 saat = 60 dakika", o: "Bir saat altmış dakikadır", x: ["1 dakika 60 saniyedir.", "Yarım saat 30, çeyrek saat 15 dakikadır.", "1 gün 24 saat, 1 hafta 7 gündür."] },
+  "mat.m7": { b: "Açıları tanı", k: "Dar < 90 = Dik < Geniş", o: "Dar açı doksandan küçük, dik açı tam doksan, geniş açı doksandan büyük", x: ["Kitabın köşesi dik açıdır, 90 derece.", "Ondan küçükse dar, büyükse geniş açıdır.", "Kitabının köşesini açının üstüne koyup karşılaştır."] },
+  "mat.m8": { b: "Birimler", k: "1 km = 1000 m · 1 kg = 1000 g · 1 L = 1000 mL", o: "Bir kilometre bin metre, bir kilogram bin gram, bir litre bin mililitre", x: ["Kilo, bin demektir.", "1 metre 100 santimetredir.", "Yarım kilo 500 gramdır."] },
+  "mat.m11": { b: "Problem çözme sırası", k: "Oku → Bul → Çöz → Kontrol et", o: "Oku, bul, çöz, kontrol et", x: ["Oku: Ne verilmiş? Sayıları yaz.", "Bul: Ne isteniyor? Altını çiz.", "Sonuç mantıklı mı diye bir daha bak."] },
+  "fen.f1": { b: "Gün ve yıl", k: "Kendi → gün · Güneş → yıl", o: "Dünya kendi çevresinde dönünce gün, Güneş'in çevresinde dolanınca yıl", x: ["Kendi çevresinde bir dönüş 1 gün, yani 24 saat.", "Güneş çevresinde bir dolanış 1 yıl, 365 gün 6 saat.", "Gece ile gündüz, Dünya kendi çevresinde döndüğü için olur."] },
+  "fen.f3": { b: "Mıknatısın kutupları", k: "Aynı iter, farklı çeker", x: ["N ile N birbirini iter.", "N ile S birbirini çeker.", "Demir, nikel ve kobalt mıknatısa yapışır."] },
+  "fen.f4": { b: "Maddenin hâlleri", k: "Katı durur, sıvı akar, gaz uçar", x: ["Katının belli bir şekli vardır: taş.", "Sıvı, konulduğu kabın şeklini alır: su.", "Gaz her yere yayılır: hava."] },
+  "fen.f7": { b: "Lamba neden yanmıyor?", k: "Pil · Kablo · Anahtar · Ampul", o: "Pil, kablo, anahtar, ampul", x: ["Dördünü tek tek kontrol et.", "Anahtar kapalıysa devre tamamlanır, ampul yanar.", "Anahtar açıksa elektrik geçmez, ampul söner."] },
+  "sos.s3": { b: "Yönleri bul", k: "Sağ doğu · Sol batı · Ön kuzey · Arka güney", o: "Sağ doğu, sol batı, ön kuzey, arka güney", x: ["Sağ kolunu Güneş'in doğduğu yöne uzat.", "Sol kolun batıyı gösterir.", "Önün kuzey, arkan güneydir."] },
+  "sos.s5": { b: "Ürünün yolculuğu", k: "Üret → Dağıt → Tüket", o: "Üret, dağıt, tüket", x: ["Çiftçi buğdayı üretir.", "Kamyon unu fırına dağıtır.", "Biz ekmeği yer, yani tüketiriz."] },
+  "sos.s10": { b: "Hava mı, iklim mi?", k: "Bugün → hava · Uzun yıllar → iklim", o: "Bugünkü hava durumu, uzun yılların ortalaması iklim", x: ["Hava durumu her gün değişir.", "İklim uzun yıllar boyunca aynı kalan havadır.", "“Bugün yağmurlu” hava durumudur."] },
+  "man.l1": { b: "Örüntüde ilk iş", k: "Farkı yaz", x: ["Yan yana sayıların farkını altına yaz.", "Farklar aynıysa o kadar ekle ya da çıkar.", "Farklar büyüyorsa onların da kuralını bul."] },
+  "man.l2": { b: "Sıra sorusu", k: "Baştan + Sondan − 1", o: "Baştan artı sondan, eksi bir", x: ["Aynı kişi iki kez sayıldığı için 1 çıkarılır.", "Baştan 4., sondan 6.: 4 + 6 − 1 = 9 kişi.", "Emin olmak için noktalarla çiz."] },
+  "man.l3": { b: "Küpü hatırla", k: "6 yüz · 8 köşe · 12 ayrıt", o: "Altı yüz, sekiz köşe, on iki ayrıt", x: ["Yüz: elinle dokunduğun düz yer.", "Köşe: sivri uç.", "Zarda karşılıklı iki yüzün toplamı 7'dir."] },
+  "man.l4": { b: "Kuralı bul", k: "Bul → İki kez dene → Uygula", o: "Bul, iki kez dene, uygula", x: ["İlk örnekten bir kural düşün.", "İkinci örnekte de tutuyor mu, dene.", "Sonuçtan başa giderken işlemlerin tersini yap."] },
+  "man.l5": { b: "Tabloyla çöz", k: "Kesin olanla başla", x: ["Kişileri alt alta, seçenekleri yan yana yaz.", "Doğruya tik, olmayana çarpı koy.", "Tek boş kare kaldıysa cevap odur."] },
+  "man.l6": { b: "Terazi kuralı", k: "Bir yana ne yaparsan öbür yana da", x: ["İki kefeden aynı ağırlığı al.", "Terazi yine dengede kalır.", "Bulduğun sayıyı yerine koyup kontrol et."] },
+  "man.l7": { b: "Kesin mi?", k: "Metin söylüyorsa kesin", x: ["Metin söylemiyorsa yalnızca tahmindir.", "“Bazıları” hepsi demek değildir.", "“En az” sorusunda en kötü durumu düşün."] },
+  "man.l8": { b: "Robot kuralı", k: "Dönünce yer değişmez", x: ["Dönmek yalnız yönü değiştirir.", "Sağa dönüş sırası: kuzey, doğu, güney, batı.", "Tekrar varsa bir turu bul, tur sayısıyla çarp."] }
+};

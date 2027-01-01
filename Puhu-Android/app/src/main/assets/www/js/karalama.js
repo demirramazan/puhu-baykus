@@ -22,6 +22,7 @@
   function Q() {
     var c = AB.cur(); if (!c) return null;
     if (c.name === "quiz") return testSorusu(AB.quiz());
+    var B = window.PZ && PZ.kagit(); if (B) return { kok: B.kok, i: B.i, k: "kitap" + B.i, kitap: 1 };   // tam ekran kitapçığın boş kâğıdı (zoom.js)
     var K = kart && kartlar[kart];
     if (!K || !document.querySelector('#app [data-act=kgKart][data-k="' + kart + '"]')) return null;
     return { kok: c, i: kart, k: kart, cevap: K.cevap, K: K };
@@ -99,6 +100,7 @@
   function kapat() {
     if (!acik) return false;
     var q = Q(); ciz = null;
+    if (q && q.kitap) { PZ.kagitKapat(); return true; }
     bak = istek = false; kart = null;
     AB.renderSoft(); return true;
   }
@@ -236,9 +238,13 @@
 
   // ---------- Yerleşim ----------
   function yerles() {
-    var r = document.documentElement, m = govde(); if (!m) return;
-    var yan = innerWidth > innerHeight && innerWidth >= 640;
+    var r = document.documentElement, yan = innerWidth > innerHeight && innerWidth >= 640;
     r.classList.toggle("kg-yan", yan);
+    if (r.classList.contains("kg-kitap")) {
+      r.style.setProperty("--kgh", Math.round(Math.min(innerHeight - 230, Math.max(arac === 2 ? 350 : 200, (oran || .42) * innerHeight))) + "px");
+      boyut(); PZ.yerles(); return;
+    }
+    var m = govde(); if (!m) return;
     var L = [].slice.call(m.querySelectorAll(".opt .ot"));
     m.classList.toggle("kg-tek", L.some(function (o) { return o.textContent.trim().length > (innerWidth < 350 ? 11 : 15) || o.querySelector("svg,img"); }));
     // Uzun tek sözcük dar kutuya sığmazsa şıklar alt alta dizilir
@@ -358,14 +364,14 @@
     if (!q || !q.K) kart = null;
     if (k !== soru) { soru = k; kayma = 0; if (arac !== 2) arac = 0; ciz = surme = null; oran = 0; if (!yeni) bak = false; r.classList.remove("kg-sakin"); }
     else if (kart && acik) kaymaAl();
-    if (!q) istek = false;
-    var ac = !!q && (q.cevap ? bak : istek || !!q.K);
+    if (!q || q.kitap) istek = false;
+    var ac = !!q && (q.cevap ? bak : istek || !!q.K || !!q.kitap);
     if (q && q.K && !ac) kart = null;
     if (!ac && !acik) { yeni = false; return; }
     if (!el) kur();
     acik = ac; el.hidden = !acik;
     el.classList.toggle("kg-giris", acik && yeni); yeni = false;
-    r.classList.toggle("kg-on", acik); r.classList.toggle("kg-kart", acik && !!kart);
+    r.classList.toggle("kg-on", acik); r.classList.toggle("kg-kart", acik && !!kart); r.classList.toggle("kg-kitap", acik && !!q.kitap);
     if (!acik) { r.classList.remove("kg-yan"); r.style.removeProperty("--kgh"); return; }
     r.classList.add("kg-sakin");   // kâğıt kapanınca şıklar yeniden belirmesin
     if (kart) soruYaz(q.K);
@@ -385,5 +391,5 @@
     kgAc: function () { kagitAc(); scrollTo(0, 0); },
     kgKart: function (d) { kart = d.k; kagitAc(); }
   });
-  window.KG = { btn: btn, kart: kartBtn, sync: sync, close: kapat };
+  window.KG = { ikon: IKON, btn: btn, kart: kartBtn, sync: sync, close: kapat };
 })();

@@ -54,7 +54,8 @@
       });
     } else if (nat && ayd) {
       var body = L.x + (L.ex ? '<div class="bex"><b>Örnek</b> ' + L.ex + "</div>" : "") + (L.tip ? '<div class="btip">💡 ' + L.tip + "</div>" : "");
-      segs = [{ k: "aydin", head: noEmoji(L.h), raw: body, say: plain(noEmoji(L.h) + ". " + L.x), aud: ayd }];
+      // Kayıtta örnek ve ipucu da okunur
+      segs = [{ k: "aydin", head: noEmoji(L.h), raw: body, say: noEmoji(L.h) + ". " + L.x + (L.ex ? "<br>Örnek: " + L.ex : "") + (L.tip ? "<br>İpucu: " + L.tip : ""), aud: ayd }];
     } else {
       segs = [{ k: "title", raw: noEmoji(L.h), say: (first ? (nm() ? nm() + ", " : "") + "hadi birlikte öğrenelim! " : "") + plain(noEmoji(L.h)) + "." }];
       sentences(L.x).forEach(function (x) { segs.push({ k: "line", raw: x }); });
@@ -142,12 +143,50 @@
     var pick = qs.filter(function (q) { return hard ? (q.d || 2) >= 2 : (q.d || 2) <= 2; });
     return A.shuffle((pick.length >= n ? pick : qs).slice()).slice(0, n);
   }
-  function exampleSegs(q, k) {
-    return [
-      { k: "line", raw: "❓ " + q.q, say: (k ? A.rnd(["Bir örnek daha.", "Şimdi şuna bakalım."]) : "İlk örneğimiz.") + " " + q.q },
-      { k: "ans", raw: q.o[0], say: A.rnd(["Cevap:", "Doğru cevap:"]) + " " + q.o[0] + "." },
-      { k: "why", raw: q.e, say: "Çünkü " + q.e }
-    ];
+  // ---------- birlikte çözelim ----------
+  // Soru → şıklar → düşünme payı → ne isteniyor → numaralı adımlar (elenen şıkların üstü çizilir) → cevap
+  var NEG = /((ma|me)z(lar|ler)?|değildir|yanlıştır|yanlış|olamaz|söylenemez|yoktur|çıkarılamaz|ulaşılamaz)(<[^>]*>)*[^?]*\?/;
+  function sade(x) { return plain(x).toLocaleLowerCase("tr").replace(/[“”"'’‘.,;:!?()]/g, " ").replace(/\s+/g, " ").trim(); }
+  // Açıklamayı kısa adımlara böler: cümle sonu, "→" ve noktalı virgül; en çok dört adım
+  function adimBol(e) {
+    var out = [];
+    String(e || "").replace(/;\s+/g, ". ").split(/<br\s*\/?>/).forEach(function (p) {
+      sentences(p).forEach(function (x) {
+        if (out.length && plain(x).length < 9) out[out.length - 1] += " " + x; else if (plain(x)) out.push(x);
+      });
+    });
+    while (out.length > 4) { var s = out.pop(); out[out.length - 1] += " " + s; }
+    return out;
+  }
+  // P: şıkları karışmış soru (A.prep); verilmezse karıştırılır. bas: ilk cümle
+  function cozum(q, bas, P) {
+    P = P || A.prep(q);
+    var ok = 0, o = P.opts.map(function (x, j) { if (x.c) ok = j; return x.x; }), ss = sentences(q.q), son = ss[ss.length - 1] || "", segs = [];
+    if (q.p) segs.push({ k: "pas", raw: q.p, say: bas + " " + q.p });
+    segs.push({ k: "line", raw: "❓ " + q.q, say: (q.p ? "" : bas + " ") + q.q });
+    segs.push({ k: "siklar", o: o, raw: o.join(" "), say: o.map(function (x, j) { return "ABCD"[j] + ") " + x; }).join(". ") });
+    segs.push({ k: "dusun", raw: "Önce sen düşün", say: A.rnd(["Önce sen düşün, sonra birlikte çözelim.", "Birkaç saniye düşün. Sence hangisi?", "Cevabını seç, sonra beraber bakalım."]) });
+    if (NEG.test(q.q)) segs.push({ k: "ist", raw: "Dikkat, soru tersten soruyor: uymayanı arıyoruz.", say: "Dikkat! Bu soru tersten soruyor. Uymayanı arıyoruz." });
+    else if (ss.length > 1 && /\?/.test(son) && plain(son).length < 120) segs.push({ k: "ist", raw: son, say: "Bizden ne isteniyor? " + son });
+    var L = adimBol(q.e), of = o.map(sade);
+    L.forEach(function (x, i) {
+      var f = " " + sade(x) + " ", ciz = [];
+      // Açıklamada adı geçen yanlış şık elenir (kısa sayılar karışmasın diye en az dört harfli)
+      of.forEach(function (y, j) { if (j !== ok && y.replace(/[^a-zçğıöşü]/g, "").length > 3 && f.indexOf(" " + y + " ") >= 0) ciz.push(j); });
+      segs.push({ k: "adim", n: i + 1, raw: x, ciz: ciz, say: (L.length > 1 ? ["Birinci adım: ", "İkinci adım: ", "Üçüncü adım: ", "Dördüncü adım: "][i] : "Şöyle düşünelim: ") + x });
+    });
+    segs.push({ k: "ans", raw: "ABCD"[ok] + ") " + o[ok], ok: ok, say: "Doğru cevap " + "ABCD"[ok] + " şıkkı: " + o[ok] + "." });
+    return segs;
+  }
+  // "Akılda tut" kartı: konunun kısa yolu
+  function akildaSegs(top) {
+    var K = top && (window.AKILDA || {})[top.s + "." + top.t]; if (!K) return null;
+    return [{ k: "title", raw: "Akılda tut: " + K.b, say: "Bunu aklında tut. " + K.b + "." }, { k: "kod", raw: K.k, say: (K.o || K.k) + "." }].concat(K.x.map(function (x) { return { k: "line", raw: "• " + x, say: x }; }));
+  }
+  function akildaScene(top) {
+    var g = akildaSegs(top); if (!g) return null;
+    var S = A.subj(top.s), Tp = A.topic(top.s, top.t);
+    return { emoji: "🔑", src: S.emoji + " " + h(S.name) + " › " + h(Tp.name), S: S, segs: g };
   }
   // "Tam anlamadım": konuyu daha kısa cümlelerle ve bol çözümlü örnekle yeniden anlatır
   function simpler(top) {
@@ -160,9 +199,10 @@
       if (L.ex) a.push({ k: "ex", raw: L.ex, say: A.rnd(["Mesela:", "Örneğin:", "Şöyle düşün:"]) + " " + L.ex });
     });
     var scenes = [{ emoji: "🧩", src: src, segs: a }];
-    var ex = examples(Tp, 3), b = [{ k: "title", raw: "Örneklerle çözelim", say: "Şimdi birlikte örnek sorular çözelim. Önce soruyu okuyalım, sonra cevabı bulalım." }];
-    ex.forEach(function (q, k) { b = b.concat(exampleSegs(q, k)); });
-    if (ex.length) scenes.push({ emoji: "✏️", src: src, segs: b });
+    var ex = examples(Tp, 2), b = [{ k: "title", raw: "Örneklerle çözelim", say: "Şimdi birlikte örnek sorular çözelim. Önce soruyu okuyalım, sonra cevabı bulalım." }];
+    var ak = akildaScene(top); if (ak) scenes.push(ak);
+    // Her örnek kendi tahtasında çözülür; eski çözüm yeni sorunun üstünde kalmaz
+    ex.forEach(function (q, k) { scenes.push({ emoji: "✏️", src: src, segs: (k ? [] : b).concat(cozum(q, k ? A.rnd(["Bir örnek daha.", "Şimdi şuna bakalım."]) : "İlk örneğimiz.")) }); });
     var end = askScene("Şimdi daha iyi anlaşıldı mı" + (nm() ? " " + nm() : "") + "?" + (hasVideo(top) ? " İstersen bu konunun videosunu da izleyebilirsin." : ""));
     scenes.push(end);
     start(scenes, top);
@@ -173,14 +213,9 @@
     var a = [{ k: "title", raw: "Sınavda bu konu çıkınca", say: "Sana sınavda işine yarayacak ipuçları vereyim." }];
     Tp.lesson.filter(function (L) { return L.tip; }).slice(0, 3).forEach(function (L, k) { a.push({ k: "tip", raw: L.tip, say: (k ? "Bir de şu: " : "Şunu unutma: ") + L.tip }); });
     A.shuffle((SUBJ_TIPS[top.s] || []).slice()).slice(0, 2).concat([A.rnd(ALL_TIPS)]).forEach(function (t) { a.push({ k: "line", raw: "✅ " + t, say: t }); });
-    var scenes = [{ emoji: "📝", src: src, segs: a }];
+    var scenes = [{ emoji: "📝", src: src, segs: a }], ak = akildaScene(top); if (ak) scenes.push(ak);
     var q = examples(Tp, 1, true)[0];
-    if (q) scenes.push({ emoji: "🎯", src: src, segs: [{ k: "title", raw: "Bir sınav sorusu çözelim", say: "Şimdi bir sınav sorusunu adım adım birlikte çözelim." },
-      { k: "line", raw: "❓ " + q.q, say: q.q },
-      { k: "step", raw: "1️⃣ Soruda ne istendiğini bul.", say: "Birinci adım: soruda ne istendiğini bul." },
-      { k: "step", raw: "2️⃣ Bildiklerini hatırla, yanlış şıkları ele.", say: "İkinci adım: bildiklerini hatırla ve yanlış şıkları ele." },
-      { k: "ans", raw: q.o[0], say: "Üçüncü adım: cevabı seç. Doğru cevap " + q.o[0] + "." },
-      { k: "why", raw: q.e, say: "Çünkü " + q.e }] });
+    if (q) scenes.push({ emoji: "🎯", src: src, segs: [{ k: "title", raw: "Bir sınav sorusu çözelim", say: "Şimdi bir sınav sorusunu adım adım birlikte çözelim." }].concat(cozum(q, "Soruyu okuyalım.")) });
     var end = askScene("Başka sorun var mı" + (nm() ? " " + nm() : "") + "? İstersen seni bir soruyla deneyeyim.");
     end.segs[0].opts = [{ l: "✅ Beni bir soruyla dene", act: "talkQuiz", d: top }, { l: "🙋 Başka sorum var", act: "talkReply", d: { r: "other" } }];
     scenes.push(end);
@@ -225,19 +260,20 @@
     clearTimeout(timer);
     if (!T || !onTalk()) return;
     if (hidden) { T.sus = true; T.paused = false; return; }
-    T.paused = false;
+    T.paused = false; stopAud(); // kalem önceki sesin saatine bakmasın
     var s = seg();
     if (s.kat && window.ZG && ZG.setKat) ZG.setKat(s.kat);
     if (s.ui && window.ZG && ZG.setUi) ZG.setUi(s.ui[0], s.ui[1]);
     // Her cümlede farklı bir hareket: tahtayı göster, başını eğ, başını salla, kanatlarını aç
     T.g = s.k === "ask" ? "wave" : s.k === "quiz" ? "g2" : s.k === "title" ? "g4" : A.rnd(["g1", "g2", "g3", "g4", "g1"].filter(function (x) { return x !== T.g; }));
     A.render(); scrollBoard();
-    if (s.k !== "quiz" && s.k !== "ask" && !s.aud) writeNow(s.say || s.raw);
+    if (s.k !== "quiz" && s.k !== "ask" && s.k !== "dusun") writeNow(s.say || s.raw);
+    awake(s.k !== "ask");
     say(s.say || s.raw, function () {
       if (s.k === "quiz" && s.ans == null) return; // çocuğun cevabını bekle
       if (s.k === "ask") return;
       next();
-    }, s.k === "title" ? 380 : 180, s.aud);
+    }, s.k === "title" ? 380 : s.k === "dusun" ? 4000 : 180, s.aud);
   }
   // Sıradaki ses şimdiki çalarken hazırlanır; konuşmalar arasında bekleme olmaz
   var pre = null;
@@ -261,30 +297,29 @@
         a.onplaying = function () {
           if (started || aud !== a) return;
           started = true; preload();
-          var durMs = a.duration && isFinite(a.duration) ? (a.duration * 1000 / (a.playbackRate || 1)) : 0;
-          writeNow(text, durMs);
         };
-        a.onended = function () { if (aud === a) { aud = null; stopWrite(); finished(); } };
-        a.onerror = function () { if (aud === a) { aud = null; writeNow(text); say(text, cb, gap, null); } };
+        a.onended = function () { if (aud === a) { aud = null; finished(); } };
+        a.onerror = function () { if (aud === a) { aud = null; say(text, cb, gap, null); } };
         var p = a.play();
-        if (p && p.catch) p.catch(function () { if (aud === a) { aud = null; writeNow(text); say(text, cb, gap, null); } });
+        if (p && p.catch) p.catch(function () { if (aud === a) { aud = null; say(text, cb, gap, null); } });
         // Uzun anlatımlar (80 sn'yi bulur) kesilmesin: süre sınırı yok, yalnızca ses 8 sn hiç ilerlemezse geçilir
         var bekci = function () { if (aud !== a) return; clearTimeout(timer); timer = setTimeout(finished, 8000); };
         a.ontimeupdate = bekci;
         timer = setTimeout(finished, 12000);
         return;
-      } catch (e) { stopAud(); writeNow(text); }
+      } catch (e) { stopAud(); }
     }
     var silent = false;
     try { silent = !!(window.Android && Android.ttsOk && !Android.ttsOk()); } catch (e) { }
     if (silent) { if (!warned) { warned = true; A.toast("Telefonunda Türkçe ses yok; Puhu yazarak anlatacak 📝"); } }
     else A.speak(text, isEn());
-    var est = Math.max(1500, plain(text).length * 64 / (A.st().rate || 0.95));
-    timer = setTimeout(finished, T.evt && !silent ? est * 2.5 + 4000 : est + 600);
+    if (wr) { wr.bek = Date.now(); if (silent) wr.t0 = wr.bek; }
+    var at = wr ? wr.at : zaman(A.okunus(text, isEn())), est = T.est = Math.max(1500, at[at.length - 1] * birimMs / hizi());
+    timer = setTimeout(finished, silent ? est + 600 : T.evt ? est * 2.5 + 4000 : est + 3000);
   }
   function finished() {
     if (!T || !T.wait) return;
-    T.wait = false; clearTimeout(timer); mood("");
+    T.wait = false; clearTimeout(timer); mood(""); stopWrite();
     var cb = T.cb; T.cb = null;
     if (cb && !T.paused) timer = setTimeout(function () { if (!T || T.paused) return; if (!onTalk()) { T.paused = true; return; } cb(); }, T.gap);
   }
@@ -296,8 +331,18 @@
   document.addEventListener("visibilitychange", function () { if (document.hidden) appPause(); else appResume(); });
   window.onTtsState = function (s) {
     if (!T) return;
-    if (s === "start") { T.evt = true; return; }
-    if (s === "done") { T.evt = true; if (Date.now() - T.t0 < 300) return; finished(); }
+    if (s === "start") {
+      T.evt = true; if (!T.wait || aud) return;
+      clearTimeout(timer); timer = setTimeout(finished, T.est * 2.5 + 4000); // ses başladı: bitişini motor bildirir, cümle yarıda kesilmez
+      if (wr && !wr.ses) wr.ses = wr.t0 = Date.now();
+      return;
+    }
+    if (s === "done") {
+      T.evt = true; if (Date.now() - T.t0 < 300) return;
+      // Cihaz sesinin gerçek hızı öğrenilir; kelime bildirmeyen motorlarda da yazı sese uyar
+      if (wr && wr.ses && !aud) { var U = wr.at[wr.at.length - 1], ms = (Date.now() - wr.ses) * hizi() / U; if (U > 25 && ms > 35 && ms < 200) birimMs = (birimMs + ms) / 2; }
+      finished();
+    }
   };
   // İngilizce konularda İngilizce kelimeler İngiliz aksanıyla okunur
   function isEn() { if (!T) return false; var p = pos(), sc = p && T.scenes[p.sc]; return !!((sc && sc.S && sc.S.key === "ing") || (T.topic && T.topic.s === "ing")); }
@@ -309,10 +354,41 @@
       play();
     }
   }
-  function pause() { if (!T) return; stopWrite(); stopAud(); T.paused = true; T.wait = false; clearTimeout(timer); A.stopSpeak(); mood(""); A.render(); }
+  // Anlatım sürerken ekran kendiliğinden kapanmaz
+  function awake(on) { try { if (window.Android && Android.keepAwake) Android.keepAwake(!!on); } catch (e) { } }
+  function pause() { if (!T) return; awake(false); stopWrite(); stopAud(); T.paused = true; T.wait = false; clearTimeout(timer); A.stopSpeak(); mood(""); A.render(); }
   // ---------- kalemle yazma ----------
-  // Tahtadaki yeni satır, kalemin ucuyla birlikte harf harf yazılır; hızı konuşmanın süresine göre ayarlanır.
-  var wr = null;
+  // Kalem sesi izler. Kayıtlı seste yer, kaydın kendi saatinden; cihaz sesinde motorun bildirdiği kelimeden bulunur.
+  // Söylenen kelimeler tahtadakilerle eşlenir: "Bir örnek verelim" gibi yalnızca söylenen sözlerde kalem bekler.
+  // Ölçü "birim"dir: okunan bir harf 1, virgül 7, cümle sonu 11 (ses kayıtlarındaki duraklamalardan ölçüldü).
+  var wr = null, DURAK = { ",": 7, ";": 7, ":": 7, ".": 11, "!": 11, "?": 11 }, birimMs = 72;
+  function hizi() { return A.st().rate || 0.95; }
+  // Okunan metnin her harfine gelene dek geçen birim; son öge toplamdır
+  function zaman(t) {
+    var at = [0], u = 0, re = /\d+|[^\d]/g, m;
+    while ((m = re.exec(t))) {
+      var x = m[0], w = /\d/.test(x) ? A.numSay(x).length : DURAK[x] ? (/\s/.test(t.charAt(m.index + 1)) ? DURAK[x] : 0) : /["'’‘“”()⟪⟫]/.test(x) ? 0 : 1;
+      for (var k = 1; k <= x.length; k++) at.push(u + w * k / x.length);
+      u += w;
+    }
+    return at;
+  }
+  function kelimeler(t, bas, out) {
+    var re = /[0-9A-Za-zçğıöşüâîûÇĞİÖŞÜÂÎÛ]+/g, m;
+    while ((m = re.exec(t))) out.push({ k: m[0].toLocaleLowerCase("tr").replace(/â/g, "a").replace(/î/g, "i").replace(/û/g, "u"), a: bas + m.index, b: bas + m.index + m[0].length });
+    return out;
+  }
+  // Söylenen ve yazılan kelimelerin en uzun ortak dizisi → [birim, tahtadaki harf] durakları
+  function esle(soz, yazi, at, toplam) {
+    var n = soz.length, m = yazi.length, L = [new Uint16Array(m + 1)], i, j, o = [];
+    for (i = 1; i <= n; i++) { L.push(new Uint16Array(m + 1)); for (j = 1; j <= m; j++) L[i][j] = soz[i - 1].k === yazi[j - 1].k ? L[i - 1][j - 1] + 1 : Math.max(L[i - 1][j], L[i][j - 1]); }
+    for (i = n, j = m; i && j;) {
+      if (soz[i - 1].k === yazi[j - 1].k) { i--; j--; o.unshift([at[soz[i].a], yazi[j].a], [at[soz[i].b], yazi[j].b]); }
+      else if (L[i - 1][j] >= L[i][j - 1]) i--; else j--;
+    }
+    o.unshift([0, 0]); o.push([at[at.length - 1], toplam]);
+    return o;
+  }
   function stopWrite() {
     if (!wr) return;
     var w = wr; wr = null; clearInterval(w.iv);
@@ -320,19 +396,33 @@
     if (w.pen.parentNode) w.pen.parentNode.removeChild(w.pen);
     w.el.classList.remove("writing");
   }
-  function writeNow(text, durMs) {
+  // Kaydın süresi (sn): tarayıcı bunu ancak dosyanın sonuna gelince öğrendiğinden hazır listeden alınır (tools/ses-boy.js)
+  function sesBoy(src) {
+    var B = window.SES_BOY || {}, m = /audio\/(.+?)(?:-(\d+))?\.ogg/.exec(src), v = m && (B[m[1]] || B[m[1] + "-" + m[2]]);
+    return (v && v.length ? v[+m[2]] : v) / 100 || 0;
+  }
+  // Şu ana dek söylenen birim
+  function soylenen(w) {
+    var U = w.at[w.at.length - 1], now = Date.now();
+    if (aud) {
+      // Kayıtların başında 0,05 sn, sonunda yaklaşık 0,3 sn sessizlik var
+      var d = sesBoy(aud.src) || (isFinite(aud.duration) && aud.duration) || U * birimMs / 1000 + 0.35;
+      return Math.max(0, aud.currentTime - 0.05) / Math.max(0.3, d - 0.35) * U;
+    }
+    if (!w.t0) { if (!w.bek || now - w.bek < 2500) return 0; w.t0 = now; } // ses başlamadan yazılmaz
+    var u = w.u0 + (now - w.t0) * hizi() / birimMs;
+    return now - w.t0 < 3000 ? Math.min(w.sinir, u) : Math.min(U, u); // motor kelime bildirmeyi keserse kalem takılıp kalmaz
+  }
+  function writeNow(text) {
     stopWrite();
     var b = document.getElementById("board"); if (!b) return;
     var el = b.querySelector(".now"); if (!el) return;
-    var tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), nodes = [], n, total = 0;
-    while ((n = tw.nextNode())) { if (!n.nodeValue.length) continue; nodes.push({ node: n, full: n.nodeValue }); total += n.nodeValue.length; n.nodeValue = ""; }
+    var tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), nodes = [], yazi = [], n, total = 0;
+    while ((n = tw.nextNode())) { if (!n.nodeValue.length) continue; nodes.push({ node: n, full: n.nodeValue, bas: total }); kelimeler(n.nodeValue, total, yazi); total += n.nodeValue.length; n.nodeValue = ""; }
     if (!total) return;
     el.classList.add("writing");
     var pen = document.createElement("span"); pen.className = "pen"; pen.setAttribute("aria-hidden", "true"); pen.textContent = "✏️"; b.appendChild(pen);
-    var est = durMs && durMs > 400 ? durMs * 0.92 : Math.max(1200, plain(text || "").length * 64 / (A.st().rate || 0.95));
-    var step = Math.max(14, Math.min(85, est * 0.85 / total)), per = 1;
-    if (step < 32) { per = Math.ceil(32 / step); step = step * per; }
-    var ni = 0, ci = 0;
+    var t = A.okunus(text, isEn()), at = zaman(t), du = esle(kelimeler(t, 0, []), yazi, at, total), di = 0, ni = 0, yaz = 0, ilk = true;
     function place(node, len) {
       if (!len || !node.parentNode) return;
       var r = document.createRange(); r.setStart(node, len - 1); r.setEnd(node, len);
@@ -343,17 +433,27 @@
       if (rc.bottom > bc.bottom - 24) b.scrollTop += rc.bottom - bc.bottom + 40;
     }
     function tick() {
-      var o = null;
-      for (var k = 0; k < per; k++) {
-        if (ni >= nodes.length) { stopWrite(); return; }
-        o = nodes[ni]; ci++; o.node.nodeValue = o.full.slice(0, ci);
-        if (ci >= o.full.length) { ni++; ci = 0; }
-      }
-      if (o) place(o.node, o.node.nodeValue.length);
+      if (!document.contains(el)) { stopWrite(); return; }
+      var u = soylenen(w); while (di < du.length - 2 && du[di + 1][0] <= u) di++;
+      var p = du[di], q = du[di + 1], hedef = Math.floor(p[1] + (q[1] - p[1]) * (q[0] > p[0] ? Math.min(1, Math.max(0, (u - p[0]) / (q[0] - p[0]))) : 1));
+      if (hedef <= yaz) return;
+      // Kelime atlanırsa kalem oraya sıçramaz, birkaç adımda yetişir
+      yaz = ilk ? hedef : yaz + Math.ceil((hedef - yaz) / 3); ilk = false;
+      var o = nodes[ni];
+      while (yaz > o.bas + o.full.length && ni < nodes.length - 1) { o.node.nodeValue = o.full; o = nodes[++ni]; }
+      var len = yaz - o.bas; if (/[\uD800-\uDBFF]/.test(o.full.charAt(len - 1))) len++; // emoji ortadan bölünmez
+      o.node.nodeValue = o.full.slice(0, len); place(o.node, Math.min(len, o.full.length));
     }
-    wr = { el: el, nodes: nodes, pen: pen, iv: setInterval(tick, step) };
+    var w = wr = { el: el, nodes: nodes, pen: pen, metin: text, at: at, t0: 0, u0: 0, sinir: at[at.length - 1], iv: setInterval(tick, 33) };
     tick();
   }
+  // Motor her kelimeye geçtiğinde çağrılır: a–b okunan kelimenin yeri, n metnin boyu
+  window.onTtsRange = function (a, b, n) {
+    if (!wr || aud || !wr.t0 || !(n > 0)) return;
+    var L = wr.at.length - 1;
+    wr.u0 = wr.at[Math.min(L, Math.round(a / n * L))]; wr.t0 = Date.now();
+    wr.sinir = wr.at[Math.min(L, Math.round(b / n * L) + 1)]; // sonraki kelime söylenmeden yazılmaz
+  };
   function scrollBoard() { setTimeout(function () { var b = document.getElementById("board"); if (b) b.scrollTop = b.scrollHeight; }, 30); }
 
   // ---------- soru sorma ----------
@@ -433,8 +533,13 @@
     switch (s.k) {
       case "title": return '<h3 class="bt' + cls + '"' + d + ">" + fmt(s.raw) + "</h3>";
       case "ex": return '<div class="bex' + cls + '"' + d + "><b>Örnek</b> " + fmt(s.raw) + pie(s.raw) + "</div>";
+      case "pas": return '<div class="bpas' + cls + '"' + d + ">" + fmt(s.raw) + "</div>"; // sorunun metni, tablosu ya da şekli
       case "tip": return '<div class="btip' + cls + '"' + d + ">💡 " + fmt(s.raw) + "</div>";
       case "ans": return '<div class="bans' + cls + '"' + d + "><b>✅ Cevap:</b> " + fmt(s.raw) + "</div>";
+      case "kod": return '<div class="bkod' + cls + '"' + d + ">" + fmt(s.raw) + "</div>";
+      case "ist": return '<div class="btip' + cls + '"' + d + "><b>🔎 Ne isteniyor?</b> " + fmt(s.raw) + "</div>";
+      case "adim": return '<div class="badim' + cls + '"' + d + '><i aria-hidden="true">' + s.n + "</i><div>" + fmt(s.raw) + pie(s.raw) + "</div></div>";
+      case "dusun": return now ? '<p class="bdusun now">🤔 ' + fmt(s.raw) + "<i></i><i></i><i></i></p>" : "";
       case "why": return '<div class="bwhy' + cls + '"' + d + "><b>🔎 Neden?</b> " + fmt(s.raw) + "</div>";
       case "calc": return '<div class="bcalc' + cls + '"' + d + ">" + fmt(s.raw) + "</div>";
       case "dlg": return '<div class="bdlg ' + (s.who || "puhu") + cls + '"' + d + '>' +
@@ -446,6 +551,12 @@
       default: return '<p class="bl' + (s.k === "step" ? " st" : "") + cls + '"' + d + ">" + fmt(s.raw) + pie(s.raw) + "</p>";
     }
   }
+  // Çözülen sorunun şıkları: elenenin üstü çizilir, doğru olan cevapla birlikte belirir
+  function siklarHtml(s, now, sonra) {
+    var ciz = {}, ok = -1; sonra.forEach(function (x) { (x.ciz || []).forEach(function (j) { ciz[j] = 1; }); if (x.k === "ans") ok = x.ok; });
+    var tek = s.o.some(function (o) { return plain(o).length > 16; });
+    return '<div class="bsik' + (tek ? " tek" : "") + (now ? " now" : "") + '">' + s.o.map(function (o, j) { return '<span class="' + (j === ok ? "ok" : ciz[j] ? "ciz" : "") + '"><b>' + "ABCD"[j] + "</b> " + fmt(o) + "</span>"; }).join("") + "</div>";
+  }
   var kgNo = 0; // tahta sorularının karalama kâğıdı numarası
   function quizHtml(s) {
     var P = s.P, raw = P.raw;
@@ -455,7 +566,7 @@
         var c = s.ans == null ? "" : o.c ? " ok" : s.ans === j ? " bad" : " dim";
         return '<button class="bopt' + c + '" data-act="talkAns" data-j="' + j + '"' + (s.ans != null ? " disabled" : "") + "><b>" + "ABCD"[j] + "</b> " + fmt(o.x) + "</button>";
       }).join("") + "</div>" +
-      (s.ans != null ? '<div class="bfb ' + (P.opts[s.ans].c ? "ok" : "bad") + '">' + (P.opts[s.ans].c ? "🎉 Doğru! ⭐ +1" : "💚 Doğrusu işaretli") + (raw.e ? "<br><small>" + fmt(raw.e) + "</small>" : "") + "</div>" : "") + "</div>";
+      (s.ans != null ? '<div class="bfb ' + (P.opts[s.ans].c ? "ok" : "bad") + '">' + (P.opts[s.ans].c ? "🎉 Doğru! ⭐ +1" : "💚 Doğrusu işaretli") + (raw.e ? "<br><small>" + fmt(raw.e) + "</small>" : "") + (!P.opts[s.ans].c && raw.e ? '<button class="bcoz" data-act="talkCoz">✏️ Birlikte çözelim</button>' : "") + "</div>" : "") + "</div>";
   }
   function askHtml(s) {
     if (s.conv) {
@@ -475,10 +586,14 @@
       '<div class="bsub">' + (s.chips ? "" : "Şunları sorabilirsin:") + "</div>" + chipsHtml(sugg) + "</div>";
   }
   // Kontrol simgeleri çizim olarak (emoji simgeler düğmede ortalanmıyor)
+  var CZ = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
   var ICO = {
     prev: '<svg viewBox="0 0 24 24" width="22" height="22"><rect x="5" y="5" width="2.6" height="14" rx="1" fill="currentColor"/><path d="M19 5.5v13L9 12z" fill="currentColor"/></svg>',
     next: '<svg viewBox="0 0 24 24" width="22" height="22"><rect x="16.4" y="5" width="2.6" height="14" rx="1" fill="currentColor"/><path d="M5 5.5v13L15 12z" fill="currentColor"/></svg>',
     play: '<svg viewBox="0 0 24 24" width="28" height="28"><path d="M8 4.5v15L20 12z" fill="currentColor"/></svg>',
+    full: CZ + '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+    unfull: CZ + '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',
+    turn: CZ + '<rect x="3" y="10" width="18" height="10" rx="2"/><path d="M8 6a6 6 0 0 1 9 0M17 2.5V6h-3.5"/></svg>',
     pause: '<svg viewBox="0 0 24 24" width="28" height="28"><rect x="6" y="4.5" width="4.2" height="15" rx="1.4" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.4" fill="currentColor"/></svg>'
   };
   var SPEEDS = [
@@ -524,7 +639,7 @@
       lines = segHtml(sc.segs[0], false) + figHtml + segHtml(s, true);
     } else {
       lines = sc.segs.slice(0, p.j + 1).map(function (x, k) {
-        return segHtml(x, k === p.j) + (k === 0 && figHtml ? figHtml : "");
+        return (x.k === "siklar" ? siklarHtml(x, k === p.j, sc.segs.slice(k, p.j + 1)) : segHtml(x, k === p.j)) + (k === 0 && figHtml ? figHtml : "");
       }).join("");
     }
     var pct = Math.round((T.i + 1) / T.flat.length * 100);
@@ -536,20 +651,44 @@
         '<button type="button" class="vb' + (nat ? " on" : "") + '" data-act="talkNat" data-v="1">' + (sc.isDlg ? "🎭 Aydın & Elif" : "🎙️ Aydın") + "</button>" +
         '<button type="button" class="vb' + (!nat ? " on" : "") + '" data-act="talkNat" data-v="0">🤖 Cihaz</button></div>';
     }
+    var buyut = '<span class="bfull">' + (full && canTurn() ? '<button data-act="talkTurn" aria-label="' + (wide ? "Dik çevir" : "Yan çevir") + '">' + ICO.turn + "</button>" : "") + '<button data-act="talkFull" aria-label="' + (full ? "Tam ekrandan çık" : "Tahtayı büyüt") + '">' + (full ? ICO.unfull : ICO.full) + "</button></span>";
     return A.header("🎬 Puhu Anlatıyor", COLOR, T.flat.length > 2 ? '<span class="pill">' + (T.i + 1) + "/" + T.flat.length + "</span>" : "") +
       '<main class="talk ' + (T.g || "wave") + (T.paused ? " paused" : "") + '">' +
       '<div class="stage">' + talkOwl() + '<div class="sinfo">' + (bubble ? '<div class="sbub">' + bubble + "</div>" : "") + '<div class="tstate"></div></div></div>' +
-      '<div class="board" id="board">' + (T.flat.length > 2 ? '<div class="bprog"><i style="width:' + pct + '%"></i></div>' : "") +
+      '<div class="bwrap">' + buyut + '<div class="board" id="board">' + (T.flat.length > 2 ? '<div class="bprog"><i style="width:' + pct + '%"></i></div>' : "") +
       vbar +
-      (sc.emoji && !T.thinking ? '<span class="bemoji">' + sc.emoji + "</span>" : "") + lines + "</div>" +
+      (sc.emoji && !T.thinking ? '<span class="bemoji">' + sc.emoji + "</span>" : "") + lines + "</div></div>" +
       '<div class="btray" aria-hidden="true"><i class="ch1"></i><i class="ch2"></i><i class="ch3"></i><i class="spg"></i></div></main>' + controls(s);
   }
+
+  // ---------- tam ekran tahta ----------
+  // Başlık, baykuş ve telefonun çubukları gizlenir, yazılar büyür. Geri tuşu önce tam ekrandan çıkarır.
+  // Telefon yan çevrilince kendiliğinden açılır; çocuk yan ekranda kapattıysa telefonu yeniden çevirene kadar zorlanmaz.
+  var full = false, wide = false, oto = false, elle = false;
+  function canTurn() { return !!(window.Android && Android.boardFull); }
+  function setFull(on, turn) {
+    full = on; wide = on && !!turn;
+    document.documentElement.classList.toggle("talk-full", full);
+    try { if (canTurn()) Android.boardFull(full, wide); } catch (e) { }
+  }
+  // Yalnız çerçeve değişir: ses ve tahtaya yazma kesilmez
+  function cerceve() {
+    var o = document.querySelector(".bfull"), t; if (!o) return;
+    t = document.createElement("div"); t.innerHTML = vTalk(); o.innerHTML = t.querySelector(".bfull").innerHTML; scrollBoard();
+  }
+  function yanEkran() {
+    if (!onTalk()) { oto = elle = false; if (full) setFull(false); return; }
+    var yan = innerWidth > innerHeight && innerHeight <= 520;
+    if (yan) { if (!full && !elle) { setFull(true); oto = true; cerceve(); } return; }
+    elle = false; if (oto) { oto = false; if (full) { setFull(false); cerceve(); } }
+  }
+  addEventListener("resize", yanEkran);
 
   // ---------- eylemler ----------
   function topicSession(sk, tk, from) {
     var S = A.subj(sk), Tp = A.topic(sk, tk), scenes = [], startIdx = +from || 0;
     Tp.lesson.slice(startIdx).forEach(function (L, k) { scenes.push(lessonScene(S, Tp, L, k === 0, startIdx + k)); });
-    var nl = scenes.length, z = quizScene(S, Tp); if (z) scenes.push(z);
+    var nl = scenes.length, ak = akildaScene({ s: sk, t: tk }), z = quizScene(S, Tp); if (ak) scenes.push(ak); if (z) scenes.push(z);
     scenes.push(askScene(endText(true)));
     start(scenes, { s: sk, t: tk, nl: nl });
   }
@@ -564,9 +703,11 @@
     sc.segs[0].opts = [{ l: "➡️ Bir soru daha", act: "talkQuiz", d: d || {} }, { l: "🙋 Başka şey soracağım", act: "talkReply", d: { r: "other" } }];
     return sc;
   }
-  A.talk = { ask: ask, fromHtml: function (html, q) { start([htmlScene(html, q), askScene(endText())]); }, active: function () { return onTalk(); } };
-  A.onLeave.talk = function () { stopAud(); if (T) { T.paused = true; T.wait = false; T.thinking = null; } clearTimeout(timer); };
-  A.register({ talk: vTalk }, {
+  A.talk = { ask: ask, fromHtml: function (html, q) { start([htmlScene(html, q), askScene(endText())]); }, active: function () { return onTalk(); }, ekran: function () { if (full && !onTalk()) yanEkran(); } };
+  A.onLeave.talk = function () {
+    if (full) { setFull(false); oto = false; elle = true; cerceve(); return true; }
+    awake(false); stopWrite(); stopAud(); if (T) { T.paused = true; T.wait = false; T.thinking = null; } clearTimeout(timer); };
+  A.register({ talk: function () { if (!full) setTimeout(yanEkran, 0); return vTalk(); } }, {
     talk: function () { T = null; A.go({ name: "talk" }); setTimeout(play, 450); },
     talkTopic: function (d) { topicSession(d.s, d.t, d.i); },
     talkDoc: function (d) { var S = A.subj(d.s), Tp = A.topic(d.s, d.t); start([lessonScene(S, Tp, Tp.lesson[+d.i], true, +d.i), askScene(endText(true))], { s: d.s, t: d.t }); T.sec = +d.i; },
@@ -583,6 +724,17 @@
         else if (R.then === "focus") { var i = document.getElementById("talkIn"); if (i) i.focus(); }
       }, 300);
     },
+    talkFull: function () { setFull(!full); oto = false; elle = !full; cerceve(); if (elle) scrollTo(0, 0); },
+    talkTurn: function () { oto = false; setFull(true, !wide); cerceve(); },
+    // Yanlış yapılan tahta sorusu adım adım çözülür, sonra derse kalınan yerden dönülür
+    talkCoz: function () {
+      var s = seg(), i = T.i; if (!s || s.k !== "quiz" || s.coz) return;
+      s.coz = 1; var sc = { emoji: "✏️", src: T.scenes[pos().sc].src, segs: cozum(s.P.raw, "Birlikte çözelim.", s.P) }, n = pos().sc + 1;
+      A.stopSpeak(); stopAud(); clearTimeout(timer); T.wait = false;
+      T.scenes.splice(n, 0, sc); if (T.topic && T.topic.nl >= n) T.topic.nl++;
+      T.flat = []; T.scenes.forEach(function (x, a) { x.segs.forEach(function (y, b) { T.flat.push({ sc: a, j: b }); }); });
+      T.i = i + 1; play();
+    },
     talkPlay: function () { if (!T) return; if (T.paused) play(); else pause(); },
     talkPrev: function () { if (T && T.i > 0) { T.i--; play(); } },
     talkNext: function () { if (!T) return; var s = seg(); if (s.k === "quiz" && s.ans == null) return; next(); },
@@ -596,7 +748,7 @@
       setSpeed(r);
       var sp = SPEEDS.filter(function (x) { return Math.abs(x.r - r) < 0.05; })[0];
       A.toast("🔊 Hız: " + (sp ? sp.l + " (" + sp.n + ")" : r + "×"));
-      if (aud) { try { aud.playbackRate = audRate(); } catch (e) { } A.render(); return; }
+      if (aud) { try { aud.playbackRate = audRate(); } catch (e) { } var yz = wr && wr.metin; A.render(); if (yz) writeNow(yz); return; } // yazı kaldığı yerden sürer
       if (T && !T.paused) play(); else A.render();
     },
     talkNat: function (d) {

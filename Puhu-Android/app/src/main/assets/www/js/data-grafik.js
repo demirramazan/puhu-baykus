@@ -106,6 +106,6 @@
     return '<svg class="grafik" role="img" aria-label="Ekrandaki kesir şeritlerini incele. ' + v.map(function (x, j) { return (j + 1) + ". şerit " + x[0] + " eş parça, " + x[1] + " tanesi boyalı"; }).join(", ") + '. " viewBox="0 0 ' + W + " " + H + '"><rect width="' + W + '" height="' + H + '" rx="8" fill="#F7F5FF"/>' + s + "</svg>";
   }
   // Metne çevirmeden önce çizimin yerine aria-label'ını koyar
-  function oku(s) { return String(s == null ? "" : s).replace(/<svg class="grafik[^>]*? aria-label="([^"]*)"[^>]*>[\s\S]*?<\/svg>/g, " $1 "); }
+  function oku(s) { return String(s == null ? "" : s).replace(/<svg class="grafik[^>]*? aria-label="([^"]*)"[^>]*>[\s\S]*?<\/svg>/g, " $1 ").replace(/<table class="kz">[\s\S]*?<\/table>|<div class="kz-p">(<div>(?:<i>[^<]*<\/i>)*<\/div>)*<\/div>/g, " Şekle bakalım. "); }
   window.GRAFIK = { sutun: sutun, cetele: cetele, tablo: tablo, yerSekli: yerSekli, izgara: izgara, nokta: nokta, acilar: acilar, serit: serit, oku: oku };
 })();

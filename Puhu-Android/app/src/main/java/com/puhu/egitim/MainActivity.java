@@ -200,6 +200,17 @@ public class MainActivity extends Activity {
 
     private boolean darkBars = false;
 
+    // ---------- Günlük hatırlatıcı (Reminder.java) ----------
+    static volatile boolean visible = false;
+    private static final int REQ_NOTIF = 82;
+    private static final String FEEDBACK_MAIL = "demir.uygulamalar@gmail.com";
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode == REQ_NOTIF) callJs("window.onNotifPerm&&onNotifPerm(" + Reminder.allowed(this) + ")");
+    }
+
     /** Akşam Modu: açılış zemini koyu, sistemin gezinme tuşları açık renk olur. */
     @SuppressWarnings("deprecation")
     private void applyDark(boolean dark) {
@@ -288,10 +299,20 @@ public class MainActivity extends Activity {
         tts.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener() {
             @Override public void onStart(String id) { if ("p1".equals(id)) callJs("window.onTtsState&&onTtsState('start')"); }
             @Override public void onDone(String id) { if (id != null && id.equals(lastUtt)) callJs("window.onTtsState&&onTtsState('done')"); }
+            @Override public void onRangeStart(String id, int start, int end, int frame) { onTtsWord(id, start, end); }
             @Override public void onError(String id) { onTtsError(id); }
             @Override public void onError(String id, int code) { onTtsError(id); }
             @Override public void onStop(String id, boolean interrupted) { if (id != null && id.equals(lastUtt)) callJs("window.onTtsState&&onTtsState('stop')"); }
         });
+    }
+
+    /** Okunan kelimenin bütün metindeki yerini bildirir; tahtadaki yazı bununla sesi izler. */
+    private void onTtsWord(String id, int start, int end) {
+        java.util.List<Object[]> items = curItems;
+        if (items == null || id == null || !id.matches("p\\d+")) return;
+        int n = Integer.parseInt(id.substring(1)), before = 0, total = 0;
+        for (int i = 0; i < items.size(); i++) { int len = ((String) items.get(i)[1]).length(); if (i < n - 1) before += len; total += len; }
+        callJs("window.onTtsRange&&onTtsRange(" + (before + start) + "," + (before + end) + "," + total + ")");
     }
 
     /** İngilizce parçalar için cihazdaki en iyi İngiliz (en-GB) sesi; yoksa başka bir İngilizce ses. */
@@ -551,9 +572,17 @@ public class MainActivity extends Activity {
         ((FrameLayout) getWindow().getDecorView()).removeView(fullView);
         fullView = null;
         if (fullCb != null) { fullCb.onCustomViewHidden(); fullCb = null; }
-        setSystemBars(true);
+        applyBoardFull(); // video tam ekran tahtadan açıldıysa tahtaya tam ekran dönülür
         applyDark(darkBars);
-        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+    }
+
+    // Tahta tam ekranı: telefonun çubukları gizlenir, istenirse ekran yan çevrilir
+    private boolean boardFull, boardWide;
+
+    private void applyBoardFull() {
+        setSystemBars(!boardFull);
+        setRequestedOrientation(boardFull && boardWide ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+        if (!boardFull) applyDark(darkBars);
     }
 
     private void pushInsets() {
@@ -655,6 +684,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        visible = false;
         // Ekran kapanınca / uygulamadan çıkınca anlatım duraklar; dönünce kaldığı yerden sürer
         if (web != null) web.evaluateJavascript("window.onAppPause&&onAppPause()", null);
         if (tts != null) tts.stop();
@@ -665,6 +695,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        visible = true;
+        Reminder.clear(this);
         if (web != null) { web.onResume(); web.evaluateJavascript("window.onAppResume&&onAppResume()", null); }
         // Sayfa ilk kontrolü başlattıysa, uygulamaya her dönüşte indirilmiş güncelleme var mı bak
         if (updates != null) checkForUpdate();
@@ -962,6 +994,71 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean ttsOk() {
             return ttsReady;
+        }
+
+        /** Ders anlatılırken ekran kendiliğinden kapanmasın (video izler gibi). */
+        @JavascriptInterface
+        public void keepAwake(final boolean on) {
+            runOnUiThread(() -> {
+                if (on) getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                else getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            });
+        }
+
+        /** Tahtayı tam ekran yapar ya da eski hâline döndürür (js/anlat.js). */
+        @JavascriptInterface
+        public void boardFull(final boolean on, final boolean wide) {
+            runOnUiThread(() -> { boardFull = on; boardWide = wide; if (fullView == null) applyBoardFull(); });
+        }
+
+        /** Günlük hatırlatıcının saati ("17:00", boşsa kapalı) ve bugünkü planın özeti (js/hatirla.js). */
+        @JavascriptInterface
+        public void reminderSet(String time, String day, int done, int total, String last, int streak) {
+            Reminder.set(getApplicationContext(), time, day, done, total, last, streak);
+        }
+
+        @JavascriptInterface
+        public boolean notifAllowed() { return Reminder.allowed(getApplicationContext()); }
+
+        /** Android 13+ bildirim iznini sorar; sonuç onNotifPerm ile döner. Daha önce kalıcı reddedildiyse pencere açılmadan "hayır" döner. */
+        @JavascriptInterface
+        public void askNotif() {
+            runOnUiThread(() -> {
+                if (Reminder.hasPermission(MainActivity.this)) callJs("window.onNotifPerm&&onNotifPerm(" + Reminder.allowed(MainActivity.this) + ")");
+                else if (Build.VERSION.SDK_INT >= 33) requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF);
+            });
+        }
+
+        /** Telefonun bu uygulamaya ait bildirim ayarları. */
+        @JavascriptInterface
+        public void openNotifSettings() {
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                            .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName()));
+                } catch (Exception e) { Toast.makeText(MainActivity.this, "Telefon ayarları açılamadı", Toast.LENGTH_SHORT).show(); }
+            });
+        }
+
+        /** Görüş bildirimi: velinin e-posta uygulaması hazır metinle açılır, göndermek ona kalır (js/gorus.js). */
+        @JavascriptInterface
+        public void sendFeedback(String subject, String body) {
+            if (subject == null || body == null || subject.length() > 200 || body.length() > 3000) return;
+            String v = "";
+            try { v = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception ignored) { }
+            final String text = body + " " + v + " · Android " + Build.VERSION.RELEASE;
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:"))
+                            .putExtra(Intent.EXTRA_EMAIL, new String[]{FEEDBACK_MAIL})
+                            .putExtra(Intent.EXTRA_SUBJECT, subject).putExtra(Intent.EXTRA_TEXT, text));
+                } catch (Exception e) {
+                    // E-posta uygulaması yoksa metin panoya alınır
+                    android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                    cm.setPrimaryClip(android.content.ClipData.newPlainText("Puhu", FEEDBACK_MAIL + "\n" + subject + "\n\n" + text));
+                    Toast.makeText(MainActivity.this, "E-posta uygulaması bulunamadı, metin kopyalandı", Toast.LENGTH_LONG).show();
+                }
+            });
         }
 
         @JavascriptInterface

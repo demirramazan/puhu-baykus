@@ -320,6 +320,19 @@ window.IC = (function () {
         '<rect x="13" y="25" width="38" height="4.5" rx="2" fill="#FFF" opacity=".35"/>' +
         '<circle cx="44" cy="42" r="6" fill="#EF233C"/>' +
         '<path d="M41.5 42 L43.3 43.8 L46.8 40" stroke="#FFF" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+    },
+
+    // BU MU, O MU?: üst üste iki kart (mavi ve turuncu) + yer değiştirme okları
+    karistir: function (p) {
+      return '<defs>' +
+        '<linearGradient id="' + p + 'a" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4DABF7"/><stop offset="100%" stop-color="#1864AB"/></linearGradient>' +
+        '<linearGradient id="' + p + 'b" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFA94D"/><stop offset="100%" stop-color="#D9480F"/></linearGradient>' +
+        '</defs>' +
+        '<ellipse cx="32" cy="57" rx="22" ry="3.5" fill="#231942" opacity=".14"/>' +
+        '<rect x="8" y="9" width="28" height="38" rx="7" fill="url(#' + p + 'a)" transform="rotate(-8 22 28)"/>' +
+        '<rect x="28" y="15" width="28" height="38" rx="7" fill="url(#' + p + 'b)" transform="rotate(8 42 34)"/>' +
+        '<circle cx="32" cy="32" r="13" fill="#FFF"/>' +
+        '<path d="M25 28.5 H38 M34.5 25 L38.3 28.5 L34.5 32 M39 36 H26 M29.5 32.5 L25.7 36 L29.5 39.5" stroke="#5B3FD9" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
     }
   };
 

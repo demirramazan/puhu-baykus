@@ -11,7 +11,7 @@
   function finishRun(key, stars, add) {
     var g = G(), st = A.st();
     g.best[key] = Math.max(g.best[key] || 0, stars);
-    st.stars += add; A.touchStreak(); A.save(); if (stars >= 2) A.confetti(); A.sfx.win();
+    st.stars += add; A.touchStreak(); A.save(); A.gameDone(); if (stars >= 2) A.confetti(); A.sfx.win();
     if (A.checkAch) A.checkAch();
   }
   function resultHtml(title, C, stars, line, again, extra) {

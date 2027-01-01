@@ -309,7 +309,7 @@
           KC.over = true; KC.end = Date.now(); KC.solved = KC.solved || 0;
           var s = starsFor(), g = G(), st = A.st();
           g.best.kc = Math.max(g.best.kc || 0, s); if (KC.solved === ROOMS) g.kc.wins++;
-          st.stars += s * 3; A.touchStreak(); A.save(); if (s >= 2) A.confetti(); A.sfx.win();
+          st.stars += s * 3; A.touchStreak(); A.save(); A.gameDone(); if (s >= 2) A.confetti(); A.sfx.win();
           if (A.checkAch) A.checkAch();
           A.render(true); return;
         }

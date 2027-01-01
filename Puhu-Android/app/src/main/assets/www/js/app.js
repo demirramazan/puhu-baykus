@@ -61,7 +61,7 @@
     return o;
   }
   var st = (function () { try { var d = JSON.parse(localStorage.getItem(KEY) || "{}"); var o = defaults(); for (var k in d) o[k] = d[k]; return migrate(o); } catch (e) { return defaults(); } })();
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } if (window.HATIR) HATIR.esitle(); }
 
   // ---------- Yardımcılar ----------
   function h(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -166,7 +166,10 @@
   function plain(html) {
     return (window.GRAFIK ? GRAFIK.oku(html) : String(html))
       .replace(/\[\[(\d+)\/(\d+)\]\](?:['’]([a-zçğıöşü]+))?/gi, function (m, a, b, x) { return fracSay(a, b, x); })
-      .replace(/<br\s*\/?>/gi, ". ").replace(/<\/(td|th|li|tr)>/gi, ", ").replace(/<[^>]+>/g, " ")
+      .replace(/<br\s*\/?>/gi, ". ").replace(/<\/(td|th|li|tr)>/gi, ", ")
+      // Kalın yazılan hece ya da ekten önceki etiket sözcüğü bölmesin: "İ<b>hra</b>cat", "<b>Bayramı</b>'nda"
+      .replace(/([0-9A-Za-zÇĞİÖŞÜçğıöşüâîû])<\/?(?:b|i|u|em|strong|mark)>(?=[a-zçğıöşüâîû]|['’][a-zçğıöşü])/g, "$1")
+      .replace(/<[^>]+>/g, " ")
       .replace(/&nbsp;/g, " ").replace(/[→•·]/g, ", ")
       .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, " ")
       .replace(/\s+/g, " ").trim();
@@ -195,10 +198,22 @@
       return pre + numSay(d) + (!son && /(^|[.!?:]\s*)$/.test(once) ? "," : ".");
     });
   }
+  // Harf harf okunmasın: telefonun Türkçe sesi tanımadığı BÜYÜK HARFLİ sözcüğü (KAPAN, CADDE), sonu iki ünsüzle biten bazı sözcükleri
+  // ve rakamdan sonra gelmeyen birimleri ("kaç cm'dir?", "(kg)") kısaltma sanıp harfler. Gerçek kısaltmalar (TDK, GB, TRT) olduğu gibi kalır.
+  var HRF = "A-Za-zÀ-ɏ", OKU = { "nötr": "nötür", asr: "asır", necm: "necim", azm: "azim", "fıtr": "fıtır", nahl: "nahıl", sevr: "sevir", ibn: "ibin", adl: "adıl", alg: "alk", unesco: "unesko", pzt: "pazartesi", cmt: "cumartesi" };
+  var OKU_RE = new RegExp("(^|[^" + HRF + "])(" + Object.keys(OKU).join("|").replace(/i/g, "[iİ]") + ")(?![" + HRF + "])", "gi");
+  function kelimeOku(t) {
+    return t.replace(new RegExp("(^|[^" + HRF + "])(km²|m²|cm²|mm²|m³|cm³|km|cm|mm|kg|mL)(?![" + HRF + "²³])", "g"), function (m, p, u) { return p + UNIT_W[u]; })
+      .replace(/(metre|gram|litre|kare|küp|dakika|saniye)['’](?=[a-zçğıöşü])/g, "$1")
+      .replace(/(^|[^A-Za-zÀ-ɏ])([A-ZÇĞİÖŞÜÂÎÛ]{2,})(?![A-Za-zÀ-ɏ])/g, function (m, p, w) {
+        return p + (!/^[IVXLCDM]+$/.test(w) && (w.length > 3 && /[AEIİOÖUÜÂÎÛ]/.test(w) || /^(EN|BU|VE|AÇ|AY|EV|EL|ÜÇ|İKİ|ALT|ÜST|İLK)$/.test(w) || /^(?:[^AEIİOÖUÜÂÎÛ][AEIİOÖUÜÂÎÛ][^AEIİOÖUÜÂÎÛ]|[AEIİOÖUÜÂÎÛ][^AEIİOÖUÜÂÎÛ][AEIİOÖUÜÂÎÛ])$/.test(w)) ? w.toLocaleLowerCase("tr") : w);
+      })
+      .replace(OKU_RE, function (m, p, w) { var o = OKU[w.toLocaleLowerCase("tr")]; return p + (!o ? w : /^[A-ZÇĞİÖŞÜ]/.test(w) ? o.charAt(0).toLocaleUpperCase("tr") + o.slice(1) : o); });
+  }
   function speechText(html, en) {
     // İngilizce metinde "I" (ben) Roma rakamı sanılmasın
     var t = en ? plain(html).replace(/\bI(?=['’\s])/g, "\u0001") : plain(html);
-    return numEnd(t
+    t = numEnd(t
       // Üçerli gruplanmış sayılar tek sayı olarak okunsun: "45 728" → "45728"
       .replace(/(^|[^\d.,])(\d{1,3}(?: \d{3})+)(?!\d)/g, function (m, pre, d) { return pre + d.replace(/ /g, ""); })
       .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, " ve ").replace(/&quot;/g, "")
@@ -227,6 +242,7 @@
       .replace(/\s*\(([^()]{1,120})\)/g, ", $1,")
       .replace(/\s+([.,!?;:])/g, "$1").replace(/([,;:])\s*(?=[,.!?])/g, "").replace(/([?!])\s*\./g, "$1").replace(/\.\s*\./g, ".")
       .replace(/,{2,}/g, ",").replace(/^[\s.,]+/, "").replace(/\s+/g, " ").replace(/\u0001/g, "I").trim(), en);
+    return en ? t : kelimeOku(t);
   }
   var spTok = 0;
   // ---------- İngilizce okuma ----------
@@ -316,11 +332,12 @@
       var ev = all.filter(function (x) { return /^en[-_]GB/i.test(x.lang); }), eb = ev.filter(function (x) { return /natural|online|google|enhanced|premium/i.test(x.name); })[0] || ev[0];
       var segs = enSegs(t);
       // Konuşmanın bittiği "Puhu Anlatıyor" ekranına bildirilir (yalnızca en son başlatılan konuşma için)
-      var tok = ++spTok;
+      var tok = ++spTok, boy = 0, bas = segs.map(function (s) { var x = boy; boy += s.t.length; return x; });
       segs.forEach(function (s, i) {
         var u = new SpeechSynthesisUtterance(s.t); u.rate = st.rate || 0.95; u.pitch = 1;
         if (s.en) { u.lang = "en-GB"; if (eb) u.voice = eb; } else { u.lang = "tr-TR"; if (v) u.voice = v; }
         if (i === 0) u.onstart = function () { if (tok === spTok && window.onTtsState) onTtsState("start"); };
+        u.onboundary = function (e) { if (tok === spTok && window.onTtsRange && e.name !== "sentence") onTtsRange(bas[i] + e.charIndex, bas[i] + e.charIndex + (e.charLength || (/^\S*/.exec(s.t.slice(e.charIndex))[0].length)), boy); };
         if (i === segs.length - 1) u.onend = function () { if (tok === spTok && window.onTtsState) onTtsState("done"); };
         u.onerror = function (e) { if (tok === spTok && window.onTtsState) onTtsState(e && /interrupt|cancel/.test(e.error) ? "stop" : "done"); };
         speechSynthesis.speak(u);
@@ -378,7 +395,7 @@
   function cur() { return stack[stack.length - 1]; }
   function back() {
     if (modalOpen) { closeModal(); return true; }
-    if (window.PZ && PZ.close()) return true;
+    if (window.PZ && PZ.geri()) return true;
     if (window.KG && KG.close()) return true;
     if (stack.length <= 1) return false;
     var c = cur();
@@ -453,7 +470,7 @@
   function renderSoft() { render(false, true); }
 
   function render(scrollTop, soft) {
-    vwFlush();
+    vwFlush(); if (window.PZ) PZ.sync(); if (AB.talk && AB.talk.ekran) AB.talk.ekran();
     if (RD && RD.view !== cur()) rdStop();
     var c = cur(), html = "", nav = hasBnav(c.name);
     var V = { home: vHome, onboard: vOnboard, subject: vSubject, topic: vTopic, quiz: vQuiz, result: vResult, review: vReview, wrong: vWrong, exams: vExams, past: vPast, videos: vVideos, player: vPlayer, pastSetup: vPastSetup, pastExam: vPastExam, pastKey: vPastKey, pastResult: vPastResult, pdfView: vPdfView, pastWait: vPastWait, mebBooks: vMebBooks, mebBook: vMebBook, lessons: vLessons, kavram: vKavram, settings: vSettings, about: vAbout, progress: vProgress };
@@ -514,21 +531,17 @@
     var x = L.filter(function (a) { return !a[0]; })[0];
     return { n: L.length, c: L.filter(function (a) { return a[0]; }).length, tab: x ? x[1] : null, ad: x ? x[2] : "" };
   }
-  // Ana ekrandaki öneri: önce yarım kalan son konu, sonra birikmiş yanlışlar, sonra günün dersinden yeni bir konu
-  function oneri() {
+  // Sıradaki konu: önce yarım kalan son konu, yoksa günün dersinden yeni bir konu (gunluk.js planı bununla kurar)
+  function oneriSec() {
     var son = null, yeni = [];
     SUBJ.forEach(function (S) {
       S.topics.forEach(function (T) {
         var k = S.key + "." + T.key, r = (st.study || {})[k] || {}, t = Math.max(r.r || 0, (st.topics[k] || {}).d || 0), a = adimlar(topicStatus(S, T));
-        if (!a.c) yeni.push({ S: S, T: T }); else if (a.tab && a.tab !== "video" && t && (!son || t > son.at)) son = { at: t, S: S, T: T, a: a };
+        if (!a.c) yeni.push({ S: S, T: T, tab: "ders" }); else if (a.tab && a.tab !== "video" && t && (!son || t > son.at)) son = { at: t, S: S, T: T, tab: a.tab };
       });
     });
-    var ac = function (x, tab, ust, alt) { return '<button class="oneri" data-act="oneri" data-s="' + x.S.key + '" data-t="' + x.T.key + '" data-tab="' + tab + '"><span class="e">' + ico(x.S.key, 40, x.T.emoji || x.S.emoji) + '</span><span class="x"><small>' + ust + "</small><b>" + x.T.name + "</b><em>" + alt + "</em></span><i>›</i></button>"; };
-    if (son) return ac(son, son.a.tab, "Kaldığın yerden devam et", son.a.ad);
-    if (st.wrong.length >= 10) return '<button class="oneri" data-act="wrong"><span class="e">' + ico("yanlisK", 40, "🔁") + '</span><span class="x"><small>Bugün ne yapalım?</small><b>Yanlışlarına bak</b><em>' + st.wrong.length + " soru seni bekliyor</em></span><i>›</i></button>";
-    if (!yeni.length) return "";
-    var g = ["tr", "mat", "fen", "sos"][Math.floor(Date.now() / 86400000) % 4], y = yeni.filter(function (x) { return x.S.key === g; })[0] || yeni[0];
-    return ac(y, "ders", st.answered ? "Bugün ne yapalım?" : "Buradan başla", "📖 " + kisa(y.S.key) + " konusu");
+    var g = ["tr", "mat", "fen", "sos"][Math.floor(Date.now() / 86400000) % 4];
+    return son || yeni.filter(function (x) { return x.S.key === g; })[0] || yeni[0] || null;
   }
 
   function vHome() {
@@ -538,7 +551,7 @@
       '<div class="hello">Merhaba' + (st.name ? ", " + h(st.name) : "") + "! 👋</div>" +
       '<div class="sub">Bugün ne öğrenmek istersin?</div></div>' + (window.AV && AV.has() ? '<button class="av-hero" data-act="avatar" aria-label="Baykuşum">' + AV.svg(92, null, "bounce") + "</button>" : owl(92, "bounce")) + "</div>" +
       '<div class="pills"><span class="pill">⭐ ' + st.stars + ' yıldız</span>' + (window.AV ? '<span class="pill">' + AV.ic + " " + AV.tuy() + " tüy</span>" : "") +
-      (st.streak.count > 1 ? '<span class="pill">🔥 ' + st.streak.count + " gün</span>" : "") + "</div>" +
+      (window.GUN && GUN.seri() > 1 ? '<span class="pill">🔥 ' + GUN.seri() + " gün</span>" : "") + "</div>" +
       (nb ? '<div class="lvl"><div class="lvl-bar"><i style="width:' + prog + '%"></i></div><small class="rz"><span>' + b.e + " " + b.name + "</span><span>" + nb.e + " " + nb.name + ": " + (nb.min - st.stars) + "⭐ kaldı</span></small></div>" : '<div class="lvl"><small>' + b.e + " " + b.name + "</small></div>") +
       // üç kısa yol yan yana: büyük simge + tek kelime (çocuk tek bakışta bulsun)
       '<nav class="hero-tiles">' +
@@ -547,7 +560,7 @@
       (window.AV ? '<button data-act="avatar"' + (AV.has() ? "" : ' class="new"') + '><span class="hi">' + (AV.has() ? AV.svg(34) : owl(34, "", "happy")) + "</span><b>Baykuşum</b><small>" + (AV.has() ? AV.ownCount() + " parça" : "Oluştur!") + "</small></button>" : "") +
       "</nav>" +
       "</section>" +
-      '<main class="wrap">' + (window.BURS ? BURS.kart() : "") + oneri() +
+      '<main class="wrap">' + (window.BURS ? BURS.kart() : "") + (window.GUN ? GUN.kart() : "") +
       '<h2 class="sec ilk">📚 Dersler</h2><div class="dersler">' +
       SUBJ.map(function (s) {
         return '<button style="--c:' + s.color + '" data-act="subject" data-s="' + s.key + '"><span class="e">' + ico(s.key, 42, s.emoji) + "</span><b>" + kisa(s.key) + '</b><span class="bar"><i style="width:' + subjProgress(s) + '%"></i></span></button>';
@@ -557,9 +570,10 @@
       '<button class="big-btn" style="--c:#5B3FD9" data-act="chat"><span class="e">' + ico("sor", 44, "💬") + '</span><b>Puhu\'ya Sor</b><small>Yaz ya da konuş, Puhu anlatsın</small></button>' +
       '<button class="big-btn" style="--c:#118AB2" data-act="wrong"><span class="e">' + ico("yanlis", 44, "🔁") + '</span><b>Yanlışlarım</b><small>' + (wn ? wn + " soru seni bekliyor" : "Hiç yanlışın yok 🎉") + "</small></button>" +
       "</div>" +
-      '<div class="kisayol k2">' +
+      '<div class="kisayol' + (window.KAR ? "" : " k2") + '">' +
       '<button data-act="videos"><span class="e">' + ico("video", 38, "🎬") + '</span><b>Videolar</b><small>Konu ve çözüm</small></button>' +
       '<button data-act="past"><span class="e">' + ico("gecmis", 38, "📂") + '</span><b>Geçmiş Sınavlar</b><small>Çıkmış sorular</small></button>' +
+      (window.KAR ? '<button class="tek" data-act="karistir"><span class="e">' + ico("karistir", 38, "🔀") + '</span><b>Bu mu, O mu?</b><small>' + (KAR.say() ? KAR.say() + " / " + KAR.n + " kart" : "Farkı gör") + "</small></button>" : "") +
       "</div>" +
       '<div class="foot"><button class="link" data-act="settings">⚙️ Ayarlar</button><button class="link" data-act="about">ℹ️ Hakkında</button></div></main>';
   }
@@ -567,7 +581,7 @@
   // ----- Çalışma takibi: konu anlatımı okundu, test çözüldü, video izlendi -----
   function markStudy(s, t, what) {
     st.study = st.study || {}; var k = s + "." + t, r = st.study[k] = st.study[k] || {};
-    if (r[what]) return false; r[what] = Date.now(); if (what === "r") readBonus(k); save(); return true;
+    if (r[what]) return false; r[what] = Date.now(); if (what === "r") readBonus(k); save(); if (window.GUN) GUN.bak(true); return true;
   }
   // Puhu tüyü: bir konu anlatımını ilk kez okuyunca +3 (aynı konu için bir kez)
   function readBonus(k) {
@@ -1134,7 +1148,7 @@
     if (s.state === "ready") {
       var a = range ? Math.max(1, range[0]) : 1, b = range ? Math.min(s.n, range[1]) : s.n, o = "";
       for (var i = a; i <= b; i++) o += '<img class="pg" id="pg-' + id + "-" + i + '" loading="lazy" style="aspect-ratio:1000/' + (s.ratio || 1414) + '" src="/pdfcache/' + id + "/" + i + '.jpg" alt="Sayfa ' + i + '">';
-      return '<p class="pz-tip">🔍 Yazılar küçükse sayfaya dokun: büyütüp küçültebilirsin.</p><div class="pages">' + o + "</div>";
+      return '<p class="pz-tip">🔍 Sayfaya dokun: tam ekran açılır, büyütür ve üstüne yazarsın.</p><div class="pages">' + o + "</div>";
     }
     if (s.state === "error") return '<div class="card center">' + owl(70) + '<p>Kitapçık indirilemedi. İnternet bağlantını kontrol edip tekrar dene.</p><div class="row"><button class="mini" data-act="pdfRetry" data-id="' + id + '">🔄 Tekrar dene</button><button class="mini ghost" data-act="open" data-u="' + h(url) + '">Tarayıcıda aç</button></div></div>';
     if (s.state === "nobridge") return '<div class="card center"><p>Kitapçığın sayfaları Android uygulamasında tam burada görünür. Bu ekranda PDF\'i ayrı açabilirsin.</p><button class="mini" data-act="open" data-u="' + h(url) + '">📄 Kitapçığı aç</button></div>';
@@ -1233,11 +1247,18 @@
   function vPastExam(c) {
     var P = pastById(c.pid), S = pastState(c.pid), done = answeredCount(S.ans, S.n);
     return header(h(P.y.y), "#2B2D42", '<span class="pill timer" id="timer">⏱️ ' + mmss(S.rem) + "</span>") +
-      '<main class="wrap pastx">' + pagesHtml(P.pdfId || c.pid, P.q, P.pages) + '<div style="height:90px"></div></main>' +
+      '<main class="wrap pastx">' + (pagesReady(c.pid) && (pdfStatus[P.pdfId || c.pid] || {}).state === "ready" ? '<button class="wide-btn" style="--c:#5B3FD9" data-act="pastCoz">✏️ Tam ekranda çöz<small>Sayfaya yaz, boş kâğıt aç, cevabını işaretle</small></button>' : "") + pagesHtml(P.pdfId || c.pid, P.q, P.pages) + '<div style="height:90px"></div></main>' +
       '<div class="sheet ' + (c.sheet ? "open" : "") + '" id="sheet"><div class="sheet-h"><b>📋 Cevap Kâğıdı</b><span id="sh-c">' + done + "/" + S.n + '</span><button class="mini ghost" data-act="sheetToggle">Kapat ✕</button></div>' +
       '<p class="hint">Şıkka dokun = işaretle · tekrar dokun = boş bırak. Sınav bitene kadar istediğin gibi değiştirebilirsin.</p>' +
       bubbleGrid(S.ans, S.n, S.k, "pbub", S.official ? S.sections : null) + "</div>" +
       '<div class="pbar-bottom"><button class="nav-btn" data-act="sheetToggle">📋 Cevap Kâğıdı <span id="bb-c">' + done + "/" + S.n + '</span></button><button class="nav-btn primary" style="--c:#EF476F" data-act="pastFinishAsk">Bitir ✓</button></div>';
+  }
+
+  // Tam ekran kitapçığın altındaki cevap kâğıdı (zoom.js); sınav sürmüyorsa null
+  function pastPanel() {
+    var c = cur(); if (!c || c.name !== "pastExam") return null;
+    var S = pastState(c.pid);
+    return { html: bubbleGrid(S.ans, S.n, S.k, "pbub", S.official ? S.sections : null).replace(/ id="[^"]*"/g, "") + '<button class="wide-btn" style="--c:#EF476F" data-act="pastFinishAsk">Sınavı bitir ✓</button>', done: answeredCount(S.ans, S.n), total: S.n };
   }
 
   function pastFinish(id) {
@@ -1543,6 +1564,7 @@
     return header("📖 Konu Anlatımları", "#118AB2") + '<main class="wrap">' +
       '<div class="searchbox"><span>🔎</span><input id="lsq" class="inp" placeholder="Konu ya da kavram ara… (ör. kesir, deprem)" value="' + h(c.q || "") + '" autocomplete="off"></div>' +
       '<button class="wide-btn" style="--c:#9B5DE5" data-act="kavram">📒 Kavram Sözlüğü<small>' + kavList().length + " kavram · tanım ve örnekleriyle</small></button>" +
+      (window.KAR ? '<button class="wide-btn" style="--c:#C2255C" data-act="karistir">🔀 Bu mu, O mu?<small>' + KAR.n + " ikili · farkı gör, hemen dene</small></button>" : "") +
       '<p class="muted center" style="margin:6px 0 0">' + nL + " bölüm konu anlatımı · her konunun sonunda test ve video</p>" +
       '<div id="lsres">' + lessonsBody(c) + "</div></main>";
   }
@@ -1685,7 +1707,7 @@
       '<button class="' + (!st.theme ? "on" : "") + '" data-act="setTheme" data-v="">☀️ Aydınlık</button>' +
       '<button class="' + (st.theme === "paper" ? "on" : "") + '" data-act="setTheme" data-v="paper">📜 Kâğıt</button>' +
       '<button class="' + (st.theme === "dark" ? "on" : "") + '" data-act="setTheme" data-v="dark">🌙 Akşam</button>' +
-      "</div></div></div>" + voiceCard() +
+      "</div></div></div>" + (window.HATIR ? HATIR.kart() : "") + voiceCard() +
       '<button class="wide-btn" style="--c:#5B3FD9" data-act="progress">📈 Gelişimim ve Rozetlerim</button>' +
       '<div class="card"><h3 class="ct">📈 İstatistikler</h3><p>Toplam yıldız: <b>' + st.stars + "</b><br>Çözülen soru: <b>" + st.answered + "</b><br>Doğru cevap: <b>" + st.correct + "</b>" + (st.answered ? " (%" + Math.round(st.correct / st.answered * 100) + ")" : "") + "<br>Çözülen deneme: <b>" + st.exams.length + "</b></p></div>" +
       '<div class="card set"><button class="setrow" data-act="changePin"><span>🔒 Yönetici (veli) şifresi</span><span class="muted">' + (st.pin ? "Değiştir ›" : "Oluştur ›") + "</span></button>" +
@@ -1693,7 +1715,8 @@
       (Date.now() < adminUntil ? '<button class="setrow" data-act="adminLock"><span>🔓 Yönetici modu açık</span><span class="muted">Kilitle ›</span></button>' : "") + "</div>" +
       '<p class="muted center">Yönetici şifresi; geçmiş sınavların cevap anahtarlarını, doğru cevapları ve sıfırlama işlemlerini çocuktan korur. Şifreyi unutursan <b>hatırlatma sorusuyla</b>' + (hasOwner() ? " ya da <b>telefonun ekran kilidiyle</b>" : "") + ' yeni şifre belirleyebilirsin; ilerleme silinmez.</p>' +
       bkCard() +
-      (window.Android && Android.openStorePage ? '<div class="card set"><button class="setrow" data-act="rate"><span>⭐ Puhu\'yu değerlendir</span><span class="muted">Google Play ›</span></button></div>' : "") +
+      '<div class="card set"><button class="setrow" data-act="gorus"><span>✉️ Görüş bildir</span><span class="muted">Hata ya da öneri ›</span></button>' +
+      (window.Android && Android.openStorePage ? '<button class="setrow" data-act="rate"><span>⭐ Puhu\'yu değerlendir</span><span class="muted">Google Play ›</span></button>' : "") + "</div>" +
       '<button class="link danger" data-act="reset">🗑️ Tüm ilerlemeyi sıfırla (yönetici)</button></main>';
   }
 
@@ -1701,7 +1724,7 @@
   // Dosyanın yerini kullanıcı telefonun kendi penceresinde seçer; Puhu dosyayı hiçbir yere göndermez.
   var BK_APP = "puhu-yedek", BK_V = 1, bkWait = "", bkAfter = null;
   // Yedeğe girmeyenler: veli şifresiyle ilgili her şey ve yalnızca bu telefona ait ayarlar
-  var BK_LOCAL = ["pin", "pinQ", "pinA", "pinH", "pinLim", "rate", "voice", "theme", "lastAct", "bkAt", "rvAt", "rvSince", "rvN"];
+  var BK_LOCAL = ["pin", "pinQ", "pinA", "pinH", "pinLim", "rate", "voice", "theme", "lastAct", "bkAt", "rvAt", "rvSince", "rvN", "remOn", "remAt", "gunA"];
   function hasBackup() { return !!(window.Android && Android.saveFile && Android.pickFile); }
   function bkSum(s) { var x = 5381; for (var i = 0; i < s.length; i++) x = ((x << 5) + x + s.charCodeAt(i)) >>> 0; return x.toString(36); }
   function bkCard() {
@@ -1809,16 +1832,18 @@
   // ---------- Gelişim kaydı, başarı rozetleri ----------
   // Her gün kaç soru çözüldü, kaçı doğru, kaç yıldız kazanıldı, kaç dakika çalışıldı (son 90 gün)
   function dayKey(d) { return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+  function dayRec() { var t = today(); st.days = st.days || {}; return st.days[t] = st.days[t] || { q: 0, c: 0, s: 0, m: 0 }; }
+  // Bir oyun bitti (bugünün planı için)
+  function gameDone() { dayRec().g = 1; save(); if (window.GUN) GUN.bak(true); }
   function logAct(s, q, c, stars, min) {
-    st.days = st.days || {};
-    var t = today(), d = st.days[t] = st.days[t] || { q: 0, c: 0, s: 0, m: 0 };
+    var d = dayRec();
     d.q += q || 0; d.c += c || 0; d.s += stars || 0;
     var now = Date.now(), gap = now - (st.lastAct || 0);
     if (min) d.m += min; else if (gap > 0 && gap < 180000) d.m += gap / 60000;
     st.lastAct = now;
     if (s && q) { st.subj = st.subj || {}; var b = st.subj[s] = st.subj[s] || { q: 0, c: 0 }; b.q += q; b.c += c || 0; }
     var keys = Object.keys(st.days); if (keys.length > 90) { var lim = new Date(); lim.setDate(lim.getDate() - 90); keys.forEach(function (k) { var p = k.split("-"); if (new Date(+p[0], +p[1] - 1, +p[2]) < lim) delete st.days[k]; }); }
-    checkAch();
+    checkAch(); if (window.GUN) GUN.bak(true);
   }
   function bestDay(f) { var m = 0; for (var k in (st.days || {})) m = Math.max(m, f(st.days[k])); return m; }
   function totalMin() { var m = 0; for (var k in (st.days || {})) m += st.days[k].m || 0; return Math.round(m); }
@@ -1923,6 +1948,7 @@
       '<div class="card"><h3 class="ct">ℹ️ Önemli not</h3><p>Uygulamadaki sorular MEB 4. sınıf öğretim programına uygun olarak, proje okulu ve bursluluk sınavlarının tarzında <b>özgün olarak yazılmıştır</b>. Okulların gerçek sınav soruları kopyalanmamıştır. Gerçek sınavlar için "Geçmiş Sınavlar" bölümünden okulların kendi yayımladığı kitapçıklara ulaşabilirsin. Sınav tarihi, kapsamı ve soru dağılımı her yıl değişebilir; güncel bilgi için okulun duyurularını takip et.</p></div>' +
       '<div class="card"><h3 class="ct">👨‍👩‍👧 Aileler için ipuçları</h3><p>• Her gün 20–30 dakika düzenli çalışma, haftada bir uzun çalışmadan daha etkilidir.<br>• Önce konu anlatımını okuyun, sonra testi çözün.<br>• Haftada bir deneme çözüp "Yanlışlarım" bölümünü birlikte tekrar edin.<br>• Sınava 1 ay kala geçmiş yılların kitapçıklarını süre tutarak çözün.</p></div>' +
       '<div class="card"><h3 class="ct">🔒 Gizlilik</h3><p>Puhu hiçbir kişisel veri toplamaz; reklam, üyelik ve izleme yoktur. Bilgilerin yalnızca bu cihazda saklanır.</p></div>' +
+      '<div class="card set"><button class="setrow" data-act="gorus"><span>✉️ Görüş bildir</span><span class="muted">Hata ya da öneri ›</span></button></div>' +
       '<div class="card"><h3 class="ct">🎙️ Sesler</h3><p>"Puhu Anlatıyor" bölümündeki Puhu (Aydın) ve Elif sesleri <b>yapay zekâ ile</b> üretilmiştir; internetsiz çalışır.</p></div>' +
       '<p class="muted center" style="font-size:.8rem">© 2026 Ramazan Demir · Tüm hakları saklıdır.<br>Uygulamanın içeriği ve kodu izinsiz kopyalanamaz, çoğaltılamaz ve dağıtılamaz.<br>Puhu, Millî Eğitim Bakanlığı veya adı geçen okullarla resmî bağlantısı olmayan bağımsız bir eğitim uygulamasıdır.</p></main>';
   }
@@ -1954,10 +1980,10 @@
       hasBackup() ? '<button class="wide-btn" style="--c:#5B3FD9" data-act="bkFirst">💾 Önce yedek al</button>' : "");
   }
   function resetDo() {
-    var nm = st.name, pin = st.pin, pq = st.pinQ, pa = st.pinA, ph = st.pinH, bk = st.bkAt, rv = { rvAt: st.rvAt, rvN: st.rvN }, keys = {};
+    var nm = st.name, pin = st.pin, pq = st.pinQ, pa = st.pinA, ph = st.pinH, bk = st.bkAt, rv = { rvAt: st.rvAt, rvN: st.rvN }, rem = [st.remOn, st.remAt], keys = {};
     Object.keys(st.past || {}).forEach(function (k) { if (st.past[k].key) keys[k] = { n: st.past[k].n, k: st.past[k].k, min: st.past[k].min, key: st.past[k].key, ans: [], rem: null, hist: [] }; });
     st = defaults();
-    st.name = nm; st.pin = pin; st.pinQ = pq; st.pinA = pa; st.pinH = ph; if (bk) st.bkAt = bk; if (rv.rvAt) { st.rvAt = rv.rvAt; st.rvN = rv.rvN; } st.past = keys; st.onboarded = true;
+    st.name = nm; st.pin = pin; st.pinQ = pq; st.pinA = pa; st.pinH = ph; if (bk) st.bkAt = bk; if (rv.rvAt) { st.rvAt = rv.rvAt; st.rvN = rv.rvN; } st.past = keys; st.onboarded = true; if (rem[0]) { st.remOn = rem[0]; st.remAt = rem[1]; }
     save(); stack = [{ name: "home" }]; render(true); toast("İlerleme sıfırlandı");
   }
   function closeModal() { modalOpen = false; modalCb = null; document.getElementById("modal-root").innerHTML = ""; }
@@ -2040,18 +2066,24 @@
       applyOfficial(id);
       S.n = S.n || 60; S.min = S.min || 120; S.k = S.k || 4; S.pending = false;
       S.ans = []; for (var i = 0; i < S.n; i++) S.ans.push(null);
-      S.rem = S.min * 60; save();
+      S.rem = S.min * 60; save(); if (window.PZ) PZ.temizle(id); // yeni deneme temiz kitapçıkla başlar
       go({ name: "pastExam", pid: id }, true); startPastTimer(id);
     },
     pastResume: function () { var id = cur().pid; go({ name: "pastExam", pid: id }, true); startPastTimer(id); },
+    // Ekranda en çok görünen sayfayı tam ekran açar
+    pastCoz: function () {
+      var L = [].slice.call(document.querySelectorAll(".pages img.pg")), en = null, m = -1;
+      L.forEach(function (g) { var r = g.getBoundingClientRect(), v = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0); if (v > m) { m = v; en = g; } });
+      if (en && window.PZ) PZ.open(en);
+    },
     sheetToggle: function () { var c = cur(); c.sheet = !c.sheet; var sh = document.getElementById("sheet"); if (sh) sh.classList.toggle("open", c.sheet); },
     pbub: function (d, el) {
       var S = pastState(cur().pid), i = +d.i, j = +d.j;
       S.ans[i] = S.ans[i] === j ? null : j; sfx.tap(); save();
-      var row = document.getElementById("pbub-r" + i);
-      if (row) row.querySelectorAll(".bub").forEach(function (b, k) { b.classList.toggle("on", S.ans[i] === k); });
+      // Cevap kâğıdı hem sayfada hem tam ekranda bulunabilir
+      document.querySelectorAll('[data-act="pbub"][data-i="' + i + '"]').forEach(function (b) { b.classList.toggle("on", S.ans[i] === +b.getAttribute("data-j")); });
       var n = answeredCount(S.ans, S.n) + "/" + S.n;
-      ["sh-c", "bb-c"].forEach(function (x) { var e = document.getElementById(x); if (e) e.textContent = n; });
+      document.querySelectorAll("#sh-c,#bb-c,.ps-c").forEach(function (e) { e.textContent = n; });
     },
     kbub: function (d) {
       var S = pastState(cur().pid), i = +d.i, j = +d.j;
@@ -2387,8 +2419,9 @@
     st: function () { return st; }, save: save, go: go, back: back, cur: cur, render: render, renderSoft: renderSoft, header: header, owl: owl,
     h: h, fmt: fmt, shuffle: shuffle, rnd: rnd, mmss: mmss, sfx: sfx, confetti: confetti, toast: toast,
     startQuiz: startQuiz, quiz: function () { return quiz; }, pickFromSubject: pickFromSubject,
+    pastPanel: pastPanel, dayRec: dayRec, gameDone: gameDone, oneriSec: oneriSec, requireAdmin: requireAdmin,
     subj: subj, topic: topic, SUBJ: SUBJ, ORDER: ORDER, prep: prep, starsHtml: starsHtml, confirmModal: confirmModal,
-    closeModal: closeModal, touchStreak: touchStreak, checkAch: checkAch, markStudy: markStudy, topicStatus: topicStatus, isWatched: isWatched, fmtDur: fmtDur, vidId: vidId, addWrong: addWrong, logAct: logAct, speak: speak, stopSpeak: stopSpeak, enText: function (x) { return enMark(speechText(x, true)); },
+    closeModal: closeModal, touchStreak: touchStreak, checkAch: checkAch, markStudy: markStudy, topicStatus: topicStatus, isWatched: isWatched, fmtDur: fmtDur, vidId: vidId, addWrong: addWrong, logAct: logAct, speak: speak, stopSpeak: stopSpeak, okunus: speechText, numSay: numSay, enText: function (x) { return enMark(speechText(x, true)); },
     register: function (views, acts) { var k; for (k in views) EXTRA_VIEWS[k] = views[k]; for (k in acts) ACT[k] = acts[k]; },
     onLeave: {}
   };
