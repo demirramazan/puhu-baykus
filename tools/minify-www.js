@@ -23,12 +23,13 @@ function walk(dir) {
 }
 
 function minifyCss(css) {
-  return css
-    .replace(/\/\*[\s\S]*?\*\//g, "")
+  // Tırnak içine dokunulmaz ([style*="--c: #EF476F"] gibi seçiciler ve content metinleri)
+  return css.replace(/\/\*[\s\S]*?\*\//g, "").split(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/).map((p, i) => i % 2 ? p : p
     .replace(/\s+/g, " ")
-    .replace(/\s*([{};:,>])\s*/g, "$1")
-    .replace(/;}/g, "}")
-    .trim();
+    .replace(/\s*([{};,>])\s*/g, "$1")
+    // İki noktadan ÖNCEKİ boşluk kalır: ".kr :is(.a)" ile ".kr:is(.a)" farklı seçicilerdir
+    .replace(/:\s+/g, ":")
+    .replace(/;}/g, "}")).join("").trim();
 }
 
 (async () => {
