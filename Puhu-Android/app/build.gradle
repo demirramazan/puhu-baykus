@@ -17,8 +17,8 @@ android {
         minSdk 26
         targetSdk 36
         // Play Store'a her yeni yüklemede versionCode bir artırılmalıdır.
-        versionCode 18
-        versionName '1.9.0'
+        versionCode 19
+        versionName '1.9.1'
         manifestPlaceholders = [appLabel: 'Puhu']
     }
 
@@ -90,6 +90,8 @@ tasks.register('releaseCheck', Exec) {
 tasks.register('minifyWww', Exec) {
     dependsOn 'releaseCheck'
     inputs.dir wwwSrc
+    // Küçültücü değişince de yeniden çalışsın; yoksa pakete eski çıktı girer
+    inputs.file new File(toolsDir, 'minify-www.js')
     outputs.dir minWww
     workingDir toolsDir
     commandLine 'node', 'minify-www.js', wwwSrc.absolutePath, minWww.absolutePath

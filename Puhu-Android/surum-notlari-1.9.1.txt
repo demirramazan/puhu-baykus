@@ -1,0 +1,5 @@
+<tr-TR>
+🔀 Bu mu, O mu?: görünmeyen cevap düğmeleri düzeldi
+✏️ Yazarak çöz: kâğıt açıkken soru ve şıklar üstte sabit duruyor
+🌙 Koyu temada okunması zor yazılar düzeltildi
+</tr-TR>
